@@ -1,0 +1,3496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NoorMery — Tienda Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onerror="window.__gsiBlocked = true"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset y base móvil adaptable sin desbordamiento horizontal */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: #FFFFFF;
+      color: #09090B;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: 88px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Pantalla completa inicial de autenticación (100vw x 100vh) */
+    .auth-gate-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 90;
+      background: #FFFFFF;
+      color: #09090B;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      padding: 18px 14px;
+    }
+
+    .auth-gate-screen.open {
+      display: flex;
+    }
+
+    .auth-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #FAFAFA;
+      border: 1px solid #E4E4E7;
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 20px 50px rgba(9, 9, 11, 0.08);
+    }
+
+    .gate-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .gate-brand-sub {
+      font-size: 11px;
+      color: #71717A;
+      font-weight: 600;
+    }
+
+    .google-auth-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #D4D4D8;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .google-auth-btn:hover {
+      background: #F4F4F5;
+      border-color: #09090B;
+    }
+
+    .google-status-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      color: #52525B;
+      font-weight: 600;
+    }
+
+    .google-gsi-mount {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      min-height: 36px;
+    }
+
+    /* Barra superior pegajosa con buscador */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #F1F5F9;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: #09090B;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #09090B;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #F4F4F5;
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 999px;
+      padding: 7px 30px 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: #09090B;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.06);
+    }
+
+    .search-input::placeholder {
+      color: #71717A;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 9px;
+      background: none;
+      border: none;
+      color: #09090B;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px;
+    }
+
+    /* Sugerencias en vivo */
+    .search-suggest-panel {
+      position: fixed;
+      top: 55px;
+      left: 12px;
+      right: 12px;
+      z-index: 55;
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(9, 9, 11, 0.12);
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+    }
+
+    .search-suggest-panel.open {
+      display: flex;
+    }
+
+    .search-suggest-item {
+      width: 100%;
+      background: #FFFFFF;
+      color: #09090B;
+      border: none;
+      border-bottom: 1px solid #F4F4F5;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .search-suggest-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-suggest-item:hover {
+      background: #F4F4F5;
+    }
+
+    .search-suggest-name {
+      font-weight: 700;
+      color: #09090B;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .search-suggest-meta {
+      font-size: 11px;
+      font-weight: 800;
+      color: #18181B;
+      flex-shrink: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 100vw;
+      padding: 10px 12px 14px 12px;
+      background: #FFFFFF;
+    }
+
+    /* Pestañas y medidor de contraseña */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #F4F4F5;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #52525B;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: #FFFFFF;
+      color: #09090B;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(9, 9, 11, 0.08);
+    }
+
+    .auth-link-btn {
+      background: none;
+      border: none;
+      color: #09090B;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .pw-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pw-wrapper .field {
+      margin-bottom: 0;
+      padding-right: 54px;
+    }
+
+    .pw-toggle-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #52525B;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pw-strength-box {
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+
+    .pw-meter-track {
+      width: 100%;
+      height: 5px;
+      background: #E4E4E7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 7px 0;
+    }
+
+    .pw-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .pw-req-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #71717A;
+    }
+
+    .pw-req-item.ok {
+      color: #15803D;
+      font-weight: 700;
+    }
+
+    /* Carrusel VIP */
+    .vip-box {
+      background: #FAFAFA;
+      border: 1px solid #F1F5F9;
+      border-radius: 18px;
+      padding: 10px 12px 12px 12px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+
+    .vip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #09090B;
+    }
+
+    .vip-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .vip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .vip-item {
+      width: 116px;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      background: #FFFFFF;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 6px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vip-img {
+      width: 100%;
+      height: 104px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #FFFFFF;
+      cursor: pointer;
+      display: block;
+    }
+
+    .vip-name {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #09090B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 5px;
+    }
+
+    .vip-price-sales {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+      min-width: 0;
+    }
+
+    .vip-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: #09090B;
+      white-space: nowrap;
+    }
+
+    .vip-sales {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #71717A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 2px 0 10px 0;
+    }
+
+    .sec-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #09090B;
+    }
+
+    .sec-sub {
+      font-size: 11px;
+      color: #71717A;
+      font-weight: 600;
+    }
+
+    /* Cuadrícula de productos en 2 columnas */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 10px;
+      width: 100%;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #F1F5F9;
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 22px rgba(9, 9, 11, 0.05);
+    }
+
+    .img-wrap {
+      position: relative;
+      width: 100%;
+      height: 214px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .img-corner-cart-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 4;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid #EA580C;
+      background: #F97316;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);
+    }
+
+    .card-body {
+      padding: 7px 3px 3px 3px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: #FFFFFF;
+    }
+
+    .p-short-desc {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #09090B;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .price-sales-inline {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .price-large-main {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #09090B;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .p-sales-side {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #71717A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-stars-only {
+      font-size: 11px;
+      font-weight: 800;
+      color: #09090B;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+    }
+
+    @keyframes hapticPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+
+    .haptic-pulse {
+      animation: hapticPulse 0.22s ease;
+    }
+
+    /* Explorador de categorías */
+    .cat-browser-section {
+      display: none;
+      width: 100%;
+      background: #FFFFFF;
+      color: #09090B;
+    }
+
+    .cat-browser-section.open {
+      display: block;
+    }
+
+    .cb-top-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .cb-pill-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: #F4F4F5;
+      border: 1px solid #E4E4E7;
+      border-radius: 999px;
+      padding: 4px 6px 4px 14px;
+      gap: 6px;
+    }
+
+    .cb-pill-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: #09090B;
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .cb-search-go {
+      width: 34px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid #09090B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #09090B;
+      color: #FFFFFF;
+    }
+
+    .cb-split-layout {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      min-height: 460px;
+      width: 100%;
+    }
+
+    .cb-sidebar {
+      background: #FAFAFA;
+      border-right: 1px solid #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .cb-side-btn {
+      position: relative;
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #F1F5F9;
+      background: #FAFAFA;
+      color: #3F3F46;
+      padding: 11px 8px 11px 10px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    .cb-side-btn.active {
+      background: #FFFFFF;
+      color: #09090B;
+      font-weight: 800;
+    }
+
+    .cb-side-btn.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3.5px;
+      border-radius: 0 3px 3px 0;
+      background: #09090B;
+    }
+
+    .cb-main {
+      background: #FFFFFF;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .cb-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 8px;
+    }
+
+    .cb-tile {
+      background: #FFFFFF;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .cb-tile.selected {
+      background: #09090B;
+      color: #FFFFFF;
+      border-color: #09090B;
+    }
+
+    .cb-tile.selected .cb-tile-label {
+      color: #FFFFFF;
+    }
+
+    .cb-tile-img-box {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .cb-tile-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cb-tile-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #09090B;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cb-matched-section {
+      border-top: 1px solid #F1F5F9;
+      padding-top: 10px;
+    }
+
+    /* Detalle completo de producto */
+    .full-detail-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #FFFFFF;
+      color: #09090B;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 94px;
+    }
+
+    .full-detail-screen.open {
+      display: flex;
+    }
+
+    .fd-hero-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: #FFFFFF;
+      overflow: hidden;
+      cursor: zoom-in;
+      touch-action: pan-y;
+      flex-shrink: 0;
+    }
+
+    .fd-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #FFFFFF;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .fd-floating-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .fd-float-circle {
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid #E4E4E7;
+      background: rgba(255, 255, 255, 0.95);
+      color: #09090B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(9, 9, 11, 0.08);
+    }
+
+    .fd-counter {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .fd-body {
+      padding: 12px 14px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #FFFFFF;
+    }
+
+    .fd-price-now {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #09090B;
+      white-space: nowrap;
+    }
+
+    .fd-fast-title-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: #09090B;
+      line-height: 1.35;
+    }
+
+    .fd-full-desc {
+      font-size: 12px;
+      color: #52525B;
+      line-height: 1.45;
+    }
+
+    .fd-section-box {
+      background: #FAFAFA;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .fd-sec-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #09090B;
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .fd-guide-pill {
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .variant-group {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 7px;
+      padding-bottom: 2px;
+    }
+
+    .variant-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .var-chip {
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .var-chip.active {
+      background: #09090B;
+      color: #FFFFFF;
+      border-color: #09090B;
+    }
+
+    .fd-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 62;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #E4E4E7;
+      padding: 9px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 9px;
+    }
+
+    .fd-btn-option {
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1.5px solid #09090B;
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.15;
+    }
+
+    .fd-btn-buy {
+      background: #09090B;
+      color: #FFFFFF;
+      border: 1.5px solid #09090B;
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.15;
+    }
+
+    /* Botón flotante de cesta arrastrable */
+    .floating-cesta-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 84px;
+      z-index: 76;
+      width: 68px;
+      height: 68px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      border: 2px solid #16A34A;
+      border-radius: 50%;
+      padding: 4px;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.22);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      text-align: center;
+    }
+
+    .floating-cesta-btn.visible {
+      display: flex;
+    }
+
+    .fcb-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #16A34A;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .fcb-badge {
+      background: #16A34A;
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 1px 4px;
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .fcb-sub {
+      margin-top: 2px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-size: 7.2px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* Visor de imagen a pantalla completa */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: #09090B;
+      color: #FFFFFF;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      touch-action: pan-y;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+    }
+
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #09090B;
+      z-index: 4;
+    }
+
+    .lb-close {
+      background: #09090B;
+      color: #FFFFFF;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .lb-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .lb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .lb-bottom-bar {
+      padding: 12px 14px 16px 14px;
+      background: #09090B;
+      border-top: 1px solid #27272A;
+      display: flex;
+      justify-content: center;
+    }
+
+    .lb-add-cart-btn {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Pestaña Tú */
+    .tu-section {
+      display: none;
+      margin-bottom: 12px;
+    }
+
+    .tu-section.open {
+      display: block;
+    }
+
+    .tu-profile-card {
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      border-radius: 20px;
+      padding: 16px;
+      color: #09090B;
+      box-shadow: 0 8px 28px rgba(9, 9, 11, 0.04);
+    }
+
+    .tu-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tu-user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tu-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #09090B;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .tu-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #09090B;
+      line-height: 1.2;
+    }
+
+    .tu-email {
+      font-size: 11px;
+      color: #71717A;
+      word-break: break-all;
+    }
+
+    .tu-logout-btn {
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tu-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tu-menu-row {
+      width: 100%;
+      background: #FAFAFA;
+      color: #09090B;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .tu-menu-left, .tu-menu-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tu-badge-live {
+      background: #09090B;
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .tu-chevron {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Subpantallas de Tú */
+    .tu-subscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 68;
+      background: #FFFFFF;
+      color: #09090B;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px 14px 94px 14px;
+    }
+
+    .tu-subscreen.open {
+      display: flex;
+    }
+
+    .tu-sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .tu-sub-back {
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tu-sub-title {
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+    }
+
+    .cfg-list-group {
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .cfg-list-row {
+      width: 100%;
+      background: #FFFFFF;
+      color: #09090B;
+      border: none;
+      border-bottom: 1px solid #F1F5F9;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .cfg-list-row:last-child { border-bottom: none; }
+    .cfg-val { font-size: 11.5px; font-weight: 700; color: #71717A; }
+
+    /* Ventana modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 48px rgba(9, 9, 11, 0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: #F4F4F5;
+      color: #09090B;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field {
+      width: 100%;
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #E4E4E7;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .field:focus {
+      border-color: #09090B;
+      box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.06);
+    }
+
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .card-panel {
+      background: #FAFAFA;
+      border: 1px solid #E4E4E7;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #09090B;
+      margin-bottom: 8px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: #09090B;
+      color: #FFFFFF;
+      border: 1px solid #09090B;
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      background: #18181B;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .info-card {
+      background: #FAFAFA;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: #09090B;
+      line-height: 1.4;
+    }
+
+    .error-banner {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .success-banner {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #15803D;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .msg-preview {
+      background: #FAFAFA;
+      border: 1px solid #E4E4E7;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #09090B;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
+    /* Barra inferior de 5 pestañas */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #F1F5F9;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #52525B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      padding: 4px 2px;
+    }
+
+    .nav-btn.active {
+      color: #09090B;
+      font-weight: 800;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 18%;
+      background: #09090B;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Pantalla completa inicial de autenticación (100vw x 100vh) -->
+  <section id="auth-gate-screen" class="auth-gate-screen open" aria-label="Acceso a NoorMery"></section>
+
+  <!-- Contenedor principal de la tienda -->
+  <div id="app"></div>
+
+  <!-- Vista detallada de producto -->
+  <div id="full-detail-screen" class="full-detail-screen" aria-hidden="true"></div>
+
+  <!-- Botón flotante de cesta arrastrable -->
+  <div id="floating-cesta-btn" class="floating-cesta-btn" role="button" tabindex="0" aria-label="Cesta Envío gratis">
+    <div class="fcb-top">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"></circle>
+        <circle cx="20" cy="21" r="1"></circle>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      </svg>
+      <span>Cesta</span>
+      <span id="fcb-count" class="fcb-badge">0</span>
+    </div>
+    <div class="fcb-sub">Envío gratis</div>
+  </div>
+
+  <!-- Visor de imagen a pantalla completa -->
+  <div id="lightbox-modal" class="lightbox-modal" aria-hidden="true"></div>
+
+  <!-- Subpantalla de usuario en Tú -->
+  <div id="tu-subscreen" class="tu-subscreen" aria-hidden="true"></div>
+
+  <!-- Ventana modal de cesta, compra, pedidos y configuración -->
+  <div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="modal-title" class="modal-title">NoorMery</div>
+        <button type="button" class="close-x" onclick="closeModal()">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Barra de navegación inferior de 5 pestañas -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-home" onclick="resetStore()">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-search" onclick="openCategoryBrowser()">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <span>Buscar</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-delivery" onclick="openDelivery3DaysModal()">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      <span>Entrega en 3 días</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-cart" onclick="openCartModal()">
+      <span class="nav-badge" id="nav-cart-count">0</span>
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>Cesta</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-tu" onclick="toggleTuSection()">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Tú</span>
+    </button>
+  </nav>
+
+  <script>
+    // Claves de almacenamiento persistente en localStorage
+    const DB = {
+      prods: 'noormery_gate_prods_v1',
+      cart: 'noormery_gate_cart_v1',
+      orders: 'noormery_gate_orders_v1',
+      client: 'noormery_gate_client_v1',
+      users: 'noormery_gate_users_v1',
+      unreadMsgs: 'noormery_gate_unread_v1',
+      checkoutDraft: 'noormery_gate_draft_v1',
+      cestaPos: 'noormery_gate_cesta_pos_v1',
+      settings: 'noormery_gate_settings_v1',
+      cards: 'noormery_gate_cards_v1',
+      googleClientId: 'noormery_gate_google_client_id_v1',
+      supabaseConfig: 'noormery_gate_supabase_cfg_v1'
+    };
+
+    // Configuración opcional de Supabase OAuth
+    const SUPABASE_CONFIG = {
+      url: '',
+      anonKey: ''
+    };
+
+    // Client ID de Google OAuth (editable desde la app en localStorage)
+    let GOOGLE_CLIENT_ID = '';
+
+    const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+    function getDeliveryDate(offsetDays = 3) {
+      try {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return `${d.getDate()} ${MONTHS_ES[d.getMonth()]}`;
+      } catch (e) {
+        return '3 días';
+      }
+    }
+
+    function getDeliveryFullDate(offsetDays = 3) {
+      try {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return `${d.getDate()} ${MONTHS_ES[d.getMonth()]} ${d.getFullYear()}`;
+      } catch (e) {
+        return 'En 3 días';
+      }
+    }
+
+    function buildShippingMessage(order) {
+      return `Hola ${order.customerName}, tu pedido ${order.code} está en preparación y llegará el ${order.deliveryDate} a ${order.addr}.`;
+    }
+
+    // Ilustraciones SVG limpias en Data URI (cero enlaces externos rotos)
+    function svgToDataUrl(svgString) {
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgString);
+    }
+
+    function renderSneakerArt(opts = {}) {
+      const upperFill = opts.upperFill || '#FFFFFF';
+      const soleFill = opts.soleFill || '#FFFFFF';
+      const accentFill = opts.accentFill || '#09090B';
+      const gumFill = opts.gumFill || '#9A5B32';
+      const angle = opts.angle || 'lateral';
+      const rotateAttr = angle === 'perfil' ? 'transform="translate(800, 0) scale(-1, 1)"' : '';
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
+        <rect width="800" height="700" fill="#FFFFFF"/>
+        <ellipse cx="400" cy="568" rx="255" ry="20" fill="#E4E4E7" opacity="0.6"/>
+        <g ${rotateAttr}>
+          <path d="M205 462 L238 148 Q245 122 276 118 L342 114 L356 268 L585 332 Q632 346 626 415 L612 462 Z" fill="${upperFill}" stroke="#09090B" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M198 424 L616 424" stroke="${accentFill}" stroke-width="5.5"/>
+          <path d="M196 426 L618 426 L614 504 L192 504 Z" fill="${soleFill}" stroke="#09090B" stroke-width="4.5"/>
+          <path d="M446 492 L624 492 L616 524 L596 510 L576 532 L554 532 L534 510 L514 532 L490 532 L470 510 L446 518 Z" fill="${gumFill}" stroke="#09090B" stroke-width="3.5"/>
+        </g>
+      </svg>`;
+      return svgToDataUrl(svg);
+    }
+
+    function renderJacketArt(opts = {}) {
+      const plaidA = opts.plaidA || '#9A6338';
+      const plaidB = opts.plaidB || '#18181B';
+      const liningFill = opts.liningFill || '#FAFAFA';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
+        <rect width="800" height="700" fill="#FFFFFF"/>
+        <path d="M312 225 L488 225 L476 535 L324 535 Z" fill="${liningFill}" stroke="#09090B" stroke-width="4"/>
+        <path d="M312 195 L215 225 L145 505 L228 525 L268 335 L275 545 L365 545 L355 245 Z" fill="${plaidA}" stroke="#09090B" stroke-width="4.5"/>
+        <path d="M488 195 L585 225 L655 505 L572 525 L532 335 L525 545 L435 545 L445 245 Z" fill="${plaidB}" stroke="#09090B" stroke-width="4.5"/>
+      </svg>`;
+      return svgToDataUrl(svg);
+    }
+
+    function renderHoodieArt(opts = {}) {
+      const bodyFill = opts.bodyFill || '#FAFAFA';
+      const trimFill = opts.trimFill || '#09090B';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
+        <rect width="800" height="700" fill="#FFFFFF"/>
+        <path d="M275 185 L155 245 L118 520 L205 536 L252 335 L265 575 L535 575 L548 335 L595 536 L682 520 L645 245 L525 185 L400 232 Z" fill="${bodyFill}" stroke="#09090B" stroke-width="5"/>
+        <rect x="265" y="556" width="270" height="22" rx="6" fill="${trimFill}"/>
+      </svg>`;
+      return svgToDataUrl(svg);
+    }
+
+    function renderTeeArt(opts = {}) {
+      const teeFill = opts.teeFill || '#FFFFFF';
+      const stripeFill = opts.stripeFill || '#09090B';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
+        <rect width="800" height="700" fill="#FFFFFF"/>
+        <path d="M315 130 Q400 185 485 130 L625 205 L575 315 L505 278 L505 580 L295 580 L295 278 L225 315 L175 205 Z" fill="${teeFill}" stroke="#09090B" stroke-width="5"/>
+        <path d="M332 145 Q400 195 468 145" fill="none" stroke="${stripeFill}" stroke-width="5"/>
+      </svg>`;
+      return svgToDataUrl(svg);
+    }
+
+    function renderHomeGearArt(opts = {}) {
+      const boxFill = opts.boxFill || '#FAFAFA';
+      const accent = opts.accent || '#09090B';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
+        <rect width="800" height="700" fill="#FFFFFF"/>
+        <rect x="175" y="145" width="450" height="425" rx="22" fill="${boxFill}" stroke="#09090B" stroke-width="5"/>
+        <rect x="345" y="205" width="110" height="16" rx="8" fill="${accent}"/>
+      </svg>`;
+      return svgToDataUrl(svg);
+    }
+
+    function renderSportSetArt(opts = {}) {
+      const topFill = opts.topFill || '#09090B';
+      const botFill = opts.botFill || '#3F3F46';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
+        <rect width="800" height="700" fill="#FFFFFF"/>
+        <path d="M295 110 L505 110 L565 185 L510 230 L475 185 L475 335 L325 335 L325 185 L290 230 L235 185 Z" fill="${topFill}" stroke="#09090B" stroke-width="4.5"/>
+        <path d="M315 360 L485 360 L505 595 L418 595 L400 445 L382 595 L295 595 Z" fill="${botFill}" stroke="#09090B" stroke-width="4.5"/>
+      </svg>`;
+      return svgToDataUrl(svg);
+    }
+
+    const DEF_PRODS = [
+      {
+        id: 'p9',
+        name: 'Zapatillas unisex RUN STAR HI blancas, calzado cómodo para estilo diario, escuela, paseos y un día activo',
+        category: 'Calzado de mujer',
+        subLabel: 'Calzado deportivo de mujer',
+        price: 73.53,
+        salesText: '322 ventas',
+        ratingStars: 5,
+        stock: 13,
+        vip: true,
+        fast3Days: true,
+        shortDesc: 'Zapatillas unisex RUN STAR HI blancas cómodas',
+        desc: 'Zapatillas unisex RUN STAR HI blancas, calzado cómodo para estilo diario, escuela, paseos y un día activo.',
+        colors: ['Blanco', 'Negro'],
+        sizes: ['36', '37', '38', '39', '40', '41', '42'],
+        imgs: [
+          renderSneakerArt({ upperFill: '#FFFFFF', soleFill: '#FFFFFF', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'lateral' }),
+          renderSneakerArt({ upperFill: '#FFFFFF', soleFill: '#FFFFFF', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'perfil' })
+        ]
+      },
+      {
+        id: 'p1',
+        name: 'Chaqueta Cuadros Borrego con interior cálido suave, cierre frontal y corte cómodo para el día a día',
+        category: 'Ropa de mujer',
+        subLabel: 'Abrigos y chaquetas de mujer',
+        price: 49.95,
+        salesText: '322 ventas',
+        ratingStars: 5,
+        stock: 11,
+        vip: true,
+        fast3Days: true,
+        shortDesc: 'Chaqueta cuadros forro suave con cierre frontal',
+        desc: 'Chaqueta de cuadros con interior térmico suave, cierre frontal y corte cómodo para el día a día.',
+        colors: ['Camello', 'Negro', 'Marrón'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        imgs: [
+          renderJacketArt({ plaidA: '#9A6338', plaidB: '#18181B', liningFill: '#FFFFFF' }),
+          renderJacketArt({ plaidA: '#784926', plaidB: '#09090B', liningFill: '#FAFAFA' })
+        ]
+      },
+      {
+        id: 'p2',
+        name: 'Camisetas Básicas Mujer de algodón suave con caída natural y costuras reforzadas',
+        category: 'Ropa de mujer',
+        subLabel: 'Camisetas de mujer',
+        price: 18.90,
+        salesText: '640 ventas',
+        ratingStars: 5,
+        stock: 20,
+        vip: true,
+        fast3Days: true,
+        shortDesc: 'Camiseta algodón suave corte diario',
+        desc: 'Camiseta básica de algodón suave con caída natural y costuras reforzadas para uso diario.',
+        colors: ['Blanco', 'Negro', 'Marrón'],
+        sizes: ['XS', 'S', 'M', 'L'],
+        imgs: [
+          renderTeeArt({ teeFill: '#FFFFFF', stripeFill: '#09090B' }),
+          renderTeeArt({ teeFill: '#FAFAFA', stripeFill: '#3F3F46' })
+        ]
+      },
+      {
+        id: 'p5',
+        name: 'Sudadera Oversize Urbana con capucha y tacto suave interior para diario',
+        category: 'Ropa de mujer',
+        subLabel: 'Sudaderas de mujer',
+        price: 29.90,
+        salesText: '509 ventas',
+        ratingStars: 5,
+        stock: 14,
+        vip: true,
+        fast3Days: true,
+        shortDesc: 'Sudadera capucha interior suave',
+        desc: 'Sudadera urbana de corte relajado con capucha, bolsillo frontal y tacto suave interior.',
+        colors: ['Blanco', 'Negro'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        imgs: [
+          renderHoodieArt({ bodyFill: '#FAFAFA', trimFill: '#09090B' }),
+          renderHoodieArt({ bodyFill: '#FFFFFF', trimFill: '#18181B' })
+        ]
+      },
+      {
+        id: 'p6',
+        name: 'Organizador Modular Hogar y Cocina con cierre hermético y diseño apilable',
+        category: 'Hogar y cocina',
+        subLabel: 'Almacenamiento y organización del hogar',
+        price: 24.50,
+        salesText: '418 ventas',
+        ratingStars: 5,
+        stock: 18,
+        vip: false,
+        fast3Days: true,
+        shortDesc: 'Organizador modular apilable para hogar',
+        desc: 'Organizador práctico y resistente para mantener ordenados armarios, despensa o espacio de trabajo.',
+        colors: ['Blanco', 'Negro'],
+        sizes: ['Única'],
+        imgs: [renderHomeGearArt({ boxFill: '#FAFAFA', accent: '#09090B' })]
+      },
+      {
+        id: 'p7',
+        name: 'Conjunto Deportivo Transpirable de entrenamiento con ajuste elástico y secado rápido',
+        category: 'Deporte y aire libre',
+        subLabel: 'Deporte y aire libre',
+        price: 34.80,
+        salesText: '287 ventas',
+        ratingStars: 5,
+        stock: 15,
+        vip: false,
+        fast3Days: true,
+        shortDesc: 'Conjunto deportivo cómodo y transpirable',
+        desc: 'Conjunto ligero pensado para caminar, entrenar o moverte con libertad durante todo el día.',
+        colors: ['Negro', 'Blanco'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        imgs: [renderSportSetArt({ topFill: '#09090B', botFill: '#3F3F46' })]
+      }
+    ];
+
+    const SIDEBAR_CATS = [
+      'Destacados', 'Ropa de mujer', 'Calzado de mujer', 'Hogar y cocina', 'Deporte y aire libre'
+    ];
+
+    const CATEGORY_TILES = [
+      { id: 't1', label: 'Abrigos y chaquetas de mujer', cat: 'Ropa de mujer', img: renderJacketArt({ plaidA: '#9A6338', plaidB: '#18181B' }) },
+      { id: 't2', label: 'Camisetas de mujer', cat: 'Ropa de mujer', img: renderTeeArt({ teeFill: '#FFFFFF', stripeFill: '#09090B' }) },
+      { id: 't5', label: 'Sudaderas de mujer', cat: 'Ropa de mujer', img: renderHoodieArt({ bodyFill: '#FAFAFA', trimFill: '#09090B' }) },
+      { id: 't9', label: 'Calzado deportivo de mujer', cat: 'Calzado de mujer', img: renderSneakerArt({ upperFill: '#FFFFFF', soleFill: '#FFFFFF', accentFill: '#09090B' }) },
+      { id: 't11', label: 'Almacenamiento y organización del hogar', cat: 'Hogar y cocina', img: renderHomeGearArt({ boxFill: '#FAFAFA', accent: '#09090B' }) },
+      { id: 't17', label: 'Deporte y aire libre', cat: 'Deporte y aire libre', img: renderSportSetArt({ topFill: '#09090B', botFill: '#3F3F46' }) }
+    ];
+
+    const DEF_SETTINGS = {
+      region: 'ES',
+      language: 'Español',
+      currency: 'EUR'
+    };
+
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function save(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    const getProds = () => {
+      const stored = load(DB.prods, null);
+      if (Array.isArray(stored) && stored.length) return stored;
+      save(DB.prods, DEF_PRODS);
+      return DEF_PRODS.slice();
+    };
+    const getCart = () => load(DB.cart, []);
+    const saveCart = (list) => save(DB.cart, list);
+    const getOrders = () => load(DB.orders, []);
+    const saveOrders = (list) => save(DB.orders, list);
+    const getClient = () => load(DB.client, null);
+    const saveClient = (obj) => save(DB.client, obj);
+    const getLocalUsers = () => load(DB.users, []);
+    const saveLocalUsers = (list) => save(DB.users, list);
+    const getUnreadCount = () => Number(load(DB.unreadMsgs, 0) || 0);
+    const setUnreadCount = (n) => save(DB.unreadMsgs, Math.max(0, Number(n) || 0));
+    const getSettings = () => ({ ...DEF_SETTINGS, ...load(DB.settings, DEF_SETTINGS) });
+    const getSavedCards = () => load(DB.cards, []);
+    const saveCards = (list) => save(DB.cards, list);
+
+    function loadGoogleAndSupabaseConfig() {
+      try {
+        const savedGid = load(DB.googleClientId, '');
+        if (typeof savedGid === 'string' && savedGid.trim()) {
+          GOOGLE_CLIENT_ID = savedGid.trim();
+        }
+        const savedSupa = load(DB.supabaseConfig, null);
+        if (savedSupa && typeof savedSupa === 'object') {
+          if (savedSupa.url) SUPABASE_CONFIG.url = String(savedSupa.url).trim();
+          if (savedSupa.anonKey) SUPABASE_CONFIG.anonKey = String(savedSupa.anonKey).trim();
+        }
+      } catch (e) {}
+    }
+
+    function saveGoogleClientId(newClientId) {
+      GOOGLE_CLIENT_ID = String(newClientId || '').trim();
+      save(DB.googleClientId, GOOGLE_CLIENT_ID);
+    }
+
+    function saveSupabaseConfig(url, anonKey) {
+      SUPABASE_CONFIG.url = String(url || '').trim();
+      SUPABASE_CONFIG.anonKey = String(anonKey || '').trim();
+      save(DB.supabaseConfig, { url: SUPABASE_CONFIG.url, anonKey: SUPABASE_CONFIG.anonKey });
+    }
+
+    function formatPriceEu(val) {
+      return `${Number(val || 0).toFixed(2).replace('.', ',')}€`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = Array.isArray(arr) ? arr.slice() : [];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    let rotatedProdsCache = null;
+    function getRotatedProds(forceShuffle = false) {
+      const base = getProds();
+      if (forceShuffle || !rotatedProdsCache) {
+        rotatedProdsCache = shuffleArray(base);
+      }
+      return rotatedProdsCache;
+    }
+
+    function updateSetting(key, value) {
+      save(DB.settings, { ...getSettings(), [key]: value });
+      renderTuSubscreen();
+    }
+
+    let checkoutDraft = {
+      name: '', email: '', addr: '', holder: '', card: '', expMonth: '', expYear: '', cvv: ''
+    };
+
+    function loadCheckoutDraft() {
+      const saved = load(DB.checkoutDraft, null);
+      if (saved && typeof saved === 'object') {
+        checkoutDraft = { ...checkoutDraft, ...saved };
+      }
+    }
+
+    function updateCheckoutDraftField(field, value) {
+      checkoutDraft[field] = value;
+      save(DB.checkoutDraft, checkoutDraft);
+    }
+
+    function clearCheckoutDraft() {
+      checkoutDraft = { name: '', email: '', addr: '', holder: '', card: '', expMonth: '', expYear: '', cvv: '' };
+      save(DB.checkoutDraft, checkoutDraft);
+    }
+
+    // Evaluador de contraseña de 4 reglas: mínimo 8 caracteres, mayúscula, minúscula y dígito
+    function evaluatePasswordStrength(pw) {
+      const val = String(pw || '');
+      const hasMinLen = val.length >= 8;
+      const hasUpper = /[A-ZÁÉÍÓÚÑ]/.test(val);
+      const hasLower = /[a-záéíóúñ]/.test(val);
+      const hasNumber = /\d/.test(val);
+      const score = [hasMinLen, hasUpper, hasLower, hasNumber].filter(Boolean).length;
+      const valid = hasMinLen && hasUpper && hasLower && hasNumber;
+
+      let label = 'Muy débil';
+      let color = '#DC2626';
+      let widthPct = score * 25;
+
+      if (score === 2) {
+        label = 'Media';
+        color = '#D97706';
+      } else if (score === 3) {
+        label = 'Buena';
+        color = '#2563EB';
+      } else if (score === 4) {
+        label = 'Segura';
+        color = '#16A34A';
+      }
+
+      return { hasMinLen, hasUpper, hasLower, hasNumber, score, valid, label, color, widthPct };
+    }
+
+    let activeView = 'inicio';
+    let authMode = 'login'; // 'login' | 'register' | 'forgot'
+    let authStatusMessage = '';
+    let authStatusType = 'info';
+    let showPasswordText = false;
+    let activeSidebarCat = 'Destacados';
+    let selectedCategoryTile = null;
+    let categorySearchQuery = '';
+    let tuScreenMode = '';
+
+    let fullDetailState = { open: false, prodId: null, imgIdx: 0, color: '', size: '', qty: 1 };
+    let lightboxState = { open: false, prodId: null, imgIdx: 0 };
+
+    function shouldShowAuthGate() {
+      return !getClient();
+    }
+
+    function enterStorefrontAfterAuth() {
+      authStatusMessage = '';
+      authStatusType = 'info';
+      activeView = 'inicio';
+      tuScreenMode = '';
+      setActiveNav('nav-home');
+      renderAuthGate();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Decodifica el payload JWT de un ID token emitido por Google Identity Services
+    function decodeGoogleIdToken(credential) {
+      try {
+        if (!credential || typeof credential !== 'string') return null;
+        const parts = credential.split('.');
+        if (parts.length !== 3) return null;
+        const base64Url = parts[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+        const binaryStr = atob(padded);
+        const bytes = new Uint8Array(binaryStr.length);
+        for (let i = 0; i < binaryStr.length; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+        const jsonPayload = new TextDecoder('utf-8').decode(bytes);
+        return JSON.parse(jsonPayload);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      try {
+        const payload = decodeGoogleIdToken(response?.credential);
+        if (!payload || !payload.email) {
+          authStatusMessage = 'No se pudo leer la cuenta de Google devuelta.';
+          authStatusType = 'error';
+          renderAuthGate();
+          return;
+        }
+        const googleUser = {
+          name: payload.name || payload.given_name || payload.email.split('@')[0],
+          email: payload.email,
+          picture: payload.picture || '',
+          sub: payload.sub || '',
+          provider: 'google-gsi',
+          verified: Boolean(payload.email_verified !== false)
+        };
+        saveClient(googleUser);
+        enterStorefrontAfterAuth();
+      } catch (err) {
+        authStatusMessage = 'Error al procesar la respuesta de Google.';
+        authStatusType = 'error';
+        renderAuthGate();
+      }
+    }
+
+    async function triggerSupabaseGoogleOAuth() {
+      if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return false;
+      try {
+        const redirectTo = encodeURIComponent(window.location.href.split('#')[0]);
+        const oauthUrl = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
+        window.location.assign(oauthUrl);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function mountGoogleIdentityButton(containerEl) {
+      if (!containerEl) return;
+      containerEl.replaceChildren();
+      if (!GOOGLE_CLIENT_ID || window.__gsiBlocked) return;
+      try {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredentialResponse,
+            auto_select: false
+          });
+          window.google.accounts.id.renderButton(containerEl, {
+            type: 'standard',
+            theme: 'outline',
+            size: 'large',
+            text: 'signin_with',
+            shape: 'pill',
+            logo_alignment: 'left',
+            width: 300
+          });
+        }
+      } catch (err) {
+        // Fallback silencioso
+      }
+    }
+
+    function openGoogleConfigModal() {
+      const wrap = el('div');
+      wrap.appendChild(
+        el(
+          'div',
+          'info-card',
+          'Introduce tu Google OAuth Client ID (GOOGLE_CLIENT_ID) para activar el botón en vivo de Google Identity Services. Sin Client ID, el botón permite probar/entrar mediante modal de cuenta Google.'
+        )
+      );
+
+      const form = el('form');
+      const gidInp = el('input', 'field');
+      gidInp.type = 'text';
+      gidInp.placeholder = 'ej. 1234567890-abc.apps.googleusercontent.com';
+      gidInp.value = GOOGLE_CLIENT_ID;
+
+      const supaUrlInp = el('input', 'field');
+      supaUrlInp.type = 'url';
+      supaUrlInp.placeholder = 'Opcional: Supabase URL (https://xxxx.supabase.co)';
+      supaUrlInp.value = SUPABASE_CONFIG.url;
+
+      const supaKeyInp = el('input', 'field');
+      supaKeyInp.type = 'text';
+      supaKeyInp.placeholder = 'Opcional: Supabase Anon Key';
+      supaKeyInp.value = SUPABASE_CONFIG.anonKey;
+
+      const saveBtn = el('button', 'primary-btn', 'Guardar configuración');
+      saveBtn.type = 'submit';
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveGoogleClientId(gidInp.value);
+        saveSupabaseConfig(supaUrlInp.value, supaKeyInp.value);
+        authStatusMessage = GOOGLE_CLIENT_ID
+          ? 'Google OAuth Client ID guardado.'
+          : 'Configuración guardada en modo prueba/respaldo.';
+        authStatusType = 'success';
+        closeModal();
+        renderAuthGate();
+      });
+
+      form.append(gidInp, supaUrlInp, supaKeyInp, saveBtn);
+      wrap.appendChild(form);
+      openModal('Configurar Google OAuth', wrap);
+    }
+
+    function openGoogleFallbackModal() {
+      const wrap = el('div');
+      wrap.appendChild(
+        el(
+          'div',
+          'info-card',
+          'No hay un GOOGLE_CLIENT_ID en vivo configurado o el entorno embebido bloqueó el popup externo. Selecciona o introduce una cuenta de Google para continuar:'
+        )
+      );
+
+      const form = el('form');
+      const nameInp = el('input', 'field');
+      nameInp.type = 'text';
+      nameInp.required = true;
+      nameInp.placeholder = 'Nombre de tu cuenta de Google';
+      nameInp.value = 'Noor Mery';
+
+      const emailInp = el('input', 'field');
+      emailInp.type = 'email';
+      emailInp.required = true;
+      emailInp.placeholder = 'correo@gmail.com';
+      emailInp.value = 'noormery.cliente@gmail.com';
+
+      const subBtn = el('button', 'primary-btn', 'Continuar con esta cuenta de Google');
+      subBtn.type = 'submit';
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const googleUser = {
+          name: nameInp.value.trim() || 'Cuenta Google',
+          email: emailInp.value.trim() || 'usuario@gmail.com',
+          provider: 'google-modal-fallback',
+          verified: true
+        };
+        saveClient(googleUser);
+        closeModal();
+        enterStorefrontAfterAuth();
+      });
+
+      form.append(nameInp, emailInp, subBtn);
+      wrap.appendChild(form);
+      openModal('Entrar con Google', wrap);
+    }
+
+    async function handleGoogleSignIn() {
+      try {
+        if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
+          const redirected = await triggerSupabaseGoogleOAuth();
+          if (redirected) return;
+        }
+
+        if (GOOGLE_CLIENT_ID && !window.__gsiBlocked && window.google && window.google.accounts && window.google.accounts.id) {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredentialResponse
+          });
+          window.google.accounts.id.prompt((notification) => {
+            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+              openGoogleFallbackModal();
+            }
+          });
+          return;
+        }
+      } catch (err) {
+        // Pasa al modal de respaldo limpio sin lanzar error
+      }
+
+      openGoogleFallbackModal();
+    }
+
+    function reopenAuthGateFromLogout() {
+      saveClient(null);
+      authMode = 'login';
+      authStatusMessage = '';
+      tuScreenMode = '';
+      activeView = 'inicio';
+      setActiveNav('nav-home');
+      renderTuSubscreen();
+      renderAuthGate();
+      renderApp();
+    }
+
+    function triggerSilentHapticFeedback(targetEl) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(25);
+        }
+      } catch (e) {}
+      [targetEl, document.getElementById('nav-cart'), document.getElementById('floating-cesta-btn')]
+        .filter(Boolean)
+        .forEach(node => {
+          node.classList.remove('haptic-pulse');
+          void node.offsetWidth;
+          node.classList.add('haptic-pulse');
+          setTimeout(() => node.classList.remove('haptic-pulse'), 240);
+        });
+    }
+
+    function el(tag, className, textContent) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (typeof textContent === 'string') node.textContent = textContent;
+      return node;
+    }
+
+    function setActiveNav(id) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id)?.classList.add('active');
+    }
+
+    function updateCartBadge() {
+      const totalItems = getCart().reduce((acc, item) => acc + Number(item.qty || 1), 0);
+      const navBadge = document.getElementById('nav-cart-count');
+      if (navBadge) navBadge.textContent = String(totalItems);
+      const fcbBadge = document.getElementById('fcb-count');
+      if (fcbBadge) fcbBadge.textContent = String(totalItems);
+    }
+
+    const cestaDragState = { dragging: false, moved: false, startX: 0, startY: 0, origLeft: 0, origTop: 0 };
+
+    function applyCestaPosition(left, top) {
+      const btn = document.getElementById('floating-cesta-btn');
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const clampedX = Math.min(Math.max(8, left), Math.max(8, window.innerWidth - (rect.width || 68) - 8));
+      const clampedY = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - (rect.height || 68) - 8));
+      btn.style.left = clampedX + 'px';
+      btn.style.top = clampedY + 'px';
+      btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
+      save(DB.cestaPos, { left: clampedX, top: clampedY });
+    }
+
+    function loadCestaPosition() {
+      const saved = load(DB.cestaPos, null);
+      const btn = document.getElementById('floating-cesta-btn');
+      if (btn && saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+        btn.style.left = saved.left + 'px';
+        btn.style.top = saved.top + 'px';
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
+      }
+    }
+
+    function syncFloatingCestaVisibilityAndPos() {
+      const btn = document.getElementById('floating-cesta-btn');
+      if (!btn) return;
+      updateCartBadge();
+      const shouldShow = Boolean(!shouldShowAuthGate() && (fullDetailState.open || lightboxState.open));
+      btn.classList.toggle('visible', shouldShow);
+      if (shouldShow) loadCestaPosition();
+    }
+
+    function initDraggableCestaButton() {
+      const btn = document.getElementById('floating-cesta-btn');
+      if (!btn) return;
+      function beginDrag(x, y) {
+        const r = btn.getBoundingClientRect();
+        cestaDragState.dragging = true;
+        cestaDragState.moved = false;
+        cestaDragState.startX = x;
+        cestaDragState.startY = y;
+        cestaDragState.origLeft = r.left;
+        cestaDragState.origTop = r.top;
+      }
+      function moveDrag(x, y) {
+        if (!cestaDragState.dragging) return;
+        const dx = x - cestaDragState.startX;
+        const dy = y - cestaDragState.startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) cestaDragState.moved = true;
+        applyCestaPosition(cestaDragState.origLeft + dx, cestaDragState.origTop + dy);
+      }
+      function endDrag() {
+        if (!cestaDragState.dragging) return;
+        const wasMoved = cestaDragState.moved;
+        cestaDragState.dragging = false;
+        if (!wasMoved) openCartModal();
+      }
+      btn.addEventListener('touchstart', (e) => {
+        if (e.touches?.[0]) beginDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      btn.addEventListener('touchmove', (e) => {
+        if (!cestaDragState.dragging || !e.touches?.[0]) return;
+        e.preventDefault();
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      btn.addEventListener('touchend', endDrag);
+      btn.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        beginDrag(e.clientX, e.clientY);
+        const onMove = (ev) => moveDrag(ev.clientX, ev.clientY);
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          endDrag();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    }
+
+    function buildPasswordMeterBox(inputEl) {
+      const meterBox = el('div', 'pw-strength-box');
+      const meterHead = el('div');
+      meterHead.style.display = 'flex';
+      meterHead.style.justifyContent = 'space-between';
+      meterHead.style.fontSize = '11px';
+      meterHead.style.fontWeight = '700';
+      const statusLbl = el('span', null, 'Seguridad: Muy débil');
+      const scoreLbl = el('span', null, '0/4');
+      meterHead.append(statusLbl, scoreLbl);
+
+      const track = el('div', 'pw-meter-track');
+      const fill = el('div', 'pw-meter-fill');
+      track.appendChild(fill);
+
+      const reqList = el('div', 'pw-req-list');
+      const rLen = el('div', 'pw-req-item', '• Mínimo 8 caracteres');
+      const rUp = el('div', 'pw-req-item', '• Mayúscula (A-Z)');
+      const rLo = el('div', 'pw-req-item', '• Minúscula (a-z)');
+      const rNum = el('div', 'pw-req-item', '• Número (0-9)');
+      reqList.append(rLen, rUp, rLo, rNum);
+      meterBox.append(meterHead, track, reqList);
+
+      function refreshMeter() {
+        const st = evaluatePasswordStrength(inputEl.value);
+        statusLbl.textContent = `Seguridad: ${st.label}`;
+        statusLbl.style.color = st.color;
+        scoreLbl.textContent = `${st.score}/4`;
+        fill.style.width = `${st.widthPct}%`;
+        fill.style.backgroundColor = st.color;
+        rLen.classList.toggle('ok', st.hasMinLen);
+        rUp.classList.toggle('ok', st.hasUpper);
+        rLo.classList.toggle('ok', st.hasLower);
+        rNum.classList.toggle('ok', st.hasNumber);
+      }
+
+      inputEl.addEventListener('input', refreshMeter);
+      refreshMeter();
+      return meterBox;
+    }
+
+    function buildGoogleButton() {
+      const box = el('div');
+      const btn = el('button', 'google-auth-btn');
+      btn.type = 'button';
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.88c2.27-2.09 3.54-5.17 3.54-8.82z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.31 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.28 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.1z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.69 1.26 6.61l4.02 3.1c.95-2.85 3.6-4.96 6.72-4.96z"/>
+      </svg><span>Entrar con Google</span>`;
+      btn.addEventListener('click', handleGoogleSignIn);
+      box.appendChild(btn);
+
+      const gsiMount = el('div', 'google-gsi-mount');
+      if (GOOGLE_CLIENT_ID && !window.__gsiBlocked) {
+        box.appendChild(gsiMount);
+        setTimeout(() => mountGoogleIdentityButton(gsiMount), 0);
+      }
+
+      const statusRow = el('div', 'google-status-row');
+      const stateText = GOOGLE_CLIENT_ID
+        ? `Client ID activo: ${GOOGLE_CLIENT_ID.slice(0, 14)}…`
+        : 'Sin Client ID en vivo (prueba disponible)';
+      const cfgLink = el('button', 'auth-link-btn', 'Configurar Client ID');
+      cfgLink.type = 'button';
+      cfgLink.addEventListener('click', openGoogleConfigModal);
+      statusRow.append(el('span', null, stateText), cfgLink);
+      box.appendChild(statusRow);
+
+      return box;
+    }
+
+    function handleAuthSubmit(email, password, name) {
+      authStatusMessage = '';
+      authStatusType = 'info';
+
+      if (authMode === 'register') {
+        const evalPw = evaluatePasswordStrength(password);
+        if (!evalPw.valid) {
+          authStatusMessage = 'La contraseña debe tener al menos 8 caracteres, mayúscula, minúscula y un número.';
+          authStatusType = 'error';
+          renderAuthGate();
+          return;
+        }
+      }
+
+      const users = getLocalUsers();
+      const found = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      const displayName = (name || found?.name || email.split('@')[0] || 'Cliente NoorMery').trim();
+
+      if (authMode === 'register') {
+        const updatedUsers = users.filter(u => u.email.toLowerCase() !== email.toLowerCase());
+        updatedUsers.push({ name: displayName, email, password });
+        saveLocalUsers(updatedUsers);
+      }
+
+      const clientObj = { name: displayName, email, verified: true };
+      saveClient(clientObj);
+      enterStorefrontAfterAuth();
+    }
+
+    function handleForgotPasswordSubmit(email, newPassword) {
+      authStatusMessage = '';
+      const evalPw = evaluatePasswordStrength(newPassword);
+      if (!evalPw.valid) {
+        authStatusMessage = 'La nueva contraseña debe tener mínimo 8 caracteres, mayúscula, minúscula y número.';
+        authStatusType = 'error';
+        renderAuthGate();
+        return;
+      }
+
+      const users = getLocalUsers();
+      const idx = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
+      if (idx >= 0) {
+        users[idx].password = newPassword;
+      } else {
+        users.push({ name: email.split('@')[0], email, password: newPassword });
+      }
+      saveLocalUsers(users);
+      authMode = 'login';
+      authStatusMessage = 'Contraseña restablecida. Ya puedes iniciar sesión.';
+      authStatusType = 'success';
+      renderAuthGate();
+    }
+
+    function renderAuthGate() {
+      const gate = document.getElementById('auth-gate-screen');
+      if (!gate) return;
+      gate.replaceChildren();
+
+      if (!shouldShowAuthGate()) {
+        gate.classList.remove('open');
+        gate.setAttribute('aria-hidden', 'true');
+        return;
+      }
+
+      gate.classList.add('open');
+      gate.setAttribute('aria-hidden', 'false');
+
+      const card = el('div', 'auth-gate-card');
+
+      const brandRow = el('div', 'gate-brand-row');
+      brandRow.appendChild(el('div', 'brand-badge', 'NM'));
+      const bText = el('div');
+      bText.append(
+        el('div', 'brand-title', 'NoorMery'),
+        el('div', 'gate-brand-sub', 'Acceso a tu cuenta de tienda online')
+      );
+      brandRow.appendChild(bText);
+      card.appendChild(brandRow);
+
+      const tabs = el('div', 'auth-tabs');
+      const loginTab = el('button', 'auth-tab' + (authMode === 'login' ? ' active' : ''), 'Iniciar sesión');
+      loginTab.type = 'button';
+      loginTab.addEventListener('click', () => { authMode = 'login'; authStatusMessage = ''; renderAuthGate(); });
+
+      const regTab = el('button', 'auth-tab' + (authMode === 'register' ? ' active' : ''), 'Registrarse');
+      regTab.type = 'button';
+      regTab.addEventListener('click', () => { authMode = 'register'; authStatusMessage = ''; renderAuthGate(); });
+      tabs.append(loginTab, regTab);
+      card.appendChild(tabs);
+
+      if (authMode === 'forgot') {
+        const form = el('form');
+        const emailInp = el('input', 'field');
+        emailInp.type = 'email';
+        emailInp.required = true;
+        emailInp.placeholder = 'Correo electrónico';
+
+        const pwWrap = el('div', 'pw-wrapper');
+        const newPwInp = el('input', 'field');
+        newPwInp.type = showPasswordText ? 'text' : 'password';
+        newPwInp.required = true;
+        newPwInp.placeholder = 'Nueva contraseña';
+
+        const toggleBtn = el('button', 'pw-toggle-btn', showPasswordText ? 'Ocultar' : 'Ver');
+        toggleBtn.type = 'button';
+        toggleBtn.addEventListener('click', () => { showPasswordText = !showPasswordText; renderAuthGate(); });
+        pwWrap.append(newPwInp, toggleBtn);
+
+        const meter = buildPasswordMeterBox(newPwInp);
+        const subBtn = el('button', 'primary-btn', 'Restablecer contraseña');
+        subBtn.type = 'submit';
+
+        const backLink = el('button', 'auth-link-btn', 'Volver a iniciar sesión');
+        backLink.type = 'button';
+        backLink.style.marginTop = '10px';
+        backLink.addEventListener('click', () => { authMode = 'login'; authStatusMessage = ''; renderAuthGate(); });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          handleForgotPasswordSubmit(emailInp.value.trim(), newPwInp.value);
+        });
+
+        form.append(emailInp, pwWrap, meter, subBtn, backLink);
+        card.appendChild(form);
+        card.appendChild(buildGoogleButton());
+      } else {
+        const form = el('form');
+        const nameInp = el('input', 'field');
+        nameInp.type = 'text';
+        nameInp.placeholder = 'Nombre completo';
+        if (authMode === 'register') {
+          nameInp.required = true;
+          form.appendChild(nameInp);
+        }
+
+        const emailInp = el('input', 'field');
+        emailInp.type = 'email';
+        emailInp.required = true;
+        emailInp.placeholder = 'Correo electrónico';
+
+        const pwWrap = el('div', 'pw-wrapper');
+        const passInp = el('input', 'field');
+        passInp.type = showPasswordText ? 'text' : 'password';
+        passInp.required = true;
+        passInp.placeholder = authMode === 'register'
+          ? 'Contraseña (8+ car., A-Z, a-z, 0-9)'
+          : 'Contraseña';
+
+        const toggleBtn = el('button', 'pw-toggle-btn', showPasswordText ? 'Ocultar' : 'Ver');
+        toggleBtn.type = 'button';
+        toggleBtn.addEventListener('click', () => { showPasswordText = !showPasswordText; renderAuthGate(); });
+        pwWrap.append(passInp, toggleBtn);
+        form.append(emailInp, pwWrap);
+
+        if (authMode === 'register') {
+          form.appendChild(buildPasswordMeterBox(passInp));
+        }
+
+        const subBtn = el('button', 'primary-btn', authMode === 'login' ? 'Entrar' : 'Crear cuenta');
+        subBtn.type = 'submit';
+        form.appendChild(subBtn);
+
+        if (authMode === 'login') {
+          const forgotRow = el('div');
+          forgotRow.style.marginTop = '10px';
+          forgotRow.style.textAlign = 'right';
+          const forgotBtn = el('button', 'auth-link-btn', '¿Olvidaste la contraseña?');
+          forgotBtn.type = 'button';
+          forgotBtn.addEventListener('click', () => { authMode = 'forgot'; authStatusMessage = ''; renderAuthGate(); });
+          forgotRow.appendChild(forgotBtn);
+          form.appendChild(forgotRow);
+        }
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          handleAuthSubmit(emailInp.value.trim(), passInp.value, nameInp.value.trim());
+        });
+
+        card.appendChild(form);
+        card.appendChild(buildGoogleButton());
+      }
+
+      if (authStatusMessage) {
+        const bannerClass = authStatusType === 'error'
+          ? 'error-banner'
+          : (authStatusType === 'success' ? 'success-banner' : 'info-card');
+        const msg = el('div', bannerClass, authStatusMessage);
+        msg.style.marginTop = '10px';
+        card.appendChild(msg);
+      }
+
+      gate.appendChild(card);
+    }
+
+    function resetStore() {
+      lightboxState.open = false; renderLightbox();
+      fullDetailState.open = false; renderFullDetail();
+      syncFloatingCestaVisibilityAndPos();
+      activeView = 'inicio'; tuScreenMode = '';
+      selectedCategoryTile = null; categorySearchQuery = '';
+      rotatedProdsCache = shuffleArray(getProds());
+      renderTuSubscreen(); setActiveNav('nav-home'); renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCategoryBrowser() {
+      closeSearchSuggestions();
+      lightboxState.open = false; renderLightbox();
+      fullDetailState.open = false; renderFullDetail();
+      syncFloatingCestaVisibilityAndPos();
+      activeView = 'categorias'; tuScreenMode = '';
+      renderTuSubscreen(); setActiveNav('nav-search'); renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDelivery3DaysModal() {
+      const fastList = getRotatedProds(false).filter(p => p.fast3Days);
+      const wrap = el('div');
+      wrap.appendChild(el('div', 'info-card', `Entrega rápida en 3 días hábiles (${getDeliveryDate(3)}) con envío gratis en artículos seleccionados de NoorMery.`));
+      fastList.slice(0, 6).forEach(p => {
+        const row = el('div', 'info-card');
+        row.style.display = 'flex';
+        row.style.justifyContent = 'space-between';
+        row.style.alignItems = 'center';
+        row.style.gap = '8px';
+        row.style.cursor = 'pointer';
+        const left = el('div');
+        const t = el('div', null, p.shortDesc || p.name);
+        t.style.fontWeight = '800';
+        const s = el('div', null, `${formatPriceEu(p.price)} · ${p.salesText || ''}`);
+        s.style.color = '#71717A';
+        left.append(t, s);
+        const openB = el('button', 'fd-guide-pill', 'Ver');
+        openB.type = 'button';
+        openB.addEventListener('click', (ev) => { ev.stopPropagation(); closeModal(); openFullProductDetail(p.id, 0); });
+        row.addEventListener('click', () => { closeModal(); openFullProductDetail(p.id, 0); });
+        row.append(left, openB);
+        wrap.appendChild(row);
+      });
+      openModal('Entrega en 3 días', wrap);
+    }
+
+    function toggleTuSection() {
+      closeSearchSuggestions();
+      lightboxState.open = false; renderLightbox();
+      fullDetailState.open = false; renderFullDetail();
+      syncFloatingCestaVisibilityAndPos();
+      if (activeView === 'tu') {
+        activeView = 'inicio'; tuScreenMode = '';
+        renderTuSubscreen(); setActiveNav('nav-home');
+      } else {
+        activeView = 'tu'; setActiveNav('nav-tu');
+      }
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function createProductCard(p) {
+      const imgs = Array.isArray(p.imgs) && p.imgs.length ? p.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      let slideIdx = 0;
+      const card = el('article', 'card');
+      const imgWrap = el('div', 'img-wrap');
+      const img = el('img');
+      img.src = imgs[0];
+      img.alt = p.shortDesc || p.name;
+
+      const cornerCartBtn = el('button', 'img-corner-cart-btn');
+      cornerCartBtn.type = 'button';
+      cornerCartBtn.setAttribute('aria-label', 'Añadir a la cesta');
+      cornerCartBtn.disabled = !(p.stock > 0);
+      cornerCartBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>`;
+      if (p.stock > 0) {
+        cornerCartBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          addProductToCartSilent(p.id, null, null, 1, cornerCartBtn);
+        });
+      }
+      imgWrap.append(img, cornerCartBtn);
+
+      let touchMoved = false, startX = 0, startY = 0;
+      imgWrap.addEventListener('touchstart', (e) => {
+        if (e.touches?.[0]) { touchMoved = false; startX = e.touches[0].clientX; startY = e.touches[0].clientY; }
+      }, { passive: true });
+      imgWrap.addEventListener('touchend', (e) => {
+        if (!e.changedTouches?.[0]) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          touchMoved = true;
+          slideIdx = dx < 0 ? (slideIdx + 1) % imgs.length : (slideIdx - 1 + imgs.length) % imgs.length;
+          img.src = imgs[slideIdx];
+        }
+      }, { passive: true });
+      imgWrap.addEventListener('click', () => {
+        if (touchMoved) { touchMoved = false; return; }
+        openFullProductDetail(p.id, slideIdx);
+      });
+
+      const body = el('div', 'card-body');
+      const shortDescEl = el('div', 'p-short-desc', p.shortDesc || p.name);
+      shortDescEl.addEventListener('click', () => openFullProductDetail(p.id, slideIdx));
+
+      const priceSalesRow = el('div', 'price-sales-inline');
+      priceSalesRow.append(
+        el('span', 'price-large-main', formatPriceEu(p.price)),
+        el('span', 'p-sales-side', p.salesText || `${p.stock} disponibles`)
+      );
+      const starsOnlyEl = el('div', 'p-stars-only', '★'.repeat(Math.max(1, Math.min(5, Number(p.ratingStars || 5)))));
+      body.append(shortDescEl, priceSalesRow, starsOnlyEl);
+      card.append(imgWrap, body);
+      return card;
+    }
+
+    function renderApp() {
+      try {
+        const root = document.getElementById('app');
+        if (!root) return;
+        const prevQ = document.getElementById('q-input')?.value || '';
+        root.replaceChildren();
+
+        if (activeView === 'inicio') {
+          const header = el('header', 'top-bar');
+          const badge = el('div', 'brand-badge', 'NM');
+          badge.addEventListener('click', resetStore);
+          const brandTitle = el('div', 'brand-title', 'NoorMery');
+          brandTitle.addEventListener('click', resetStore);
+
+          const searchBox = el('div', 'search-box');
+          const searchInput = el('input', 'search-input');
+          searchInput.id = 'q-input';
+          searchInput.type = 'text';
+          searchInput.value = prevQ;
+          searchInput.placeholder = 'Buscar producto en NoorMery...';
+          searchInput.addEventListener('input', onSearchInputChange);
+          searchInput.addEventListener('focus', onSearchInputChange);
+
+          const clearBtn = el('button', 'clear-btn', '×');
+          clearBtn.type = 'button';
+          clearBtn.addEventListener('click', clearQ);
+
+          searchBox.append(searchInput, clearBtn);
+          header.append(badge, brandTitle, searchBox);
+
+          const suggestPanel = el('div', 'search-suggest-panel');
+          suggestPanel.id = 'search-suggest-panel';
+          root.append(header, suggestPanel);
+
+          const container = el('div', 'container');
+          const vipBox = el('div', 'vip-box');
+          const vipHeader = el('div', 'vip-header');
+          vipHeader.append(el('span', null, 'VIP · Desliza con el dedo'), el('span', null, `Envío gratis · ${getDeliveryDate(3)}`));
+
+          const vipScroll = el('div', 'vip-scroll');
+          getRotatedProds(false).filter(p => p.vip).forEach(p => {
+            const item = el('div', 'vip-item');
+            const img = el('img', 'vip-img');
+            img.src = (p.imgs && p.imgs[0]) || renderSneakerArt({ angle: 'lateral' });
+            img.alt = p.shortDesc || p.name;
+            img.addEventListener('click', () => openFullProductDetail(p.id, 0));
+
+            const nm = el('div', 'vip-name', p.shortDesc || p.name);
+            const psRow = el('div', 'vip-price-sales');
+            psRow.append(el('span', 'vip-price', formatPriceEu(p.price)), el('span', 'vip-sales', p.salesText || ''));
+            item.append(img, nm, psRow);
+            vipScroll.appendChild(item);
+          });
+          vipBox.append(vipHeader, vipScroll);
+
+          const secHead = el('div', 'sec-head');
+          const prodTitle = el('div', 'sec-title', 'Productos');
+          prodTitle.id = 'prod-title';
+          const prodCount = el('div', 'sec-sub');
+          prodCount.id = 'prod-count';
+          secHead.append(prodTitle, prodCount);
+
+          const prodGrid = el('div', 'grid-2');
+          prodGrid.id = 'prod-grid';
+          container.append(vipBox, secHead, prodGrid);
+          root.appendChild(container);
+
+          renderProducts();
+          renderSearchSuggestions(prevQ);
+        } else if (activeView === 'categorias') {
+          renderCategoryBrowserView(root);
+        } else if (activeView === 'tu') {
+          const container = el('div', 'container');
+          const tuSec = el('section', 'tu-section open');
+          tuSec.id = 'tu-section';
+          container.appendChild(tuSec);
+          root.appendChild(container);
+          renderTuSection();
+        }
+
+        renderTuSubscreen();
+        syncFloatingCestaVisibilityAndPos();
+        updateCartBadge();
+      } catch (err) {
+        const root = document.getElementById('app');
+        if (root) {
+          root.replaceChildren(el('div', 'error-banner', 'Error al cargar la tienda. Pulsa Inicio para continuar.'));
+        }
+      }
+    }
+
+    function renderCategoryBrowserView(root) {
+      const sec = el('section', 'cat-browser-section open');
+      const topSearch = el('div', 'cb-top-search');
+      const pillWrap = el('div', 'cb-pill-wrap');
+
+      const inp = el('input', 'cb-pill-input');
+      inp.type = 'text';
+      inp.value = categorySearchQuery;
+      inp.placeholder = 'Buscar producto o categoría...';
+      inp.addEventListener('input', () => { categorySearchQuery = inp.value; });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); renderApp(); } });
+
+      const goBtn = el('button', 'cb-search-go');
+      goBtn.type = 'button';
+      goBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`;
+      goBtn.addEventListener('click', () => renderApp());
+
+      pillWrap.append(inp, goBtn);
+      topSearch.append(pillWrap);
+
+      const split = el('div', 'cb-split-layout');
+      const sidebar = el('aside', 'cb-sidebar');
+      SIDEBAR_CATS.forEach(catName => {
+        const sBtn = el('button', 'cb-side-btn' + (activeSidebarCat === catName ? ' active' : ''), catName);
+        sBtn.type = 'button';
+        sBtn.addEventListener('click', () => { activeSidebarCat = catName; selectedCategoryTile = null; renderApp(); });
+        sidebar.appendChild(sBtn);
+      });
+
+      const mainArea = el('div', 'cb-main');
+      const tilesGrid = el('div', 'cb-tiles-grid');
+      CATEGORY_TILES.forEach(tile => {
+        const isSel = selectedCategoryTile && selectedCategoryTile.id === tile.id;
+        const tileBtn = el('button', 'cb-tile' + (isSel ? ' selected' : ''));
+        tileBtn.type = 'button';
+        const imgBox = el('div', 'cb-tile-img-box');
+        const tImg = el('img', 'cb-tile-img');
+        tImg.src = tile.img;
+        tImg.alt = tile.label;
+        imgBox.appendChild(tImg);
+        tileBtn.append(imgBox, el('span', 'cb-tile-label', tile.label));
+        tileBtn.addEventListener('click', () => { selectedCategoryTile = isSel ? null : tile; renderApp(); });
+        tilesGrid.appendChild(tileBtn);
+      });
+
+      const matchedSec = el('div', 'cb-matched-section');
+      const q = categorySearchQuery.trim().toLowerCase();
+      const allProds = getRotatedProds(false);
+      const matchedProds = allProds.filter(p => {
+        if (q) return `${p.name} ${p.shortDesc} ${p.category} ${p.desc}`.toLowerCase().includes(q);
+        if (selectedCategoryTile) return p.subLabel === selectedCategoryTile.label || p.category === selectedCategoryTile.cat;
+        if (activeSidebarCat !== 'Destacados') return p.category === activeSidebarCat;
+        return true;
+      });
+      const pGrid = el('div', 'grid-2');
+      (matchedProds.length ? matchedProds : allProds).forEach(p => pGrid.appendChild(createProductCard(p)));
+      matchedSec.appendChild(pGrid);
+
+      mainArea.append(tilesGrid, matchedSec);
+      split.append(sidebar, mainArea);
+      sec.append(topSearch, split);
+      root.appendChild(sec);
+    }
+
+    function clearQ() {
+      const inp = document.getElementById('q-input');
+      if (inp) inp.value = '';
+      renderSearchSuggestions('');
+      renderProducts();
+    }
+
+    function onSearchInputChange() {
+      const val = document.getElementById('q-input')?.value || '';
+      renderSearchSuggestions(val);
+      renderProducts();
+    }
+
+    function closeSearchSuggestions() {
+      const panel = document.getElementById('search-suggest-panel');
+      if (panel) { panel.classList.remove('open'); panel.replaceChildren(); }
+    }
+
+    function renderSearchSuggestions(rawQuery) {
+      const panel = document.getElementById('search-suggest-panel');
+      if (!panel || activeView !== 'inicio') return;
+      panel.replaceChildren();
+      const q = String(rawQuery || '').trim().toLowerCase();
+      if (!q) { panel.classList.remove('open'); return; }
+      const matches = getRotatedProds(false).filter(p =>
+        `${p.name} ${p.shortDesc} ${p.category} ${p.desc}`.toLowerCase().includes(q)
+      );
+      if (!matches.length) { panel.classList.remove('open'); return; }
+      matches.slice(0, 6).forEach(p => {
+        const item = el('button', 'search-suggest-item');
+        item.type = 'button';
+        item.append(el('span', 'search-suggest-name', p.shortDesc || p.name), el('span', 'search-suggest-meta', formatPriceEu(p.price)));
+        item.addEventListener('click', () => {
+          const inp = document.getElementById('q-input');
+          if (inp) inp.value = p.shortDesc || p.name;
+          closeSearchSuggestions();
+          renderProducts();
+        });
+        panel.appendChild(item);
+      });
+      panel.classList.add('open');
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('prod-grid');
+      if (!grid) return;
+      grid.replaceChildren();
+      const q = (document.getElementById('q-input')?.value || '').trim().toLowerCase();
+      const list = getRotatedProds(false).filter(p =>
+        !q || `${p.name} ${p.shortDesc} ${p.category} ${p.desc}`.toLowerCase().includes(q)
+      );
+      const countEl = document.getElementById('prod-count');
+      if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? 'artículo' : 'artículos'}`;
+      list.forEach(p => grid.appendChild(createProductCard(p)));
+    }
+
+    function openFullProductDetail(prodId, startImgIdx = 0) {
+      const prod = getProds().find(item => item.id === prodId);
+      if (!prod) return;
+      const imgs = Array.isArray(prod.imgs) && prod.imgs.length ? prod.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : ['Único'];
+      const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ['Única'];
+      fullDetailState = {
+        open: true,
+        prodId: prod.id,
+        imgIdx: Math.max(0, Math.min(startImgIdx, imgs.length - 1)),
+        color: colors[0],
+        size: sizes[0],
+        qty: 1
+      };
+      renderFullDetail();
+      syncFloatingCestaVisibilityAndPos();
+    }
+
+    function closeFullProductDetail() {
+      fullDetailState.open = false;
+      renderFullDetail();
+      syncFloatingCestaVisibilityAndPos();
+    }
+
+    function renderFullDetail() {
+      const screen = document.getElementById('full-detail-screen');
+      if (!screen) return;
+      screen.replaceChildren();
+      if (!fullDetailState.open || !fullDetailState.prodId) {
+        screen.classList.remove('open');
+        return;
+      }
+      const prod = getProds().find(item => item.id === fullDetailState.prodId);
+      if (!prod) return;
+      const imgs = Array.isArray(prod.imgs) && prod.imgs.length ? prod.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : ['Único'];
+      const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ['Única'];
+
+      screen.classList.add('open');
+
+      const heroWrap = el('div', 'fd-hero-wrap');
+      const heroImg = el('img', 'fd-hero-img');
+      heroImg.src = imgs[fullDetailState.imgIdx];
+
+      const floatingTop = el('div', 'fd-floating-top');
+      const backBtn = el('button', 'fd-float-circle', '‹');
+      backBtn.type = 'button';
+      backBtn.addEventListener('click', closeFullProductDetail);
+      floatingTop.appendChild(backBtn);
+
+      const counter = el('div', 'fd-counter', `${fullDetailState.imgIdx + 1}/${imgs.length}`);
+      heroWrap.append(heroImg, floatingTop, counter);
+      heroWrap.addEventListener('click', () => openLightbox(prod.id, fullDetailState.imgIdx));
+
+      const body = el('div', 'fd-body');
+      body.appendChild(el('div', 'fd-price-now', formatPriceEu(prod.price)));
+      body.appendChild(el('div', 'fd-fast-title-line', prod.name));
+      body.appendChild(el('div', 'fd-full-desc', prod.desc || prod.name));
+
+      const varSection = el('div', 'fd-section-box');
+      varSection.appendChild(el('span', 'fd-sec-label', 'Selecciona talla'));
+      const sizeGroup = el('div', 'variant-group');
+      sizes.forEach(s => {
+        const chip = el('button', 'var-chip' + (fullDetailState.size === s ? ' active' : ''), s);
+        chip.type = 'button';
+        chip.addEventListener('click', () => { fullDetailState.size = s; renderFullDetail(); });
+        sizeGroup.appendChild(chip);
+      });
+
+      const colorLbl = el('span', 'fd-sec-label', 'Selecciona color');
+      colorLbl.style.marginTop = '10px';
+      const colorGroup = el('div', 'variant-group');
+      colors.forEach(c => {
+        const chip = el('button', 'var-chip' + (fullDetailState.color === c ? ' active' : ''), c);
+        chip.type = 'button';
+        chip.addEventListener('click', () => { fullDetailState.color = c; renderFullDetail(); });
+        colorGroup.appendChild(chip);
+      });
+      varSection.append(sizeGroup, colorLbl, colorGroup);
+      body.appendChild(varSection);
+
+      const bottomBar = el('div', 'fd-bottom-bar');
+      const optBtn = el('button', 'fd-btn-option', 'Añadir a la cesta');
+      optBtn.type = 'button';
+      optBtn.addEventListener('click', () => addProductToCartSilent(prod.id, fullDetailState.color, fullDetailState.size, 1, optBtn));
+
+      const buyBtn = el('button', 'fd-btn-buy', 'Comprar ahora');
+      buyBtn.type = 'button';
+      buyBtn.addEventListener('click', () => {
+        addProductToCartSilent(prod.id, fullDetailState.color, fullDetailState.size, 1, buyBtn);
+        closeFullProductDetail();
+        openCartModal();
+      });
+
+      bottomBar.append(optBtn, buyBtn);
+      screen.append(heroWrap, body, bottomBar);
+    }
+
+    function openLightbox(prodId, imgIdx = 0) {
+      lightboxState = { open: true, prodId, imgIdx };
+      renderLightbox();
+      syncFloatingCestaVisibilityAndPos();
+    }
+
+    function closeLightbox() {
+      lightboxState.open = false;
+      renderLightbox();
+      syncFloatingCestaVisibilityAndPos();
+    }
+
+    function renderLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      if (!modal) return;
+      modal.replaceChildren();
+      if (!lightboxState.open || !lightboxState.prodId) { modal.classList.remove('open'); return; }
+      const prod = getProds().find(p => p.id === lightboxState.prodId);
+      if (!prod) return;
+      const imgs = Array.isArray(prod.imgs) && prod.imgs.length ? prod.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      modal.classList.add('open');
+
+      const top = el('div', 'lb-top');
+      const closeBtn = el('button', 'lb-close', '×');
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', closeLightbox);
+      top.append(closeBtn, el('div', 'lb-counter', `${lightboxState.imgIdx + 1}/${imgs.length}`), el('div'));
+
+      const stage = el('div', 'lb-stage');
+      const img = el('img', 'lb-img');
+      img.src = imgs[lightboxState.imgIdx];
+      stage.appendChild(img);
+
+      const bottom = el('div', 'lb-bottom-bar');
+      const addBtn = el('button', 'lb-add-cart-btn', 'Añadir a la cesta');
+      addBtn.type = 'button';
+      addBtn.addEventListener('click', () => addProductToCartSilent(prod.id, fullDetailState.color, fullDetailState.size, 1, addBtn));
+      bottom.appendChild(addBtn);
+
+      modal.append(top, stage, bottom);
+    }
+
+    function addProductToCartSilent(prodId, selectedColor, selectedSize, qty = 1, sourceEl = null) {
+      const prod = getProds().find(item => item.id === prodId);
+      if (!prod || !(prod.stock > 0)) return;
+      const color = selectedColor || (prod.colors && prod.colors[0]) || 'Único';
+      const size = selectedSize || (prod.sizes && prod.sizes[0]) || 'Única';
+      const cart = getCart();
+      const existing = cart.find(c => c.id === prod.id && c.color === color && c.size === size);
+      if (existing) {
+        existing.qty = Math.min(prod.stock, Number(existing.qty || 1) + Number(qty || 1));
+      } else {
+        cart.push({ id: prod.id, name: prod.shortDesc || prod.name, price: Number(prod.price || 0), color, size, qty: 1 });
+      }
+      saveCart(cart);
+      updateCartBadge();
+      triggerSilentHapticFeedback(sourceEl);
+    }
+
+    function openTuSubscreen(mode) {
+      tuScreenMode = mode;
+      if (mode === 'messages') { setUnreadCount(0); renderTuSection(); }
+      renderTuSubscreen();
+    }
+
+    function closeTuSubscreen() {
+      tuScreenMode = '';
+      renderTuSubscreen();
+      if (activeView === 'tu') renderTuSection();
+    }
+
+    function renderTuSection() {
+      const slot = document.getElementById('tu-section');
+      if (!slot) return;
+      slot.replaceChildren();
+      if (activeView !== 'tu') { slot.classList.remove('open'); return; }
+      slot.classList.add('open');
+
+      const cli = getClient();
+      const card = el('div', 'tu-profile-card');
+      const orders = getOrders();
+      const unread = getUnreadCount();
+      const cards = getSavedCards();
+
+      const topRow = el('div', 'tu-header-top');
+      const userRow = el('div', 'tu-user-row');
+      const displayName = cli ? cli.name : 'Cliente NoorMery';
+      const displayEmail = cli ? cli.email : '';
+      const initials = displayName.slice(0, 2).toUpperCase();
+      const userInfo = el('div');
+      userInfo.append(el('div', 'tu-name', displayName), el('div', 'tu-email', displayEmail));
+      userRow.append(el('div', 'tu-avatar', initials), userInfo);
+
+      const logoutBtn = el('button', 'tu-logout-btn', 'Salir');
+      logoutBtn.type = 'button';
+      logoutBtn.addEventListener('click', reopenAuthGateFromLogout);
+      topRow.append(userRow, logoutBtn);
+
+      const menuList = el('div', 'tu-menu-list');
+      function makeRow(label, badgeText, onClickFn) {
+        const rowBtn = el('button', 'tu-menu-row');
+        rowBtn.type = 'button';
+        const left = el('span', 'tu-menu-left', label);
+        const right = el('span', 'tu-menu-right');
+        if (badgeText !== null && badgeText !== undefined) right.appendChild(el('span', 'tu-badge-live', String(badgeText)));
+        right.appendChild(el('span', 'tu-chevron', '›'));
+        rowBtn.append(left, right);
+        rowBtn.addEventListener('click', onClickFn);
+        return rowBtn;
+      }
+
+      menuList.appendChild(makeRow('Tus pedidos', orders.length, () => openTuSubscreen('orders')));
+      menuList.appendChild(makeRow('Mensajes', unread > 0 ? unread : null, () => openTuSubscreen('messages')));
+      menuList.appendChild(makeRow('Reseñas', '5.0 ★', () => openTuSubscreen('reviews')));
+      menuList.appendChild(makeRow('Métodos de pago', cards.length, () => openTuSubscreen('payments')));
+      menuList.appendChild(makeRow('Configuración', null, () => openTuSubscreen('settings')));
+
+      card.append(topRow, menuList);
+      slot.appendChild(card);
+    }
+
+    function renderTuSubscreen() {
+      const screen = document.getElementById('tu-subscreen');
+      if (!screen) return;
+      screen.replaceChildren();
+      if (!tuScreenMode) { screen.classList.remove('open'); return; }
+      screen.classList.add('open');
+
+      const titles = {
+        orders: 'Tus pedidos',
+        messages: 'Mensajes',
+        reviews: 'Reseñas',
+        payments: 'Métodos de pago',
+        settings: 'Configuración'
+      };
+      const head = el('div', 'tu-sub-header');
+      const backBtn = el('button', 'tu-sub-back', '‹ Volver');
+      backBtn.type = 'button';
+      backBtn.addEventListener('click', closeTuSubscreen);
+      head.append(backBtn, el('div', 'tu-sub-title', titles[tuScreenMode] || 'NoorMery'), el('div'));
+      screen.appendChild(head);
+
+      const orders = getOrders();
+      if (tuScreenMode === 'orders') {
+        if (!orders.length) screen.appendChild(el('div', 'info-card', 'Aún no tienes pedidos realizados.'));
+        orders.forEach(o => {
+          const c = el('div', 'info-card');
+          const payInfo = o.cardLast4 ? ` · Tarjeta •••• ${o.cardLast4}` : '';
+          c.append(el('div', null, `${o.code} · ${o.deliveryDate}`), el('div', null, `${o.customerName} · ${o.addr}`), el('div', null, `Total: ${o.total} €${payInfo} · ${o.status}`));
+          screen.appendChild(c);
+        });
+      } else if (tuScreenMode === 'messages') {
+        if (!orders.length) screen.appendChild(el('div', 'info-card', 'No tienes mensajes nuevos.'));
+        orders.forEach(o => {
+          screen.appendChild(el('div', 'msg-preview', o.lastMessage || buildShippingMessage(o)));
+        });
+      } else if (tuScreenMode === 'reviews') {
+        screen.appendChild(el('div', 'info-card', '★★★★★ · "Excelente calidad y entrega rápida en 3 días en NoorMery."'));
+        screen.appendChild(el('div', 'info-card', '★★★★★ · "Tallas exactas y atención muy clara."'));
+      } else if (tuScreenMode === 'payments') {
+        const cards = getSavedCards();
+        if (!cards.length) {
+          screen.appendChild(el('div', 'info-card', 'No tienes tarjetas guardadas.'));
+        } else {
+          cards.forEach(c => {
+            screen.appendChild(el('div', 'info-card', `Tarjeta •••• ${c.last4} · Titular: ${c.holder} · Caducidad: ${c.exp}`));
+          });
+        }
+      } else if (tuScreenMode === 'settings') {
+        const cfg = getSettings();
+        const box = el('div', 'cfg-list-group');
+        const r1 = el('button', 'cfg-list-row');
+        r1.type = 'button';
+        r1.append(el('span', null, 'Región'), el('span', 'cfg-val', cfg.region));
+        r1.addEventListener('click', () => updateSetting('region', cfg.region === 'ES' ? 'EU' : 'ES'));
+        box.appendChild(r1);
+
+        const r2 = el('button', 'cfg-list-row');
+        r2.type = 'button';
+        r2.append(el('span', null, 'Idioma'), el('span', 'cfg-val', cfg.language));
+        r2.addEventListener('click', () => updateSetting('language', cfg.language === 'Español' ? 'Català' : 'Español'));
+        box.appendChild(r2);
+
+        const r3 = el('button', 'cfg-list-row');
+        r3.type = 'button';
+        r3.append(el('span', null, 'Google Client ID'), el('span', 'cfg-val', GOOGLE_CLIENT_ID ? 'Configurado' : 'Sin configurar'));
+        r3.addEventListener('click', openGoogleConfigModal);
+        box.appendChild(r3);
+
+        screen.appendChild(box);
+      }
+    }
+
+    function openCartModal() {
+      const cart = getCart();
+      const wrap = el('div');
+      if (!cart.length) {
+        wrap.appendChild(el('div', 'info-card', 'Tu cesta está vacía.'));
+        openModal('Cesta', wrap);
+        return;
+      }
+
+      let subtotal = 0;
+      cart.forEach((item, idx) => {
+        const lineTotal = Number(item.price || 0) * Number(item.qty || 1);
+        subtotal += lineTotal;
+        const row = el('div', 'info-card');
+        row.append(el('div', null, `${item.name} · ${formatPriceEu(lineTotal)}`), el('div', null, `Talla: ${item.size} · Color: ${item.color} · Cant.: ${item.qty}`));
+        const rm = el('button', 'fd-guide-pill', 'Quitar');
+        rm.type = 'button';
+        rm.style.marginTop = '6px';
+        rm.addEventListener('click', () => { saveCart(cart.filter((_, i) => i !== idx)); updateCartBadge(); openCartModal(); });
+        row.appendChild(rm);
+        wrap.appendChild(row);
+      });
+
+      const form = el('form');
+      const nameInp = el('input', 'field');
+      nameInp.type = 'text'; nameInp.required = true; nameInp.placeholder = 'Nombre y apellidos'; nameInp.value = checkoutDraft.name;
+      nameInp.addEventListener('input', () => updateCheckoutDraftField('name', nameInp.value));
+
+      const emailInp = el('input', 'field');
+      emailInp.type = 'email'; emailInp.required = true; emailInp.placeholder = 'Correo electrónico'; emailInp.value = checkoutDraft.email;
+      emailInp.addEventListener('input', () => updateCheckoutDraftField('email', emailInp.value));
+
+      const addrInp = el('input', 'field');
+      addrInp.type = 'text'; addrInp.required = true; addrInp.placeholder = 'Dirección completa de envío'; addrInp.value = checkoutDraft.addr;
+      addrInp.addEventListener('input', () => updateCheckoutDraftField('addr', addrInp.value));
+
+      const cardBox = el('div', 'card-panel');
+      const cardHead = el('div', 'card-panel-head');
+      cardHead.append(el('span', null, 'Tarjeta bancaria'), el('span', null, 'Pago protegido'));
+      cardBox.appendChild(cardHead);
+
+      const holderInp = el('input', 'field');
+      holderInp.type = 'text';
+      holderInp.required = true;
+      holderInp.placeholder = 'Titular de la tarjeta';
+      holderInp.value = checkoutDraft.holder;
+      holderInp.addEventListener('input', () => updateCheckoutDraftField('holder', holderInp.value));
+
+      const cardNumInp = el('input', 'field');
+      cardNumInp.type = 'text';
+      cardNumInp.inputMode = 'numeric';
+      cardNumInp.required = true;
+      cardNumInp.maxLength = 19;
+      cardNumInp.placeholder = 'Número de tarjeta (16 dígitos)';
+      cardNumInp.value = checkoutDraft.card;
+      cardNumInp.addEventListener('input', () => {
+        const digits = cardNumInp.value.replace(/\D/g, '').slice(0, 16);
+        const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+        cardNumInp.value = formatted;
+        updateCheckoutDraftField('card', formatted);
+      });
+
+      const expCvvGrid = el('div', 'card-grid-3');
+      const monthInp = el('input', 'field');
+      monthInp.type = 'text';
+      monthInp.inputMode = 'numeric';
+      monthInp.required = true;
+      monthInp.maxLength = 2;
+      monthInp.placeholder = 'Mes (MM)';
+      monthInp.value = checkoutDraft.expMonth;
+      monthInp.addEventListener('input', () => {
+        monthInp.value = monthInp.value.replace(/\D/g, '').slice(0, 2);
+        updateCheckoutDraftField('expMonth', monthInp.value);
+      });
+
+      const yearInp = el('input', 'field');
+      yearInp.type = 'text';
+      yearInp.inputMode = 'numeric';
+      yearInp.required = true;
+      yearInp.maxLength = 4;
+      yearInp.placeholder = 'Año (AAAA)';
+      yearInp.value = checkoutDraft.expYear;
+      yearInp.addEventListener('input', () => {
+        yearInp.value = yearInp.value.replace(/\D/g, '').slice(0, 4);
+        updateCheckoutDraftField('expYear', yearInp.value);
+      });
+
+      const cvvInp = el('input', 'field');
+      cvvInp.type = 'password';
+      cvvInp.inputMode = 'numeric';
+      cvvInp.required = true;
+      cvvInp.maxLength = 4;
+      cvvInp.placeholder = 'CVV';
+      cvvInp.value = checkoutDraft.cvv;
+      cvvInp.addEventListener('input', () => {
+        cvvInp.value = cvvInp.value.replace(/\D/g, '').slice(0, 4);
+        updateCheckoutDraftField('cvv', cvvInp.value);
+      });
+
+      expCvvGrid.append(monthInp, yearInp, cvvInp);
+      cardBox.append(holderInp, cardNumInp, expCvvGrid);
+
+      const errBanner = el('div', 'error-banner');
+      errBanner.style.display = 'none';
+
+      const subBtn = el('button', 'primary-btn', `Comprar ahora · ${formatPriceEu(subtotal)}`);
+      subBtn.type = 'submit';
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawCard = cardNumInp.value.replace(/\D/g, '');
+        const mNum = Number(monthInp.value);
+        const rawCvv = cvvInp.value.replace(/\D/g, '');
+
+        if (rawCard.length < 13 || rawCard.length > 16) {
+          errBanner.textContent = 'Introduce un número de tarjeta válido (13 a 16 dígitos).';
+          errBanner.style.display = 'block';
+          return;
+        }
+        if (!(mNum >= 1 && mNum <= 12) || yearInp.value.length < 2) {
+          errBanner.textContent = 'Revisa el mes (01–12) y el año de caducidad.';
+          errBanner.style.display = 'block';
+          return;
+        }
+        if (rawCvv.length < 3) {
+          errBanner.textContent = 'Introduce el código de seguridad CVV (3 o 4 dígitos).';
+          errBanner.style.display = 'block';
+          return;
+        }
+
+        errBanner.style.display = 'none';
+        const code = 'NM-' + String(Math.floor(100000 + Math.random() * 900000));
+        const deliveryDate = getDeliveryFullDate(3);
+        const last4 = rawCard.slice(-4);
+        const orderObj = {
+          code,
+          customerName: nameInp.value.trim(),
+          email: emailInp.value.trim(),
+          addr: addrInp.value.trim(),
+          cardLast4: last4,
+          total: subtotal.toFixed(2),
+          deliveryDate,
+          status: 'Confirmado'
+        };
+        orderObj.lastMessage = buildShippingMessage(orderObj);
+
+        const savedCards = getSavedCards();
+        savedCards.unshift({
+          holder: holderInp.value.trim(),
+          last4,
+          exp: `${String(mNum).padStart(2, '0')}/${yearInp.value}`
+        });
+        saveCards(savedCards.slice(0, 5));
+
+        saveOrders([orderObj, ...getOrders()]);
+        setUnreadCount(getUnreadCount() + 1);
+        saveCart([]);
+        clearCheckoutDraft();
+        updateCartBadge();
+        closeModal();
+        openOrdersModal();
+      });
+
+      form.append(nameInp, emailInp, addrInp, cardBox, errBanner, subBtn);
+      wrap.appendChild(form);
+      openModal('Comprar · Pago con tarjeta', wrap);
+    }
+
+    function openOrdersModal() {
+      const orders = getOrders();
+      const wrap = el('div');
+      if (!orders.length) wrap.appendChild(el('div', 'info-card', 'No tienes envíos activos todavía.'));
+      orders.forEach(o => {
+        const c = el('div', 'info-card');
+        const payInfo = o.cardLast4 ? ` · Tarjeta •••• ${o.cardLast4}` : '';
+        c.append(el('div', null, `${o.code} · ${o.deliveryDate}`), el('div', null, `${o.customerName} · ${o.addr}`), el('div', null, `Total: ${o.total} €${payInfo} · ${o.status}`));
+        wrap.appendChild(c);
+      });
+      openModal('Envíos', wrap);
+    }
+
+    function openModal(title, contentNode) {
+      const modal = document.getElementById('modal');
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      if (!modal || !titleEl || !bodyEl) return;
+      titleEl.textContent = title;
+      bodyEl.replaceChildren();
+      if (contentNode) bodyEl.appendChild(contentNode);
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal')?.classList.remove('open');
+    }
+
+    function safeBootNoorMery() {
+      try {
+        loadGoogleAndSupabaseConfig();
+        loadCheckoutDraft();
+        getRotatedProds(true);
+      } catch (e) {}
+
+      try {
+        renderAuthGate();
+      } catch (e) {
+        const gate = document.getElementById('auth-gate-screen');
+        if (gate) {
+          gate.classList.add('open');
+          gate.innerHTML = '<div class="auth-gate-card"><div class="brand-title">NoorMery</div><p class="gate-brand-sub" style="margin-top:8px">Listo para iniciar sesión.</p></div>';
+        }
+      }
+
+      try {
+        renderApp();
+        initDraggableCestaButton();
+        loadCestaPosition();
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', safeBootNoorMery);
+    } else {
+      safeBootNoorMery();
+    }
+  </script>
+</body>
+</html>
