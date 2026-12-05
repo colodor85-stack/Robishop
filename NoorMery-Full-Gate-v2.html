@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer onerror="window.__gsiBlocked = true"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* Reset y base móvil adaptable sin desbordamiento horizontal */
@@ -78,8 +77,8 @@
       color: #09090B;
       border: 1px solid #D4D4D8;
       border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -92,24 +91,6 @@
     .google-auth-btn:hover {
       background: #F4F4F5;
       border-color: #09090B;
-    }
-
-    .google-status-row {
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 10.5px;
-      color: #52525B;
-      font-weight: 600;
-    }
-
-    .google-gsi-mount {
-      margin-top: 8px;
-      display: flex;
-      justify-content: center;
-      min-height: 36px;
     }
 
     /* Barra superior pegajosa con buscador */
@@ -1620,19 +1601,8 @@
       checkoutDraft: 'noormery_gate_draft_v1',
       cestaPos: 'noormery_gate_cesta_pos_v1',
       settings: 'noormery_gate_settings_v1',
-      cards: 'noormery_gate_cards_v1',
-      googleClientId: 'noormery_gate_google_client_id_v1',
-      supabaseConfig: 'noormery_gate_supabase_cfg_v1'
+      cards: 'noormery_gate_cards_v1'
     };
-
-    // Configuración opcional de Supabase OAuth
-    const SUPABASE_CONFIG = {
-      url: '',
-      anonKey: ''
-    };
-
-    // Client ID de Google OAuth (editable desde la app en localStorage)
-    let GOOGLE_CLIENT_ID = '';
 
     const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -1660,7 +1630,6 @@
       return `Hola ${order.customerName}, tu pedido ${order.code} está en preparación y llegará el ${order.deliveryDate} a ${order.addr}.`;
     }
 
-    // Ilustraciones SVG limpias en Data URI (cero enlaces externos rotos)
     function svgToDataUrl(svgString) {
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgString);
     }
@@ -1914,31 +1883,6 @@
     const getSavedCards = () => load(DB.cards, []);
     const saveCards = (list) => save(DB.cards, list);
 
-    function loadGoogleAndSupabaseConfig() {
-      try {
-        const savedGid = load(DB.googleClientId, '');
-        if (typeof savedGid === 'string' && savedGid.trim()) {
-          GOOGLE_CLIENT_ID = savedGid.trim();
-        }
-        const savedSupa = load(DB.supabaseConfig, null);
-        if (savedSupa && typeof savedSupa === 'object') {
-          if (savedSupa.url) SUPABASE_CONFIG.url = String(savedSupa.url).trim();
-          if (savedSupa.anonKey) SUPABASE_CONFIG.anonKey = String(savedSupa.anonKey).trim();
-        }
-      } catch (e) {}
-    }
-
-    function saveGoogleClientId(newClientId) {
-      GOOGLE_CLIENT_ID = String(newClientId || '').trim();
-      save(DB.googleClientId, GOOGLE_CLIENT_ID);
-    }
-
-    function saveSupabaseConfig(url, anonKey) {
-      SUPABASE_CONFIG.url = String(url || '').trim();
-      SUPABASE_CONFIG.anonKey = String(anonKey || '').trim();
-      save(DB.supabaseConfig, { url: SUPABASE_CONFIG.url, anonKey: SUPABASE_CONFIG.anonKey });
-    }
-
     function formatPriceEu(val) {
       return `${Number(val || 0).toFixed(2).replace('.', ',')}€`;
     }
@@ -1989,7 +1933,6 @@
       save(DB.checkoutDraft, checkoutDraft);
     }
 
-    // Evaluador de contraseña de 4 reglas: mínimo 8 caracteres, mayúscula, minúscula y dígito
     function evaluatePasswordStrength(pw) {
       const val = String(pw || '');
       const hasMinLen = val.length >= 8;
@@ -2018,7 +1961,7 @@
     }
 
     let activeView = 'inicio';
-    let authMode = 'login'; // 'login' | 'register' | 'forgot'
+    let authMode = 'login';
     let authStatusMessage = '';
     let authStatusType = 'info';
     let showPasswordText = false;
@@ -2034,7 +1977,16 @@
       return !getClient();
     }
 
-    function enterStorefrontAfterAuth() {
+    function enterStorefrontAfterAuth(user) {
+      if (user && user.email) {
+        saveClient({
+          name: user.displayName || user.email.split('@')[0] || 'Cliente NoorMery',
+          email: user.email,
+          uid: user.uid || '',
+          provider: 'google-firebase',
+          verified: true
+        });
+      }
       authStatusMessage = '';
       authStatusType = 'info';
       activeView = 'inicio';
@@ -2045,208 +1997,29 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Decodifica el payload JWT de un ID token emitido por Google Identity Services
-    function decodeGoogleIdToken(credential) {
+    async function handleGoogleSignIn() {
+      authStatusMessage = '';
+      authStatusType = 'info';
       try {
-        if (!credential || typeof credential !== 'string') return null;
-        const parts = credential.split('.');
-        if (parts.length !== 3) return null;
-        const base64Url = parts[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-        const binaryStr = atob(padded);
-        const bytes = new Uint8Array(binaryStr.length);
-        for (let i = 0; i < binaryStr.length; i++) {
-          bytes[i] = binaryStr.charCodeAt(i);
-        }
-        const jsonPayload = new TextDecoder('utf-8').decode(bytes);
-        return JSON.parse(jsonPayload);
-      } catch (err) {
-        return null;
-      }
-    }
-
-    function handleGoogleCredentialResponse(response) {
-      try {
-        const payload = decodeGoogleIdToken(response?.credential);
-        if (!payload || !payload.email) {
-          authStatusMessage = 'No se pudo leer la cuenta de Google devuelta.';
-          authStatusType = 'error';
+        if (typeof window.noorMeryGoogleSignIn === 'function') {
+          await window.noorMeryGoogleSignIn();
+        } else {
+          authStatusMessage = 'Inicializando conexión con Google...';
           renderAuthGate();
-          return;
         }
-        const googleUser = {
-          name: payload.name || payload.given_name || payload.email.split('@')[0],
-          email: payload.email,
-          picture: payload.picture || '',
-          sub: payload.sub || '',
-          provider: 'google-gsi',
-          verified: Boolean(payload.email_verified !== false)
-        };
-        saveClient(googleUser);
-        enterStorefrontAfterAuth();
       } catch (err) {
-        authStatusMessage = 'Error al procesar la respuesta de Google.';
+        authStatusMessage = 'No se pudo iniciar sesión con Google: ' + (err?.message || 'Error de conexión');
         authStatusType = 'error';
         renderAuthGate();
       }
     }
 
-    async function triggerSupabaseGoogleOAuth() {
-      if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return false;
+    async function reopenAuthGateFromLogout() {
       try {
-        const redirectTo = encodeURIComponent(window.location.href.split('#')[0]);
-        const oauthUrl = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
-        window.location.assign(oauthUrl);
-        return true;
-      } catch (err) {
-        return false;
-      }
-    }
-
-    function mountGoogleIdentityButton(containerEl) {
-      if (!containerEl) return;
-      containerEl.replaceChildren();
-      if (!GOOGLE_CLIENT_ID || window.__gsiBlocked) return;
-      try {
-        if (window.google && window.google.accounts && window.google.accounts.id) {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: handleGoogleCredentialResponse,
-            auto_select: false
-          });
-          window.google.accounts.id.renderButton(containerEl, {
-            type: 'standard',
-            theme: 'outline',
-            size: 'large',
-            text: 'signin_with',
-            shape: 'pill',
-            logo_alignment: 'left',
-            width: 300
-          });
+        if (typeof window.noorMeryFirebaseSignOut === 'function') {
+          await window.noorMeryFirebaseSignOut();
         }
-      } catch (err) {
-        // Fallback silencioso
-      }
-    }
-
-    function openGoogleConfigModal() {
-      const wrap = el('div');
-      wrap.appendChild(
-        el(
-          'div',
-          'info-card',
-          'Introduce tu Google OAuth Client ID (GOOGLE_CLIENT_ID) para activar el botón en vivo de Google Identity Services. Sin Client ID, el botón permite probar/entrar mediante modal de cuenta Google.'
-        )
-      );
-
-      const form = el('form');
-      const gidInp = el('input', 'field');
-      gidInp.type = 'text';
-      gidInp.placeholder = 'ej. 1234567890-abc.apps.googleusercontent.com';
-      gidInp.value = GOOGLE_CLIENT_ID;
-
-      const supaUrlInp = el('input', 'field');
-      supaUrlInp.type = 'url';
-      supaUrlInp.placeholder = 'Opcional: Supabase URL (https://xxxx.supabase.co)';
-      supaUrlInp.value = SUPABASE_CONFIG.url;
-
-      const supaKeyInp = el('input', 'field');
-      supaKeyInp.type = 'text';
-      supaKeyInp.placeholder = 'Opcional: Supabase Anon Key';
-      supaKeyInp.value = SUPABASE_CONFIG.anonKey;
-
-      const saveBtn = el('button', 'primary-btn', 'Guardar configuración');
-      saveBtn.type = 'submit';
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        saveGoogleClientId(gidInp.value);
-        saveSupabaseConfig(supaUrlInp.value, supaKeyInp.value);
-        authStatusMessage = GOOGLE_CLIENT_ID
-          ? 'Google OAuth Client ID guardado.'
-          : 'Configuración guardada en modo prueba/respaldo.';
-        authStatusType = 'success';
-        closeModal();
-        renderAuthGate();
-      });
-
-      form.append(gidInp, supaUrlInp, supaKeyInp, saveBtn);
-      wrap.appendChild(form);
-      openModal('Configurar Google OAuth', wrap);
-    }
-
-    function openGoogleFallbackModal() {
-      const wrap = el('div');
-      wrap.appendChild(
-        el(
-          'div',
-          'info-card',
-          'No hay un GOOGLE_CLIENT_ID en vivo configurado o el entorno embebido bloqueó el popup externo. Selecciona o introduce una cuenta de Google para continuar:'
-        )
-      );
-
-      const form = el('form');
-      const nameInp = el('input', 'field');
-      nameInp.type = 'text';
-      nameInp.required = true;
-      nameInp.placeholder = 'Nombre de tu cuenta de Google';
-      nameInp.value = 'Noor Mery';
-
-      const emailInp = el('input', 'field');
-      emailInp.type = 'email';
-      emailInp.required = true;
-      emailInp.placeholder = 'correo@gmail.com';
-      emailInp.value = 'noormery.cliente@gmail.com';
-
-      const subBtn = el('button', 'primary-btn', 'Continuar con esta cuenta de Google');
-      subBtn.type = 'submit';
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const googleUser = {
-          name: nameInp.value.trim() || 'Cuenta Google',
-          email: emailInp.value.trim() || 'usuario@gmail.com',
-          provider: 'google-modal-fallback',
-          verified: true
-        };
-        saveClient(googleUser);
-        closeModal();
-        enterStorefrontAfterAuth();
-      });
-
-      form.append(nameInp, emailInp, subBtn);
-      wrap.appendChild(form);
-      openModal('Entrar con Google', wrap);
-    }
-
-    async function handleGoogleSignIn() {
-      try {
-        if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
-          const redirected = await triggerSupabaseGoogleOAuth();
-          if (redirected) return;
-        }
-
-        if (GOOGLE_CLIENT_ID && !window.__gsiBlocked && window.google && window.google.accounts && window.google.accounts.id) {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: handleGoogleCredentialResponse
-          });
-          window.google.accounts.id.prompt((notification) => {
-            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-              openGoogleFallbackModal();
-            }
-          });
-          return;
-        }
-      } catch (err) {
-        // Pasa al modal de respaldo limpio sin lanzar error
-      }
-
-      openGoogleFallbackModal();
-    }
-
-    function reopenAuthGateFromLogout() {
+      } catch (e) {}
       saveClient(null);
       authMode = 'login';
       authStatusMessage = '';
@@ -2420,8 +2193,8 @@
     }
 
     function buildGoogleButton() {
-      const box = el('div');
       const btn = el('button', 'google-auth-btn');
+      btn.id = 'google-login-btn';
       btn.type = 'button';
       btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.88c2.27-2.09 3.54-5.17 3.54-8.82z"/>
@@ -2430,25 +2203,7 @@
         <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.69 1.26 6.61l4.02 3.1c.95-2.85 3.6-4.96 6.72-4.96z"/>
       </svg><span>Entrar con Google</span>`;
       btn.addEventListener('click', handleGoogleSignIn);
-      box.appendChild(btn);
-
-      const gsiMount = el('div', 'google-gsi-mount');
-      if (GOOGLE_CLIENT_ID && !window.__gsiBlocked) {
-        box.appendChild(gsiMount);
-        setTimeout(() => mountGoogleIdentityButton(gsiMount), 0);
-      }
-
-      const statusRow = el('div', 'google-status-row');
-      const stateText = GOOGLE_CLIENT_ID
-        ? `Client ID activo: ${GOOGLE_CLIENT_ID.slice(0, 14)}…`
-        : 'Sin Client ID en vivo (prueba disponible)';
-      const cfgLink = el('button', 'auth-link-btn', 'Configurar Client ID');
-      cfgLink.type = 'button';
-      cfgLink.addEventListener('click', openGoogleConfigModal);
-      statusRow.append(el('span', null, stateText), cfgLink);
-      box.appendChild(statusRow);
-
-      return box;
+      return btn;
     }
 
     function handleAuthSubmit(email, password, name) {
@@ -3256,12 +3011,6 @@
         r2.addEventListener('click', () => updateSetting('language', cfg.language === 'Español' ? 'Català' : 'Español'));
         box.appendChild(r2);
 
-        const r3 = el('button', 'cfg-list-row');
-        r3.type = 'button';
-        r3.append(el('span', null, 'Google Client ID'), el('span', 'cfg-val', GOOGLE_CLIENT_ID ? 'Configurado' : 'Sin configurar'));
-        r3.addEventListener('click', openGoogleConfigModal);
-        box.appendChild(r3);
-
         screen.appendChild(box);
       }
     }
@@ -3464,7 +3213,6 @@
 
     function safeBootNoorMery() {
       try {
-        loadGoogleAndSupabaseConfig();
         loadCheckoutDraft();
         getRotatedProds(true);
       } catch (e) {}
@@ -3491,6 +3239,63 @@
     } else {
       safeBootNoorMery();
     }
+  </script>
+
+  <!-- Firebase Authentication con Google (redirección directa online) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
+      authDomain: "noormery-a86b2.firebaseapp.com",
+      projectId: "noormery-a86b2",
+      storageBucket: "noormery-a86b2.firebasestorage.app",
+      messagingSenderId: "93504193725",
+      appId: "1:93504193725:web:822ee25c0e5b75bd9363d4",
+      measurementId: "G-FQZ8RD78GJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({
+      prompt: "select_account"
+    });
+
+    window.noorMeryGoogleSignIn = async () => {
+      await signInWithRedirect(auth, provider);
+    };
+
+    window.noorMeryFirebaseSignOut = async () => {
+      await signOut(auth);
+    };
+
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result && result.user && typeof window.enterStorefrontAfterAuth === "function") {
+          window.enterStorefrontAfterAuth(result.user);
+        }
+      })
+      .catch((error) => {
+        console.error("Error en redirección de Google:", error);
+      });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && typeof window.enterStorefrontAfterAuth === "function") {
+        window.enterStorefrontAfterAuth(user);
+      }
+    });
   </script>
 </body>
 </html>
