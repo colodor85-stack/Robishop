@@ -1169,6 +1169,65 @@
       cursor: pointer;
     }
 
+    .tu-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tu-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid #E4E4E7;
+      background: #FAFAFA;
+      color: #09090B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .tu-stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px 0 14px 0;
+      border-bottom: 1px solid #F1F5F9;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .tu-stat-box {
+      background: #FAFAFA;
+      border: 1px solid #F1F5F9;
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .tu-stat-box:hover {
+      border-color: #09090B;
+      background: #FFFFFF;
+    }
+
+    .tu-stat-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: #09090B;
+      line-height: 1.2;
+    }
+
+    .tu-stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: #71717A;
+      margin-top: 2px;
+    }
+
     .tu-menu-list {
       display: flex;
       flex-direction: column;
@@ -1211,6 +1270,49 @@
     .tu-chevron {
       font-size: 16px;
       font-weight: 700;
+    }
+
+    .tu-quick-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .tu-quick-btn {
+      background: #FAFAFA;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #09090B;
+      cursor: pointer;
+    }
+
+    .tu-perk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FAFAFA;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #09090B;
+    }
+
+    .tu-perk-check {
+      color: #15803D;
+      font-weight: 800;
+      margin-right: 4px;
     }
 
     .tu-subscreen {
@@ -2938,18 +3040,52 @@
       userInfo.append(el('div', 'tu-name', displayName), el('div', 'tu-email', displayEmail));
       userRow.append(el('div', 'tu-avatar', initials), userInfo);
 
+      const actionsBox = el('div', 'tu-top-actions');
+      const cfgGearBtn = el('button', 'tu-icon-btn', '⚙');
+      cfgGearBtn.type = 'button';
+      cfgGearBtn.title = 'Configuración';
+      cfgGearBtn.addEventListener('click', () => openTuSubscreen('settings'));
+
       const logoutBtn = el('button', 'tu-logout-btn', 'Salir');
       logoutBtn.type = 'button';
       logoutBtn.addEventListener('click', reopenAuthGateFromLogout);
-      topRow.append(userRow, logoutBtn);
+
+      actionsBox.append(cfgGearBtn, logoutBtn);
+      topRow.append(userRow, actionsBox);
+
+      const statsRow = el('div', 'tu-stats-row');
+      const creditBox = el('div', 'tu-stat-box');
+      creditBox.append(el('div', 'tu-stat-num', '0,00€'), el('div', 'tu-stat-lbl', 'Saldo de crédito'));
+      creditBox.addEventListener('click', () => {
+        const w = el('div');
+        w.appendChild(el('div', 'info-card', 'Saldo disponible en NoorMery: 0,00€. Se aplica automáticamente al finalizar tu compra.'));
+        openModal('Saldo de crédito', w);
+      });
+
+      const couponsBox = el('div', 'tu-stat-box');
+      couponsBox.append(el('div', 'tu-stat-num', '1'), el('div', 'tu-stat-lbl', 'Cupones y ofertas'));
+      couponsBox.addEventListener('click', () => {
+        const w = el('div');
+        w.appendChild(el('div', 'info-card', 'Cupón activo NoorMery: Envío gratis en pedidos seleccionados y entrega en 3 días.'));
+        openModal('Cupones y ofertas', w);
+      });
+
+      statsRow.append(creditBox, couponsBox);
 
       const menuList = el('div', 'tu-menu-list');
-      function makeRow(label, badgeText, onClickFn) {
+      function makeRow(label, badgeText, onClickFn, highlightBadge = false) {
         const rowBtn = el('button', 'tu-menu-row');
         rowBtn.type = 'button';
         const left = el('span', 'tu-menu-left', label);
         const right = el('span', 'tu-menu-right');
-        if (badgeText !== null && badgeText !== undefined) right.appendChild(el('span', 'tu-badge-live', String(badgeText)));
+        if (badgeText !== null && badgeText !== undefined) {
+          const bdg = el('span', 'tu-badge-live', String(badgeText));
+          if (highlightBadge) {
+            bdg.style.background = '#EA580C';
+            bdg.style.color = '#FFFFFF';
+          }
+          right.appendChild(bdg);
+        }
         right.appendChild(el('span', 'tu-chevron', '›'));
         rowBtn.append(left, right);
         rowBtn.addEventListener('click', onClickFn);
@@ -2957,13 +3093,54 @@
       }
 
       menuList.appendChild(makeRow('Tus pedidos', orders.length, () => openTuSubscreen('orders')));
-      menuList.appendChild(makeRow('Mensajes', unread > 0 ? unread : null, () => openTuSubscreen('messages')));
+      menuList.appendChild(makeRow('Mensajes', unread > 0 ? unread : null, () => openTuSubscreen('messages'), unread > 0));
       menuList.appendChild(makeRow('Reseñas', '5.0 ★', () => openTuSubscreen('reviews')));
       menuList.appendChild(makeRow('Métodos de pago', cards.length, () => openTuSubscreen('payments')));
-      menuList.appendChild(makeRow('Configuración', null, () => openTuSubscreen('settings')));
 
-      card.append(topRow, menuList);
+      const quickStrip = el('div', 'tu-quick-strip');
+      const histBtn = el('button', 'tu-quick-btn');
+      histBtn.type = 'button';
+      histBtn.innerHTML = `<span>◷</span><span>Historial</span>`;
+      histBtn.addEventListener('click', () => openTuSubscreen('orders'));
+
+      const dirBtn = el('button', 'tu-quick-btn');
+      dirBtn.type = 'button';
+      dirBtn.innerHTML = `<span>◎</span><span>Direcciones</span>`;
+      dirBtn.addEventListener('click', () => {
+        const lastAddr = orders[0]?.addr || checkoutDraft.addr || 'Sin dirección guardada aún';
+        const w = el('div');
+        w.appendChild(el('div', 'info-card', `Dirección principal: ${lastAddr}`));
+        openModal('Direcciones', w);
+      });
+
+      const folBtn = el('button', 'tu-quick-btn');
+      folBtn.type = 'button';
+      folBtn.innerHTML = `<span>♡</span><span>Siguiendo</span>`;
+      folBtn.addEventListener('click', () => {
+        const w = el('div');
+        w.appendChild(el('div', 'info-card', 'Estás siguiendo la tienda oficial NoorMery.'));
+        openModal('Siguiendo', w);
+      });
+
+      quickStrip.append(histBtn, dirBtn, folBtn);
+
+      const perkBar = el('div', 'tu-perk-bar');
+      const pLeft = el('span');
+      pLeft.innerHTML = `<span class="tu-perk-check">✓</span>Envío gratis`;
+      const pRight = el('span');
+      pRight.innerHTML = `<span class="tu-perk-check">✓</span>Entrega en 3 días (${getDeliveryDate(3)})`;
+      perkBar.append(pLeft, pRight);
+
+      card.append(topRow, statsRow, menuList, quickStrip, perkBar);
       slot.appendChild(card);
+
+      const recTitle = el('div', 'sec-title', 'Recomendados para ti');
+      recTitle.style.margin = '14px 2px 10px 2px';
+      slot.appendChild(recTitle);
+
+      const recGrid = el('div', 'grid-2');
+      getRotatedProds(false).slice(0, 4).forEach(p => recGrid.appendChild(createProductCard(p)));
+      slot.appendChild(recGrid);
     }
 
     function renderTuSubscreen() {
