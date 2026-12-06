@@ -1177,7 +1177,6 @@
     }
 
     .tu-icon-btn {
-      width: 34px;
       height: 34px;
       border-radius: 999px;
       border: 1px solid #E4E4E7;
@@ -1186,8 +1185,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
+      padding: 0 10px;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
     .tu-stats-row {
@@ -1270,6 +1272,7 @@
     .tu-chevron {
       font-size: 16px;
       font-weight: 700;
+      color: #71717A;
     }
 
     .tu-quick-strip {
@@ -1319,12 +1322,12 @@
       position: fixed;
       inset: 0;
       z-index: 68;
-      background: #FFFFFF;
+      background: #F5F5F5;
       color: #09090B;
       display: none;
       flex-direction: column;
       overflow-y: auto;
-      padding: 14px 14px 94px 14px;
+      padding: 0 0 94px 0;
     }
 
     .tu-subscreen.open {
@@ -1332,60 +1335,189 @@
     }
 
     .tu-sub-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #F1F5F9;
+      padding: 12px 14px;
+      border-bottom: 1px solid #E5E7EB;
     }
 
     .tu-sub-back {
-      background: #FFFFFF;
+      background: transparent;
       color: #09090B;
-      border: 1px solid #E4E4E7;
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 11.5px;
+      border: none;
+      padding: 4px 8px;
+      font-size: 20px;
       font-weight: 700;
       cursor: pointer;
+      line-height: 1;
     }
 
     .tu-sub-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       text-align: center;
       flex: 1;
+      color: #09090B;
+    }
+
+    .tu-sub-content {
+      padding: 12px 12px 16px 12px;
+    }
+
+    .cfg-shield-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .cfg-shield-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0F766E;
+      margin-bottom: 3px;
+    }
+
+    .cfg-shield-sub {
+      font-size: 12px;
+      color: #4B5563;
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+
+    .cfg-shield-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cfg-shield-btn {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      padding: 11px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .cfg-shield-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .cfg-shield-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #0D9488;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .cfg-shield-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
     }
 
     .cfg-list-group {
       background: #FFFFFF;
-      border: 1px solid #E4E4E7;
       border-radius: 14px;
       overflow: hidden;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
     .cfg-list-row {
       width: 100%;
       background: #FFFFFF;
-      color: #09090B;
+      color: #111827;
       border: none;
-      border-bottom: 1px solid #F1F5F9;
-      padding: 13px 14px;
+      border-bottom: 1px solid #F3F4F6;
+      padding: 14px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       text-align: left;
     }
 
     .cfg-list-row:last-child { border-bottom: none; }
-    .cfg-val { font-size: 11.5px; font-weight: 700; color: #71717A; }
+    .cfg-list-row:hover { background: #FAFAFA; }
+
+    .cfg-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cfg-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .cfg-region-group-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 2px 6px 2px;
+    }
+
+    .cfg-option-card {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .cfg-option-card.selected {
+      border-color: #09090B;
+      background: #F9FAFB;
+      font-weight: 800;
+    }
+
+    .cfg-option-sub {
+      font-size: 11px;
+      color: #6B7280;
+      font-weight: 600;
+    }
 
     .modal {
       position: fixed;
@@ -1650,9 +1782,9 @@
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
       <span>Buscar</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-delivery" onclick="openDelivery3DaysModal()">
-      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-      <span>Entrega en 3 días</span>
+    <button type="button" class="nav-btn" id="nav-settings" onclick="openSettingsDirect()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Configuración</span>
     </button>
     <button type="button" class="nav-btn" id="nav-cart" onclick="openCartModal()">
       <span class="nav-badge" id="nav-cart-count">0</span>
@@ -1680,6 +1812,50 @@
     };
 
     const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+    const REGION_GROUPS = [
+      {
+        continent: 'Europa (10 países)',
+        countries: [
+          { code: 'ES', name: 'España', currency: 'EUR' },
+          { code: 'FR', name: 'Francia', currency: 'EUR' },
+          { code: 'DE', name: 'Alemania', currency: 'EUR' },
+          { code: 'IT', name: 'Italia', currency: 'EUR' },
+          { code: 'PT', name: 'Portugal', currency: 'EUR' },
+          { code: 'GB', name: 'Reino Unido', currency: 'GBP' },
+          { code: 'NL', name: 'Países Bajos', currency: 'EUR' },
+          { code: 'BE', name: 'Bélgica', currency: 'EUR' },
+          { code: 'PL', name: 'Polonia', currency: 'PLN' },
+          { code: 'SE', name: 'Suecia', currency: 'SEK' }
+        ]
+      },
+      {
+        continent: 'África (5 países)',
+        countries: [
+          { code: 'MA', name: 'Marruecos', currency: 'MAD' },
+          { code: 'DZ', name: 'Argelia', currency: 'DZD' },
+          { code: 'TN', name: 'Túnez', currency: 'TND' },
+          { code: 'EG', name: 'Egipto', currency: 'EGP' },
+          { code: 'ZA', name: 'Sudáfrica', currency: 'ZAR' }
+        ]
+      },
+      {
+        continent: 'Asia (4 países)',
+        countries: [
+          { code: 'AE', name: 'Emiratos Árabes Unidos', currency: 'AED' },
+          { code: 'SA', name: 'Arabia Saudita', currency: 'SAR' },
+          { code: 'JP', name: 'Japón', currency: 'JPY' },
+          { code: 'KR', name: 'Corea del Sur', currency: 'KRW' }
+        ]
+      }
+    ];
+
+    const LANGUAGE_OPTIONS = [
+      { id: 'Español', label: 'Español', native: 'Español' },
+      { id: 'English', label: 'English', native: 'English' },
+      { id: 'Français', label: 'Français', native: 'Français' },
+      { id: 'العربية', label: 'العربية', native: 'Árabe' }
+    ];
 
     function getDeliveryDate(offsetDays = 3) {
       try {
@@ -1985,6 +2161,7 @@
     function updateSetting(key, value) {
       save(DB.settings, { ...getSettings(), [key]: value });
       renderTuSubscreen();
+      if (activeView === 'tu') renderTuSection();
     }
 
     let checkoutDraft = {
@@ -2540,31 +2717,16 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openDelivery3DaysModal() {
-      const fastList = getRotatedProds(false).filter(p => p.fast3Days);
-      const wrap = el('div');
-      wrap.appendChild(el('div', 'info-card', `Entrega rápida en 3 días hábiles (${getDeliveryDate(3)}) con envío gratis en artículos seleccionados de NoorMery.`));
-      fastList.slice(0, 6).forEach(p => {
-        const row = el('div', 'info-card');
-        row.style.display = 'flex';
-        row.style.justifyContent = 'space-between';
-        row.style.alignItems = 'center';
-        row.style.gap = '8px';
-        row.style.cursor = 'pointer';
-        const left = el('div');
-        const t = el('div', null, p.shortDesc || p.name);
-        t.style.fontWeight = '800';
-        const s = el('div', null, `${formatPriceEu(p.price)} · ${p.salesText || ''}`);
-        s.style.color = '#71717A';
-        left.append(t, s);
-        const openB = el('button', 'fd-guide-pill', 'Ver');
-        openB.type = 'button';
-        openB.addEventListener('click', (ev) => { ev.stopPropagation(); closeModal(); openFullProductDetail(p.id, 0); });
-        row.addEventListener('click', () => { closeModal(); openFullProductDetail(p.id, 0); });
-        row.append(left, openB);
-        wrap.appendChild(row);
-      });
-      openModal('Entrega en 3 días', wrap);
+    function openSettingsDirect() {
+      closeSearchSuggestions();
+      lightboxState.open = false; renderLightbox();
+      fullDetailState.open = false; renderFullDetail();
+      syncFloatingCestaVisibilityAndPos();
+      activeView = 'tu';
+      tuScreenMode = 'settings';
+      setActiveNav('nav-settings');
+      renderApp();
+      renderTuSubscreen();
     }
 
     function toggleTuSection() {
@@ -2572,12 +2734,10 @@
       lightboxState.open = false; renderLightbox();
       fullDetailState.open = false; renderFullDetail();
       syncFloatingCestaVisibilityAndPos();
-      if (activeView === 'tu') {
-        activeView = 'inicio'; tuScreenMode = '';
-        renderTuSubscreen(); setActiveNav('nav-home');
-      } else {
-        activeView = 'tu'; setActiveNav('nav-tu');
-      }
+      activeView = 'tu';
+      tuScreenMode = '';
+      setActiveNav('nav-tu');
+      renderTuSubscreen();
       renderApp();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3013,9 +3173,19 @@
     }
 
     function closeTuSubscreen() {
+      if (tuScreenMode === 'region' || tuScreenMode === 'language') {
+        tuScreenMode = 'settings';
+        renderTuSubscreen();
+        return;
+      }
       tuScreenMode = '';
       renderTuSubscreen();
-      if (activeView === 'tu') renderTuSection();
+      if (activeView === 'tu') {
+        setActiveNav('nav-tu');
+        renderTuSection();
+      } else {
+        setActiveNav('nav-home');
+      }
     }
 
     function renderTuSection() {
@@ -3026,6 +3196,7 @@
       slot.classList.add('open');
 
       const cli = getClient();
+      const cfg = getSettings();
       const card = el('div', 'tu-profile-card');
       const orders = getOrders();
       const unread = getUnreadCount();
@@ -3041,7 +3212,7 @@
       userRow.append(el('div', 'tu-avatar', initials), userInfo);
 
       const actionsBox = el('div', 'tu-top-actions');
-      const cfgGearBtn = el('button', 'tu-icon-btn', '⚙');
+      const cfgGearBtn = el('button', 'tu-icon-btn', '⚙ Configuración');
       cfgGearBtn.type = 'button';
       cfgGearBtn.title = 'Configuración';
       cfgGearBtn.addEventListener('click', () => openTuSubscreen('settings'));
@@ -3092,6 +3263,7 @@
         return rowBtn;
       }
 
+      menuList.appendChild(makeRow('Configuración', `${cfg.region} · ${cfg.language}`, () => openTuSubscreen('settings')));
       menuList.appendChild(makeRow('Tus pedidos', orders.length, () => openTuSubscreen('orders')));
       menuList.appendChild(makeRow('Mensajes', unread > 0 ? unread : null, () => openTuSubscreen('messages'), unread > 0));
       menuList.appendChild(makeRow('Reseñas', '5.0 ★', () => openTuSubscreen('reviews')));
@@ -3155,58 +3327,212 @@
         messages: 'Mensajes',
         reviews: 'Reseñas',
         payments: 'Métodos de pago',
-        settings: 'Configuración'
+        settings: 'Configuración',
+        region: 'País y región',
+        language: 'Idioma'
       };
       const head = el('div', 'tu-sub-header');
-      const backBtn = el('button', 'tu-sub-back', '‹ Volver');
+      const backBtn = el('button', 'tu-sub-back', '‹');
       backBtn.type = 'button';
+      backBtn.setAttribute('aria-label', 'Volver');
       backBtn.addEventListener('click', closeTuSubscreen);
-      head.append(backBtn, el('div', 'tu-sub-title', titles[tuScreenMode] || 'NoorMery'), el('div'));
+      head.append(backBtn, el('div', 'tu-sub-title', titles[tuScreenMode] || 'NoorMery'), el('div', null, ''));
       screen.appendChild(head);
 
+      const content = el('div', 'tu-sub-content');
       const orders = getOrders();
+
       if (tuScreenMode === 'orders') {
-        if (!orders.length) screen.appendChild(el('div', 'info-card', 'Aún no tienes pedidos realizados.'));
+        if (!orders.length) content.appendChild(el('div', 'info-card', 'Aún no tienes pedidos realizados.'));
         orders.forEach(o => {
           const c = el('div', 'info-card');
           const payInfo = o.cardLast4 ? ` · Tarjeta •••• ${o.cardLast4}` : '';
           c.append(el('div', null, `${o.code} · ${o.deliveryDate}`), el('div', null, `${o.customerName} · ${o.addr}`), el('div', null, `Total: ${o.total} €${payInfo} · ${o.status}`));
-          screen.appendChild(c);
+          content.appendChild(c);
         });
       } else if (tuScreenMode === 'messages') {
-        if (!orders.length) screen.appendChild(el('div', 'info-card', 'No tienes mensajes nuevos.'));
+        if (!orders.length) content.appendChild(el('div', 'info-card', 'No tienes mensajes nuevos.'));
         orders.forEach(o => {
-          screen.appendChild(el('div', 'msg-preview', o.lastMessage || buildShippingMessage(o)));
+          content.appendChild(el('div', 'msg-preview', o.lastMessage || buildShippingMessage(o)));
         });
       } else if (tuScreenMode === 'reviews') {
-        screen.appendChild(el('div', 'info-card', '★★★★★ · "Excelente calidad y entrega rápida en 3 días en NoorMery."'));
-        screen.appendChild(el('div', 'info-card', '★★★★★ · "Tallas exactas y atención muy clara."'));
+        content.appendChild(el('div', 'info-card', '★★★★★ · "Excelente calidad y entrega rápida en 3 días en NoorMery."'));
+        content.appendChild(el('div', 'info-card', '★★★★★ · "Tallas exactas y atención muy clara."'));
       } else if (tuScreenMode === 'payments') {
         const cards = getSavedCards();
         if (!cards.length) {
-          screen.appendChild(el('div', 'info-card', 'No tienes tarjetas guardadas.'));
+          content.appendChild(el('div', 'info-card', 'No tienes tarjetas guardadas.'));
         } else {
           cards.forEach(c => {
-            screen.appendChild(el('div', 'info-card', `Tarjeta •••• ${c.last4} · Titular: ${c.holder} · Caducidad: ${c.exp}`));
+            content.appendChild(el('div', 'info-card', `Tarjeta •••• ${c.last4} · Titular: ${c.holder} · Caducidad: ${c.exp}`));
           });
         }
+      } else if (tuScreenMode === 'region') {
+        const cfg = getSettings();
+        REGION_GROUPS.forEach(group => {
+          content.appendChild(el('div', 'cfg-region-group-title', group.continent));
+          group.countries.forEach(country => {
+            const isSel = cfg.region === country.code;
+            const optBtn = el('button', 'cfg-option-card' + (isSel ? ' selected' : ''));
+            optBtn.type = 'button';
+            const left = el('div');
+            const nameEl = el('div', null, country.name);
+            const subEl = el('div', 'cfg-option-sub', `Código: ${country.code} · Moneda: ${country.currency}`);
+            left.append(nameEl, subEl);
+            optBtn.append(left, el('span', 'cfg-val', isSel ? '✓' : country.code));
+            optBtn.addEventListener('click', () => {
+              save(DB.settings, { ...getSettings(), region: country.code, currency: country.currency });
+              tuScreenMode = 'settings';
+              renderTuSubscreen();
+              if (activeView === 'tu') renderTuSection();
+            });
+            content.appendChild(optBtn);
+          });
+        });
+      } else if (tuScreenMode === 'language') {
+        const cfg = getSettings();
+        content.appendChild(el('div', 'cfg-region-group-title', 'Selecciona un idioma'));
+        LANGUAGE_OPTIONS.forEach(lang => {
+          const isSel = cfg.language === lang.id;
+          const optBtn = el('button', 'cfg-option-card' + (isSel ? ' selected' : ''));
+          optBtn.type = 'button';
+          const left = el('div');
+          left.append(el('div', null, lang.label), el('div', 'cfg-option-sub', lang.native));
+          optBtn.append(left, el('span', 'cfg-val', isSel ? '✓' : '›'));
+          optBtn.addEventListener('click', () => {
+            updateSetting('language', lang.id);
+            tuScreenMode = 'settings';
+            renderTuSubscreen();
+          });
+          content.appendChild(optBtn);
+        });
       } else if (tuScreenMode === 'settings') {
         const cfg = getSettings();
-        const box = el('div', 'cfg-list-group');
-        const r1 = el('button', 'cfg-list-row');
-        r1.type = 'button';
-        r1.append(el('span', null, 'Región'), el('span', 'cfg-val', cfg.region));
-        r1.addEventListener('click', () => updateSetting('region', cfg.region === 'ES' ? 'EU' : 'ES'));
-        box.appendChild(r1);
 
-        const r2 = el('button', 'cfg-list-row');
-        r2.type = 'button';
-        r2.append(el('span', null, 'Idioma'), el('span', 'cfg-val', cfg.language));
-        r2.addEventListener('click', () => updateSetting('language', cfg.language === 'Español' ? 'Català' : 'Español'));
-        box.appendChild(r2);
+        const shieldCard = el('div', 'cfg-shield-card');
+        shieldCard.append(
+          el('div', 'cfg-shield-title', 'Tu cuenta está protegida'),
+          el('div', 'cfg-shield-sub', 'NoorMery protege tu información personal y la mantiene privada y segura.')
+        );
 
-        screen.appendChild(box);
+        const shieldGrid = el('div', 'cfg-shield-grid');
+        function makeShieldBtn(badgeChar, labelText, modalTitle, modalDesc) {
+          const b = el('button', 'cfg-shield-btn');
+          b.type = 'button';
+          const left = el('div', 'cfg-shield-btn-left');
+          left.append(el('span', 'cfg-shield-icon', badgeChar), el('span', 'cfg-shield-label', labelText));
+          b.append(left, el('span', 'tu-chevron', '›'));
+          b.addEventListener('click', () => {
+            const w = el('div');
+            w.appendChild(el('div', 'info-card', modalDesc));
+            openModal(modalTitle, w);
+          });
+          return b;
+        }
+        shieldGrid.append(
+          makeShieldBtn('👤', 'Seguridad de la cuenta', 'Seguridad de la cuenta', 'Tu cuenta de NoorMery cuenta con inicio de sesión verificado y protección de acceso.'),
+          makeShieldBtn('🔒', 'Privacidad', 'Privacidad', 'Controla la privacidad de tu perfil, tus pedidos y tus preferencias de compra.'),
+          makeShieldBtn('📍', 'Permisos', 'Permisos', 'Gestiona los permisos de notificación y almacenamiento local de tu sesión.'),
+          makeShieldBtn('✔', 'Centro de seguridad', 'Centro de seguridad', 'Recomendaciones para mantener tu cuenta segura en NoorMery.')
+        );
+        shieldCard.appendChild(shieldGrid);
+        content.appendChild(shieldCard);
+
+        const midGroup = el('div', 'cfg-list-group');
+
+        const regionRow = el('button', 'cfg-list-row');
+        regionRow.type = 'button';
+        const regRight = el('span', 'cfg-row-right');
+        regRight.append(el('span', 'cfg-val', cfg.region), el('span', 'tu-chevron', '›'));
+        regionRow.append(el('span', null, 'País y región'), regRight);
+        regionRow.addEventListener('click', () => openTuSubscreen('region'));
+
+        const langRow = el('button', 'cfg-list-row');
+        langRow.type = 'button';
+        const langRight = el('span', 'cfg-row-right');
+        langRight.append(el('span', 'cfg-val', cfg.language), el('span', 'tu-chevron', '›'));
+        langRow.append(el('span', null, 'Idioma'), langRight);
+        langRow.addEventListener('click', () => openTuSubscreen('language'));
+
+        const currRow = el('button', 'cfg-list-row');
+        currRow.type = 'button';
+        const currRight = el('span', 'cfg-row-right');
+        currRight.append(el('span', 'cfg-val', cfg.currency), el('span', 'tu-chevron', '›'));
+        currRow.append(el('span', null, 'Moneda'), currRight);
+        currRow.addEventListener('click', () => {
+          const nextCurr = cfg.currency === 'EUR' ? 'USD' : (cfg.currency === 'USD' ? 'MAD' : 'EUR');
+          updateSetting('currency', nextCurr);
+        });
+
+        const notifRow = el('button', 'cfg-list-row');
+        notifRow.type = 'button';
+        notifRow.append(el('span', null, 'Notificaciones'), el('span', 'tu-chevron', '›'));
+        notifRow.addEventListener('click', () => {
+          const w = el('div');
+          w.appendChild(el('div', 'info-card', 'Las notificaciones de estado de pedido y envío están activadas.'));
+          openModal('Notificaciones', w);
+        });
+
+        const accRow = el('button', 'cfg-list-row');
+        accRow.type = 'button';
+        accRow.append(el('span', null, 'Accesibilidad'), el('span', 'tu-chevron', '›'));
+        accRow.addEventListener('click', () => {
+          const w = el('div');
+          w.appendChild(el('div', 'info-card', 'Interfaz adaptable con alto contraste y navegación táctil optimizada.'));
+          openModal('Accesibilidad', w);
+        });
+
+        midGroup.append(regionRow, langRow, currRow, notifRow, accRow);
+        content.appendChild(midGroup);
+
+        const bottomGroup = el('div', 'cfg-list-group');
+        function makeSimpleLinkRow(titleText, modalDesc) {
+          const r = el('button', 'cfg-list-row');
+          r.type = 'button';
+          r.append(el('span', null, titleText), el('span', 'tu-chevron', '›'));
+          r.addEventListener('click', () => {
+            const w = el('div');
+            w.appendChild(el('div', 'info-card', modalDesc));
+            openModal(titleText, w);
+          });
+          return r;
+        }
+
+        bottomGroup.append(
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.0.'),
+          makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
+          makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
+          makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
+        );
+
+        const shareRow = el('button', 'cfg-list-row');
+        shareRow.type = 'button';
+        shareRow.append(el('span', null, 'Comparte esta aplicación'), el('span', 'tu-chevron', '›'));
+        shareRow.addEventListener('click', () => {
+          const w = el('div');
+          w.appendChild(el('div', 'info-card', `Enlace de la tienda: ${window.location.href}`));
+          openModal('Comparte esta aplicación', w);
+        });
+        bottomGroup.appendChild(shareRow);
+
+        const switchAccRow = el('button', 'cfg-list-row');
+        switchAccRow.type = 'button';
+        switchAccRow.append(el('span', null, 'Cambiar cuenta'), el('span', 'tu-chevron', '›'));
+        switchAccRow.addEventListener('click', reopenAuthGateFromLogout);
+        bottomGroup.appendChild(switchAccRow);
+
+        const signOutRow = el('button', 'cfg-list-row');
+        signOutRow.type = 'button';
+        signOutRow.style.justifyContent = 'center';
+        signOutRow.style.fontWeight = '700';
+        signOutRow.appendChild(el('span', null, 'Cerrar sesión'));
+        signOutRow.addEventListener('click', reopenAuthGateFromLogout);
+        bottomGroup.appendChild(signOutRow);
+
+        content.appendChild(bottomGroup);
       }
+
+      screen.appendChild(content);
     }
 
     function openCartModal() {
