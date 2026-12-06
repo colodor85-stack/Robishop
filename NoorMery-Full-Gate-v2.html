@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="nm-version" content="v=15-12fotos-directo" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -490,6 +491,7 @@
       display: block;
       user-select: none;
       -webkit-user-drag: none;
+      transition: transform 0.14s ease;
     }
 
     .img-corner-cart-btn {
@@ -772,7 +774,6 @@
       height: 360px;
       background: #FFFFFF;
       overflow: hidden;
-      cursor: zoom-in;
       touch-action: pan-y;
       flex-shrink: 0;
     }
@@ -785,6 +786,7 @@
       display: block;
       user-select: none;
       -webkit-user-drag: none;
+      transition: transform 0.14s ease;
     }
 
     .fd-floating-top {
@@ -792,7 +794,7 @@
       top: 12px;
       left: 12px;
       right: 12px;
-      z-index: 8;
+      z-index: 16;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -801,32 +803,104 @@
 
     .fd-float-circle {
       pointer-events: auto;
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 999px;
-      border: 1px solid #E4E4E7;
-      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #09090B;
+      background: #FFFFFF;
       color: #09090B;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(9, 9, 11, 0.08);
+      box-shadow: 0 4px 12px rgba(9, 9, 11, 0.14);
+    }
+
+    .fd-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 16;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1.5px solid #09090B;
+      background: rgba(255, 255, 255, 0.98);
+      color: #09090B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(9, 9, 11, 0.18);
+      touch-action: manipulation;
+    }
+
+    .fd-arrow-btn:active {
+      background: #09090B;
+      color: #FFFFFF;
+    }
+
+    .fd-arrow-btn.prev {
+      left: 10px;
+    }
+
+    .fd-arrow-btn.next {
+      right: 10px;
     }
 
     .fd-counter {
       position: absolute;
       bottom: 10px;
       right: 12px;
-      background: rgba(255, 255, 255, 0.95);
-      color: #09090B;
-      border: 1px solid #E4E4E7;
+      z-index: 12;
+      background: #09090B;
+      color: #FFFFFF;
       border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 11px;
-      font-weight: 700;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .fd-thumbs-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px 2px 12px;
+      scrollbar-width: none;
+      background: #FFFFFF;
+    }
+
+    .fd-thumbs-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fd-thumb-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      border: 1.5px solid #E4E4E7;
+      padding: 2px;
+      background: #FFFFFF;
+      flex-shrink: 0;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .fd-thumb-btn.active {
+      border-color: #09090B;
+      box-shadow: 0 0 0 1px #09090B;
+    }
+
+    .fd-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
     }
 
     .fd-body {
@@ -1016,7 +1090,7 @@
     .lightbox-modal {
       position: fixed;
       inset: 0;
-      z-index: 75;
+      z-index: 85;
       background: #09090B;
       color: #FFFFFF;
       display: none;
@@ -1035,7 +1109,31 @@
       justify-content: space-between;
       padding: 12px 14px;
       background: #09090B;
-      z-index: 4;
+      z-index: 20;
+      position: relative;
+    }
+
+    .lb-back-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lb-back-btn {
+      background: #FFFFFF;
+      color: #09090B;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: manipulation;
     }
 
     .lb-close {
@@ -1043,19 +1141,20 @@
       color: #FFFFFF;
       border: 1.5px solid #FFFFFF;
       border-radius: 999px;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      touch-action: manipulation;
     }
 
     .lb-counter {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       color: #FFFFFF;
     }
 
@@ -1067,6 +1166,7 @@
       justify-content: center;
       overflow: hidden;
       background: #FFFFFF;
+      touch-action: pan-y;
     }
 
     .lb-img {
@@ -1075,6 +1175,41 @@
       object-fit: contain;
       user-select: none;
       -webkit-user-drag: none;
+      transition: transform 0.14s ease;
+    }
+
+    .lb-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1.5px solid #09090B;
+      background: rgba(255, 255, 255, 0.98);
+      color: #09090B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(9, 9, 11, 0.22);
+      touch-action: manipulation;
+    }
+
+    .lb-arrow-btn:active {
+      background: #09090B;
+      color: #FFFFFF;
+    }
+
+    .lb-arrow-btn.prev {
+      left: 12px;
+    }
+
+    .lb-arrow-btn.next {
+      right: 12px;
     }
 
     .lb-bottom-bar {
@@ -1083,6 +1218,7 @@
       border-top: 1px solid #27272A;
       display: flex;
       justify-content: center;
+      z-index: 20;
     }
 
     .lb-add-cart-btn {
@@ -1783,7 +1919,7 @@
       <span>Buscar</span>
     </button>
     <button type="button" class="nav-btn" id="nav-settings" onclick="openSettingsDirect()">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Configuración</span>
     </button>
     <button type="button" class="nav-btn" id="nav-cart" onclick="openCartModal()">
@@ -1799,7 +1935,7 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v1',
+      prods: 'noormery_gate_prods_v15_12fotos',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
@@ -1891,6 +2027,7 @@
       const accentFill = opts.accentFill || '#09090B';
       const gumFill = opts.gumFill || '#9A5B32';
       const angle = opts.angle || 'lateral';
+      const badgeLabel = opts.badgeLabel || '';
       const rotateAttr = angle === 'perfil' ? 'transform="translate(800, 0) scale(-1, 1)"' : '';
 
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
@@ -1902,6 +2039,7 @@
           <path d="M196 426 L618 426 L614 504 L192 504 Z" fill="${soleFill}" stroke="#09090B" stroke-width="4.5"/>
           <path d="M446 492 L624 492 L616 524 L596 510 L576 532 L554 532 L534 510 L514 532 L490 532 L470 510 L446 518 Z" fill="${gumFill}" stroke="#09090B" stroke-width="3.5"/>
         </g>
+        ${badgeLabel ? `<rect x="36" y="34" width="170" height="38" rx="19" fill="#09090B"/><text x="121" y="59" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">${badgeLabel}</text>` : ''}
       </svg>`;
       return svgToDataUrl(svg);
     }
@@ -1910,11 +2048,13 @@
       const plaidA = opts.plaidA || '#9A6338';
       const plaidB = opts.plaidB || '#18181B';
       const liningFill = opts.liningFill || '#FAFAFA';
+      const badgeLabel = opts.badgeLabel || '';
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
         <rect width="800" height="700" fill="#FFFFFF"/>
         <path d="M312 225 L488 225 L476 535 L324 535 Z" fill="${liningFill}" stroke="#09090B" stroke-width="4"/>
         <path d="M312 195 L215 225 L145 505 L228 525 L268 335 L275 545 L365 545 L355 245 Z" fill="${plaidA}" stroke="#09090B" stroke-width="4.5"/>
         <path d="M488 195 L585 225 L655 505 L572 525 L532 335 L525 545 L435 545 L445 245 Z" fill="${plaidB}" stroke="#09090B" stroke-width="4.5"/>
+        ${badgeLabel ? `<rect x="36" y="34" width="170" height="38" rx="19" fill="#09090B"/><text x="121" y="59" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">${badgeLabel}</text>` : ''}
       </svg>`;
       return svgToDataUrl(svg);
     }
@@ -1922,10 +2062,12 @@
     function renderHoodieArt(opts = {}) {
       const bodyFill = opts.bodyFill || '#FAFAFA';
       const trimFill = opts.trimFill || '#09090B';
+      const badgeLabel = opts.badgeLabel || '';
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
         <rect width="800" height="700" fill="#FFFFFF"/>
         <path d="M275 185 L155 245 L118 520 L205 536 L252 335 L265 575 L535 575 L548 335 L595 536 L682 520 L645 245 L525 185 L400 232 Z" fill="${bodyFill}" stroke="#09090B" stroke-width="5"/>
         <rect x="265" y="556" width="270" height="22" rx="6" fill="${trimFill}"/>
+        ${badgeLabel ? `<rect x="36" y="34" width="170" height="38" rx="19" fill="#09090B"/><text x="121" y="59" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">${badgeLabel}</text>` : ''}
       </svg>`;
       return svgToDataUrl(svg);
     }
@@ -1933,10 +2075,12 @@
     function renderTeeArt(opts = {}) {
       const teeFill = opts.teeFill || '#FFFFFF';
       const stripeFill = opts.stripeFill || '#09090B';
+      const badgeLabel = opts.badgeLabel || '';
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
         <rect width="800" height="700" fill="#FFFFFF"/>
         <path d="M315 130 Q400 185 485 130 L625 205 L575 315 L505 278 L505 580 L295 580 L295 278 L225 315 L175 205 Z" fill="${teeFill}" stroke="#09090B" stroke-width="5"/>
         <path d="M332 145 Q400 195 468 145" fill="none" stroke="${stripeFill}" stroke-width="5"/>
+        ${badgeLabel ? `<rect x="36" y="34" width="170" height="38" rx="19" fill="#09090B"/><text x="121" y="59" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">${badgeLabel}</text>` : ''}
       </svg>`;
       return svgToDataUrl(svg);
     }
@@ -1944,10 +2088,12 @@
     function renderHomeGearArt(opts = {}) {
       const boxFill = opts.boxFill || '#FAFAFA';
       const accent = opts.accent || '#09090B';
+      const badgeLabel = opts.badgeLabel || '';
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
         <rect width="800" height="700" fill="#FFFFFF"/>
         <rect x="175" y="145" width="450" height="425" rx="22" fill="${boxFill}" stroke="#09090B" stroke-width="5"/>
         <rect x="345" y="205" width="110" height="16" rx="8" fill="${accent}"/>
+        ${badgeLabel ? `<rect x="36" y="34" width="170" height="38" rx="19" fill="#09090B"/><text x="121" y="59" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">${badgeLabel}</text>` : ''}
       </svg>`;
       return svgToDataUrl(svg);
     }
@@ -1955,12 +2101,141 @@
     function renderSportSetArt(opts = {}) {
       const topFill = opts.topFill || '#09090B';
       const botFill = opts.botFill || '#3F3F46';
+      const badgeLabel = opts.badgeLabel || '';
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
         <rect width="800" height="700" fill="#FFFFFF"/>
         <path d="M295 110 L505 110 L565 185 L510 230 L475 185 L475 335 L325 335 L325 185 L290 230 L235 185 Z" fill="${topFill}" stroke="#09090B" stroke-width="4.5"/>
         <path d="M315 360 L485 360 L505 595 L418 595 L400 445 L382 595 L295 595 Z" fill="${botFill}" stroke="#09090B" stroke-width="4.5"/>
+        ${badgeLabel ? `<rect x="36" y="34" width="170" height="38" rx="19" fill="#09090B"/><text x="121" y="59" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">${badgeLabel}</text>` : ''}
       </svg>`;
       return svgToDataUrl(svg);
+    }
+
+    function buildTwelveSneakerPhotos() {
+      const palette = [
+        { upperFill: '#FFFFFF', soleFill: '#FFFFFF', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'lateral' },
+        { upperFill: '#FFFFFF', soleFill: '#FFFFFF', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'perfil' },
+        { upperFill: '#18181B', soleFill: '#FFFFFF', accentFill: '#FFFFFF', gumFill: '#9A5B32', angle: 'lateral' },
+        { upperFill: '#18181B', soleFill: '#FFFFFF', accentFill: '#FFFFFF', gumFill: '#9A5B32', angle: 'perfil' },
+        { upperFill: '#F4F4F5', soleFill: '#E4E4E7', accentFill: '#27272A', gumFill: '#784926', angle: 'lateral' },
+        { upperFill: '#D4D4D8', soleFill: '#FFFFFF', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'perfil' },
+        { upperFill: '#FEF3C7', soleFill: '#FFFFFF', accentFill: '#92400E', gumFill: '#78350F', angle: 'lateral' },
+        { upperFill: '#E0F2FE', soleFill: '#FFFFFF', accentFill: '#0369A1', gumFill: '#9A5B32', angle: 'perfil' },
+        { upperFill: '#FCE7F3', soleFill: '#FFFFFF', accentFill: '#9D174D', gumFill: '#9A5B32', angle: 'lateral' },
+        { upperFill: '#DCFCE7', soleFill: '#FFFFFF', accentFill: '#166534', gumFill: '#9A5B32', angle: 'perfil' },
+        { upperFill: '#27272A', soleFill: '#27272A', accentFill: '#A1A1AA', gumFill: '#52525B', angle: 'lateral' },
+        { upperFill: '#FFFFFF', soleFill: '#09090B', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'perfil' }
+      ];
+      return palette.map((p, idx) => renderSneakerArt({ ...p, badgeLabel: `FOTO ${idx + 1}/12` }));
+    }
+
+    function buildTwelveJacketPhotos() {
+      const palette = [
+        { plaidA: '#9A6338', plaidB: '#18181B', liningFill: '#FFFFFF' },
+        { plaidA: '#784926', plaidB: '#09090B', liningFill: '#FAFAFA' },
+        { plaidA: '#B45309', plaidB: '#27272A', liningFill: '#FEF3C7' },
+        { plaidA: '#3F3F46', plaidB: '#09090B', liningFill: '#F4F4F5' },
+        { plaidA: '#7F1D1D', plaidB: '#18181B', liningFill: '#FFFFFF' },
+        { plaidA: '#1E3A8A', plaidB: '#09090B', liningFill: '#EFF6FF' },
+        { plaidA: '#14532D', plaidB: '#18181B', liningFill: '#F0FDF4' },
+        { plaidA: '#92400E', plaidB: '#451A03', liningFill: '#FFFBEB' },
+        { plaidA: '#52525B', plaidB: '#18181B', liningFill: '#FAFAFA' },
+        { plaidA: '#A16207', plaidB: '#09090B', liningFill: '#FEFCE8' },
+        { plaidA: '#312E81', plaidB: '#09090B', liningFill: '#EEF2FF' },
+        { plaidA: '#09090B', plaidB: '#52525B', liningFill: '#FFFFFF' }
+      ];
+      return palette.map((p, idx) => renderJacketArt({ ...p, badgeLabel: `FOTO ${idx + 1}/12` }));
+    }
+
+    function buildTwelveTeePhotos() {
+      const palette = [
+        { teeFill: '#FFFFFF', stripeFill: '#09090B' },
+        { teeFill: '#18181B', stripeFill: '#FFFFFF' },
+        { teeFill: '#F4F4F5', stripeFill: '#3F3F46' },
+        { teeFill: '#FEF3C7', stripeFill: '#92400E' },
+        { teeFill: '#E0F2FE', stripeFill: '#0369A1' },
+        { teeFill: '#FCE7F3', stripeFill: '#9D174D' },
+        { teeFill: '#DCFCE7', stripeFill: '#166534' },
+        { teeFill: '#E4E4E7', stripeFill: '#09090B' },
+        { teeFill: '#FDE68A', stripeFill: '#78350F' },
+        { teeFill: '#DDD6FE', stripeFill: '#4C1D95' },
+        { teeFill: '#FECACA', stripeFill: '#991B1B' },
+        { teeFill: '#FAFAFA', stripeFill: '#18181B' }
+      ];
+      return palette.map((p, idx) => renderTeeArt({ ...p, badgeLabel: `FOTO ${idx + 1}/12` }));
+    }
+
+    function buildTwelveHoodiePhotos() {
+      const palette = [
+        { bodyFill: '#FAFAFA', trimFill: '#09090B' },
+        { bodyFill: '#18181B', trimFill: '#FFFFFF' },
+        { bodyFill: '#E4E4E7', trimFill: '#27272A' },
+        { bodyFill: '#FEF3C7', trimFill: '#92400E' },
+        { bodyFill: '#DBEAFE', trimFill: '#1E40AF' },
+        { bodyFill: '#FCE7F3', trimFill: '#9D174D' },
+        { bodyFill: '#D1FAE5', trimFill: '#065F46' },
+        { bodyFill: '#F5F5F4', trimFill: '#44403C' },
+        { bodyFill: '#E0E7FF', trimFill: '#3730A3' },
+        { bodyFill: '#FFEDD5', trimFill: '#9A3412' },
+        { bodyFill: '#F3E8FF', trimFill: '#6B21A8' },
+        { bodyFill: '#FFFFFF', trimFill: '#09090B' }
+      ];
+      return palette.map((p, idx) => renderHoodieArt({ ...p, badgeLabel: `FOTO ${idx + 1}/12` }));
+    }
+
+    function buildTwelveHomePhotos() {
+      const palette = [
+        { boxFill: '#FAFAFA', accent: '#09090B' },
+        { boxFill: '#FFFFFF', accent: '#2563EB' },
+        { boxFill: '#FEF3C7', accent: '#B45309' },
+        { boxFill: '#DCFCE7', accent: '#15803D' },
+        { boxFill: '#F4F4F5', accent: '#18181B' },
+        { boxFill: '#E0F2FE', accent: '#0284C7' },
+        { boxFill: '#FCE7F3', accent: '#DB2777' },
+        { boxFill: '#F5F5F4', accent: '#57534E' },
+        { boxFill: '#EDE9FE', accent: '#7C3AED' },
+        { boxFill: '#FEF9C3', accent: '#CA8A04' },
+        { boxFill: '#CCFBF1', accent: '#0D9488' },
+        { boxFill: '#FFFFFF', accent: '#09090B' }
+      ];
+      return palette.map((p, idx) => renderHomeGearArt({ ...p, badgeLabel: `FOTO ${idx + 1}/12` }));
+    }
+
+    function buildTwelveSportPhotos() {
+      const palette = [
+        { topFill: '#09090B', botFill: '#3F3F46' },
+        { topFill: '#FFFFFF', botFill: '#09090B' },
+        { topFill: '#1E3A8A', botFill: '#09090B' },
+        { topFill: '#991B1B', botFill: '#18181B' },
+        { topFill: '#166534', botFill: '#09090B' },
+        { topFill: '#3F3F46', botFill: '#A1A1AA' },
+        { topFill: '#7C2D12', botFill: '#18181B' },
+        { topFill: '#312E81', botFill: '#18181B' },
+        { topFill: '#0F766E', botFill: '#111827' },
+        { topFill: '#52525B', botFill: '#09090B' },
+        { topFill: '#831843', botFill: '#18181B' },
+        { topFill: '#18181B', botFill: '#FFFFFF' }
+      ];
+      return palette.map((p, idx) => renderSportSetArt({ ...p, badgeLabel: `FOTO ${idx + 1}/12` }));
+    }
+
+    function ensureTwelvePhotos(prod) {
+      const fallbackSet = prod && prod.category === 'Calzado de mujer'
+        ? buildTwelveSneakerPhotos()
+        : prod && prod.category === 'Hogar y cocina'
+          ? buildTwelveHomePhotos()
+          : prod && prod.category === 'Deporte y aire libre'
+            ? buildTwelveSportPhotos()
+            : buildTwelveJacketPhotos();
+
+      const existing = Array.isArray(prod && prod.imgs) ? prod.imgs.filter(Boolean) : [];
+      if (existing.length >= 12) return existing.slice(0, 12);
+
+      const merged = existing.slice();
+      for (let i = merged.length; i < 12; i++) {
+        merged.push(fallbackSet[i % fallbackSet.length]);
+      }
+      return merged;
     }
 
     const DEF_PRODS = [
@@ -1979,10 +2254,7 @@
         desc: 'Zapatillas unisex RUN STAR HI blancas, calzado cómodo para estilo diario, escuela, paseos y un día activo.',
         colors: ['Blanco', 'Negro'],
         sizes: ['36', '37', '38', '39', '40', '41', '42'],
-        imgs: [
-          renderSneakerArt({ upperFill: '#FFFFFF', soleFill: '#FFFFFF', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'lateral' }),
-          renderSneakerArt({ upperFill: '#FFFFFF', soleFill: '#FFFFFF', accentFill: '#09090B', gumFill: '#9A5B32', angle: 'perfil' })
-        ]
+        imgs: buildTwelveSneakerPhotos()
       },
       {
         id: 'p1',
@@ -1999,10 +2271,7 @@
         desc: 'Chaqueta de cuadros con interior térmico suave, cierre frontal y corte cómodo para el día a día.',
         colors: ['Camello', 'Negro', 'Marrón'],
         sizes: ['S', 'M', 'L', 'XL'],
-        imgs: [
-          renderJacketArt({ plaidA: '#9A6338', plaidB: '#18181B', liningFill: '#FFFFFF' }),
-          renderJacketArt({ plaidA: '#784926', plaidB: '#09090B', liningFill: '#FAFAFA' })
-        ]
+        imgs: buildTwelveJacketPhotos()
       },
       {
         id: 'p2',
@@ -2019,10 +2288,7 @@
         desc: 'Camiseta básica de algodón suave con caída natural y costuras reforzadas para uso diario.',
         colors: ['Blanco', 'Negro', 'Marrón'],
         sizes: ['XS', 'S', 'M', 'L'],
-        imgs: [
-          renderTeeArt({ teeFill: '#FFFFFF', stripeFill: '#09090B' }),
-          renderTeeArt({ teeFill: '#FAFAFA', stripeFill: '#3F3F46' })
-        ]
+        imgs: buildTwelveTeePhotos()
       },
       {
         id: 'p5',
@@ -2039,10 +2305,7 @@
         desc: 'Sudadera urbana de corte relajado con capucha, bolsillo frontal y tacto suave interior.',
         colors: ['Blanco', 'Negro'],
         sizes: ['S', 'M', 'L', 'XL'],
-        imgs: [
-          renderHoodieArt({ bodyFill: '#FAFAFA', trimFill: '#09090B' }),
-          renderHoodieArt({ bodyFill: '#FFFFFF', trimFill: '#18181B' })
-        ]
+        imgs: buildTwelveHoodiePhotos()
       },
       {
         id: 'p6',
@@ -2059,7 +2322,7 @@
         desc: 'Organizador práctico y resistente para mantener ordenados armarios, despensa o espacio de trabajo.',
         colors: ['Blanco', 'Negro'],
         sizes: ['Única'],
-        imgs: [renderHomeGearArt({ boxFill: '#FAFAFA', accent: '#09090B' })]
+        imgs: buildTwelveHomePhotos()
       },
       {
         id: 'p7',
@@ -2076,7 +2339,7 @@
         desc: 'Conjunto ligero pensado para caminar, entrenar o moverte con libertad durante todo el día.',
         colors: ['Negro', 'Blanco'],
         sizes: ['S', 'M', 'L', 'XL'],
-        imgs: [renderSportSetArt({ topFill: '#09090B', botFill: '#3F3F46' })]
+        imgs: buildTwelveSportPhotos()
       }
     ];
 
@@ -2116,9 +2379,15 @@
 
     const getProds = () => {
       const stored = load(DB.prods, null);
-      if (Array.isArray(stored) && stored.length) return stored;
-      save(DB.prods, DEF_PRODS);
-      return DEF_PRODS.slice();
+      const baseList = Array.isArray(stored) && stored.length ? stored : DEF_PRODS;
+      const normalized = baseList.map(item => ({
+        ...item,
+        imgs: ensureTwelvePhotos(item)
+      }));
+      if (!Array.isArray(stored) || !stored.length) {
+        save(DB.prods, normalized);
+      }
+      return normalized;
     };
     const getCart = () => load(DB.cart, []);
     const saveCart = (list) => save(DB.cart, list);
@@ -2403,6 +2672,157 @@
         };
         window.addEventListener('mousemove', onMove);
         window.addEventListener('mouseup', onUp);
+      });
+    }
+
+    function updateDetailPhotoUI(imgs, idx) {
+      const safeIdx = Math.max(0, Math.min(idx, imgs.length - 1));
+      fullDetailState.imgIdx = safeIdx;
+      const heroImg = document.getElementById('fd-hero-img');
+      const counter = document.getElementById('fd-counter');
+      if (heroImg) {
+        heroImg.style.transform = '';
+        heroImg.src = imgs[safeIdx];
+      }
+      if (counter) counter.textContent = `${safeIdx + 1}/${imgs.length}`;
+      const strip = document.getElementById('fd-thumbs-strip');
+      if (strip) {
+        const btns = strip.querySelectorAll('.fd-thumb-btn');
+        btns.forEach((b, i) => {
+          b.classList.toggle('active', i === safeIdx);
+        });
+      }
+    }
+
+    function stepDetailPhoto(direction = 1) {
+      const prod = getProds().find(item => item.id === fullDetailState.prodId);
+      if (!prod) return;
+      const imgs = ensureTwelvePhotos(prod);
+      if (imgs.length <= 1) return;
+      const nextIdx = (fullDetailState.imgIdx + direction + imgs.length) % imgs.length;
+      updateDetailPhotoUI(imgs, nextIdx);
+    }
+
+    function updateLightboxPhotoUI(imgs, idx) {
+      const safeIdx = Math.max(0, Math.min(idx, imgs.length - 1));
+      lightboxState.imgIdx = safeIdx;
+      const lbImg = document.getElementById('lb-img');
+      const counterEl = document.getElementById('lb-counter');
+      if (lbImg) {
+        lbImg.style.transform = '';
+        lbImg.src = imgs[safeIdx];
+      }
+      if (counterEl) counterEl.textContent = `${safeIdx + 1}/${imgs.length}`;
+      if (fullDetailState.open && fullDetailState.prodId === lightboxState.prodId) {
+        updateDetailPhotoUI(imgs, safeIdx);
+      }
+    }
+
+    function stepLightboxPhoto(direction = 1) {
+      const prod = getProds().find(item => item.id === lightboxState.prodId);
+      if (!prod) return;
+      const imgs = ensureTwelvePhotos(prod);
+      if (imgs.length <= 1) return;
+      const nextIdx = (lightboxState.imgIdx + direction + imgs.length) % imgs.length;
+      updateLightboxPhotoUI(imgs, nextIdx);
+    }
+
+    function attachHorizontalSwipe(targetEl, imgEl, totalImgs, getIdx, setIdx, onTapClean) {
+      if (!targetEl) return;
+
+      let startX = 0;
+      let startY = 0;
+      let deltaX = 0;
+      let isSwiping = false;
+      let didSwipe = false;
+
+      function onStart(x, y) {
+        startX = x;
+        startY = y;
+        deltaX = 0;
+        isSwiping = false;
+        didSwipe = false;
+      }
+
+      function onMove(x, y) {
+        const dx = x - startX;
+        const dy = y - startY;
+
+        if (!isSwiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          isSwiping = true;
+          didSwipe = true;
+        }
+
+        if (isSwiping) {
+          deltaX = dx;
+          if (imgEl) {
+            const clamped = Math.max(-70, Math.min(70, dx * 0.4));
+            imgEl.style.transform = `translateX(${clamped}px)`;
+          }
+        }
+      }
+
+      function onEnd() {
+        if (imgEl) {
+          imgEl.style.transform = '';
+        }
+        if (isSwiping && totalImgs > 1) {
+          const cur = getIdx();
+          if (deltaX < -18) {
+            setIdx((cur + 1) % totalImgs);
+          } else if (deltaX > 18) {
+            setIdx((cur - 1 + totalImgs) % totalImgs);
+          }
+        }
+        isSwiping = false;
+        deltaX = 0;
+      }
+
+      targetEl.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.touches && e.touches[0]) {
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      targetEl.addEventListener('touchmove', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.touches && e.touches[0]) {
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      targetEl.addEventListener('touchend', (e) => {
+        if (e.target.closest('button')) return;
+        onEnd();
+      }, { passive: true });
+
+      targetEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (e.target.closest('button')) return;
+        onStart(e.clientX, e.clientY);
+      });
+
+      targetEl.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (e.target.closest('button')) return;
+        if (e.buttons !== 1) return;
+        onMove(e.clientX, e.clientY);
+      });
+
+      targetEl.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (e.target.closest('button')) return;
+        onEnd();
+      });
+
+      targetEl.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        if (didSwipe) {
+          didSwipe = false;
+          return;
+        }
+        if (typeof onTapClean === 'function') onTapClean();
       });
     }
 
@@ -2743,7 +3163,7 @@
     }
 
     function createProductCard(p) {
-      const imgs = Array.isArray(p.imgs) && p.imgs.length ? p.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      const imgs = ensureTwelvePhotos(p);
       let slideIdx = 0;
       const card = el('article', 'card');
       const imgWrap = el('div', 'img-wrap');
@@ -2764,24 +3184,17 @@
       }
       imgWrap.append(img, cornerCartBtn);
 
-      let touchMoved = false, startX = 0, startY = 0;
-      imgWrap.addEventListener('touchstart', (e) => {
-        if (e.touches?.[0]) { touchMoved = false; startX = e.touches[0].clientX; startY = e.touches[0].clientY; }
-      }, { passive: true });
-      imgWrap.addEventListener('touchend', (e) => {
-        if (!e.changedTouches?.[0]) return;
-        const dx = e.changedTouches[0].clientX - startX;
-        const dy = e.changedTouches[0].clientY - startY;
-        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          touchMoved = true;
-          slideIdx = dx < 0 ? (slideIdx + 1) % imgs.length : (slideIdx - 1 + imgs.length) % imgs.length;
+      attachHorizontalSwipe(
+        imgWrap,
+        img,
+        imgs.length,
+        () => slideIdx,
+        (nextIdx) => {
+          slideIdx = nextIdx;
           img.src = imgs[slideIdx];
-        }
-      }, { passive: true });
-      imgWrap.addEventListener('click', () => {
-        if (touchMoved) { touchMoved = false; return; }
-        openFullProductDetail(p.id, slideIdx);
-      });
+        },
+        () => openFullProductDetail(p.id, slideIdx)
+      );
 
       const body = el('div', 'card-body');
       const shortDescEl = el('div', 'p-short-desc', p.shortDesc || p.name);
@@ -2835,13 +3248,14 @@
           const container = el('div', 'container');
           const vipBox = el('div', 'vip-box');
           const vipHeader = el('div', 'vip-header');
-          vipHeader.append(el('span', null, 'VIP · Desliza con el dedo'), el('span', null, `Envío gratis · ${getDeliveryDate(3)}`));
+          vipHeader.append(el('span', null, 'VIP · 12 fotos por producto'), el('span', null, `Envío gratis · ${getDeliveryDate(3)}`));
 
           const vipScroll = el('div', 'vip-scroll');
           getRotatedProds(false).filter(p => p.vip).forEach(p => {
+            const imgs = ensureTwelvePhotos(p);
             const item = el('div', 'vip-item');
             const img = el('img', 'vip-img');
-            img.src = (p.imgs && p.imgs[0]) || renderSneakerArt({ angle: 'lateral' });
+            img.src = imgs[0];
             img.alt = p.shortDesc || p.name;
             img.addEventListener('click', () => openFullProductDetail(p.id, 0));
 
@@ -3012,7 +3426,7 @@
     function openFullProductDetail(prodId, startImgIdx = 0) {
       const prod = getProds().find(item => item.id === prodId);
       if (!prod) return;
-      const imgs = Array.isArray(prod.imgs) && prod.imgs.length ? prod.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      const imgs = ensureTwelvePhotos(prod);
       const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : ['Único'];
       const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ['Única'];
       fullDetailState = {
@@ -3039,29 +3453,100 @@
       screen.replaceChildren();
       if (!fullDetailState.open || !fullDetailState.prodId) {
         screen.classList.remove('open');
+        screen.setAttribute('aria-hidden', 'true');
         return;
       }
       const prod = getProds().find(item => item.id === fullDetailState.prodId);
       if (!prod) return;
-      const imgs = Array.isArray(prod.imgs) && prod.imgs.length ? prod.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      const imgs = ensureTwelvePhotos(prod);
       const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : ['Único'];
       const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ['Única'];
+      const safeIdx = Math.max(0, Math.min(fullDetailState.imgIdx, imgs.length - 1));
+      fullDetailState.imgIdx = safeIdx;
 
       screen.classList.add('open');
+      screen.setAttribute('aria-hidden', 'false');
 
       const heroWrap = el('div', 'fd-hero-wrap');
+      heroWrap.id = 'fd-hero-wrap';
       const heroImg = el('img', 'fd-hero-img');
-      heroImg.src = imgs[fullDetailState.imgIdx];
+      heroImg.id = 'fd-hero-img';
+      heroImg.src = imgs[safeIdx];
 
       const floatingTop = el('div', 'fd-floating-top');
       const backBtn = el('button', 'fd-float-circle', '‹');
       backBtn.type = 'button';
-      backBtn.addEventListener('click', closeFullProductDetail);
-      floatingTop.appendChild(backBtn);
+      backBtn.setAttribute('aria-label', 'Volver atrás');
+      backBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeFullProductDetail();
+      });
 
-      const counter = el('div', 'fd-counter', `${fullDetailState.imgIdx + 1}/${imgs.length}`);
-      heroWrap.append(heroImg, floatingTop, counter);
-      heroWrap.addEventListener('click', () => openLightbox(prod.id, fullDetailState.imgIdx));
+      const zoomBtn = el('button', 'fd-float-circle', '⤢');
+      zoomBtn.type = 'button';
+      zoomBtn.setAttribute('aria-label', 'Pantalla completa');
+      zoomBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openLightbox(prod.id, fullDetailState.imgIdx);
+      });
+
+      floatingTop.append(backBtn, zoomBtn);
+
+      const counter = el('div', 'fd-counter', `${safeIdx + 1}/${imgs.length}`);
+      counter.id = 'fd-counter';
+      heroWrap.append(heroImg, floatingTop);
+
+      if (imgs.length > 1) {
+        const prevBtn = el('button', 'fd-arrow-btn prev', '‹');
+        prevBtn.type = 'button';
+        prevBtn.setAttribute('aria-label', 'Foto anterior');
+        prevBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stepDetailPhoto(-1);
+        });
+
+        const nextBtn = el('button', 'fd-arrow-btn next', '›');
+        nextBtn.type = 'button';
+        nextBtn.setAttribute('aria-label', 'Foto siguiente');
+        nextBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stepDetailPhoto(1);
+        });
+
+        heroWrap.append(prevBtn, nextBtn);
+      }
+
+      heroWrap.appendChild(counter);
+
+      attachHorizontalSwipe(
+        heroWrap,
+        heroImg,
+        imgs.length,
+        () => fullDetailState.imgIdx,
+        (nextIdx) => {
+          updateDetailPhotoUI(imgs, nextIdx);
+        },
+        () => stepDetailPhoto(1)
+      );
+
+      const thumbsStrip = el('div', 'fd-thumbs-strip');
+      thumbsStrip.id = 'fd-thumbs-strip';
+      imgs.forEach((srcUrl, idx) => {
+        const tBtn = el('button', 'fd-thumb-btn' + (idx === safeIdx ? ' active' : ''));
+        tBtn.type = 'button';
+        const tImg = el('img');
+        tImg.src = srcUrl;
+        tImg.alt = `Foto ${idx + 1}`;
+        tBtn.appendChild(tImg);
+        tBtn.addEventListener('click', () => {
+          updateDetailPhotoUI(imgs, idx);
+        });
+        thumbsStrip.appendChild(tBtn);
+      });
 
       const body = el('div', 'fd-body');
       body.appendChild(el('div', 'fd-price-now', formatPriceEu(prod.price)));
@@ -3074,7 +3559,10 @@
       sizes.forEach(s => {
         const chip = el('button', 'var-chip' + (fullDetailState.size === s ? ' active' : ''), s);
         chip.type = 'button';
-        chip.addEventListener('click', () => { fullDetailState.size = s; renderFullDetail(); });
+        chip.addEventListener('click', () => {
+          fullDetailState.size = s;
+          sizeGroup.querySelectorAll('.var-chip').forEach(ch => ch.classList.toggle('active', ch.textContent === s));
+        });
         sizeGroup.appendChild(chip);
       });
 
@@ -3084,7 +3572,10 @@
       colors.forEach(c => {
         const chip = el('button', 'var-chip' + (fullDetailState.color === c ? ' active' : ''), c);
         chip.type = 'button';
-        chip.addEventListener('click', () => { fullDetailState.color = c; renderFullDetail(); });
+        chip.addEventListener('click', () => {
+          fullDetailState.color = c;
+          colorGroup.querySelectorAll('.var-chip').forEach(ch => ch.classList.toggle('active', ch.textContent === c));
+        });
         colorGroup.appendChild(chip);
       });
       varSection.append(sizeGroup, colorLbl, colorGroup);
@@ -3104,7 +3595,7 @@
       });
 
       bottomBar.append(optBtn, buyBtn);
-      screen.append(heroWrap, body, bottomBar);
+      screen.append(heroWrap, thumbsStrip, body, bottomBar);
     }
 
     function openLightbox(prodId, imgIdx = 0) {
@@ -3123,22 +3614,83 @@
       const modal = document.getElementById('lightbox-modal');
       if (!modal) return;
       modal.replaceChildren();
-      if (!lightboxState.open || !lightboxState.prodId) { modal.classList.remove('open'); return; }
+      if (!lightboxState.open || !lightboxState.prodId) {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        return;
+      }
       const prod = getProds().find(p => p.id === lightboxState.prodId);
       if (!prod) return;
-      const imgs = Array.isArray(prod.imgs) && prod.imgs.length ? prod.imgs : [renderSneakerArt({ angle: 'lateral' })];
+      const imgs = ensureTwelvePhotos(prod);
+      const safeIdx = Math.max(0, Math.min(lightboxState.imgIdx, imgs.length - 1));
+      lightboxState.imgIdx = safeIdx;
       modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
 
       const top = el('div', 'lb-top');
+      const backGroup = el('div', 'lb-back-group');
+      const backBtn = el('button', 'lb-back-btn');
+      backBtn.type = 'button';
+      backBtn.setAttribute('aria-label', 'Volver a la ficha del producto');
+      backBtn.innerHTML = `<span>‹</span><span>Volver</span>`;
+      backBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeLightbox();
+      });
+
       const closeBtn = el('button', 'lb-close', '×');
       closeBtn.type = 'button';
-      closeBtn.addEventListener('click', closeLightbox);
-      top.append(closeBtn, el('div', 'lb-counter', `${lightboxState.imgIdx + 1}/${imgs.length}`), el('div'));
+      closeBtn.setAttribute('aria-label', 'Cerrar pantalla completa');
+      closeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeLightbox();
+      });
+      backGroup.append(backBtn, closeBtn);
+
+      const counterEl = el('div', 'lb-counter', `${safeIdx + 1}/${imgs.length}`);
+      counterEl.id = 'lb-counter';
+      top.append(backGroup, counterEl);
 
       const stage = el('div', 'lb-stage');
       const img = el('img', 'lb-img');
-      img.src = imgs[lightboxState.imgIdx];
+      img.id = 'lb-img';
+      img.src = imgs[safeIdx];
       stage.appendChild(img);
+
+      if (imgs.length > 1) {
+        const lbPrev = el('button', 'lb-arrow-btn prev', '‹');
+        lbPrev.type = 'button';
+        lbPrev.setAttribute('aria-label', 'Foto anterior');
+        lbPrev.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stepLightboxPhoto(-1);
+        });
+
+        const lbNext = el('button', 'lb-arrow-btn next', '›');
+        lbNext.type = 'button';
+        lbNext.setAttribute('aria-label', 'Foto siguiente');
+        lbNext.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stepLightboxPhoto(1);
+        });
+
+        stage.append(lbPrev, lbNext);
+      }
+
+      attachHorizontalSwipe(
+        stage,
+        img,
+        imgs.length,
+        () => lightboxState.imgIdx,
+        (nextIdx) => {
+          updateLightboxPhotoUI(imgs, nextIdx);
+        },
+        () => stepLightboxPhoto(1)
+      );
 
       const bottom = el('div', 'lb-bottom-bar');
       const addBtn = el('button', 'lb-add-cart-btn', 'Añadir a la cesta');
@@ -3762,8 +4314,8 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=15";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=15";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -3772,7 +4324,7 @@
       getRedirectResult,
       onAuthStateChanged,
       signOut
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=15";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
