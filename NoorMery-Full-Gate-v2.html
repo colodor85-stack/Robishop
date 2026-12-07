@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=32-tus-pedidos-mensajes-seguimiento" />
+  <meta name="nm-version" content="v=33-firestore-tus-pedidos-mensajes-seguimiento" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1564,7 +1564,6 @@
       padding: 10px 12px 18px 12px;
     }
 
-    /* Estilos específicos de Tus pedidos (inspirado en captura 70341.jpg) */
     .ord-tabs-bar {
       display: flex;
       align-items: center;
@@ -3117,7 +3116,7 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v32_orders_tracking',
+      prods: 'noormery_gate_prods_v33_firestore',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
@@ -3973,6 +3972,9 @@
       setActiveNav('nav-home');
       renderAuthGate();
       renderApp();
+      if (typeof window.noorMerySyncFirestoreOrders === 'function') {
+        window.noorMerySyncFirestoreOrders();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     window.enterStorefrontAfterAuth = enterStorefrontAfterAuth;
@@ -4648,6 +4650,9 @@
       setActiveNav('nav-tu');
       renderTuSubscreen();
       renderApp();
+      if (typeof window.noorMerySyncFirestoreOrders === 'function') {
+        window.noorMerySyncFirestoreOrders();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -5316,12 +5321,15 @@
 
       const sendBtn = el('button', 'primary-btn', 'Solicitar devolución / reembolso');
       sendBtn.type = 'button';
-      sendBtn.addEventListener('click', () => {
+      sendBtn.addEventListener('click', async () => {
         const ordersList = getOrders();
         const idx = ordersList.findIndex(o => o.code === order.code);
         if (idx >= 0) {
           ordersList[idx].status = 'Devolución/Reembolso solicitada';
           saveOrders(ordersList);
+        }
+        if (typeof window.noorMeryUpdateOrderStatusFirestore === 'function') {
+          await window.noorMeryUpdateOrderStatusFirestore(order.code, 'Devolución/Reembolso solicitada');
         }
         closeModal();
         renderTuSubscreen();
@@ -5336,6 +5344,9 @@
       if (mode === 'orders') activeOrderTab = 'Todos';
       if (mode === 'messages') { setUnreadCount(0); renderTuSection(); }
       renderTuSubscreen();
+      if (typeof window.noorMerySyncFirestoreOrders === 'function') {
+        window.noorMerySyncFirestoreOrders();
+      }
     }
 
     function closeTuSubscreen() {
@@ -5633,7 +5644,7 @@
         );
         findBtn.addEventListener('click', () => {
           const w = el('div');
-          w.appendChild(el('div', 'info-card', `Pedidos registrados en esta sesión: ${orders.length}. Revisa también la sección "Mensajes" para ver el enlace de seguimiento de cada compra.`));
+          w.appendChild(el('div', 'info-card', `Pedidos registrados en tu cuenta de NoorMery: ${orders.length}. Revisa también la sección "Mensajes" para ver el enlace de seguimiento de cada compra.`));
           openModal('Buscar pedido', w);
         });
         findBox.appendChild(findBtn);
@@ -5802,7 +5813,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v3.2.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v3.3.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -5828,7 +5839,7 @@
         signOutRow.type = 'button';
         signOutRow.style.justifyContent = 'center';
         signOutRow.style.fontWeight = '700';
-        signOutRow.appendChild(el('span', null, 'Cerrar sesión'));
+        signOutRow.append(el('span', null, 'Cerrar sesión'));
         signOutRow.addEventListener('click', reopenAuthGateFromLogout);
         bottomGroup.appendChild(signOutRow);
 
@@ -6109,37 +6120,44 @@
       streetSearchInp.value = addressScreenState.searchQuery;
 
       const suggestBox = el('div', 'nm-addr-suggest-box');
+      suggestBox.style.display = 'none';
 
-      function updateAutoCompleteSuggestions(queryText) {
+      function refreshStreetSuggestions(rawQ) {
+        const q = String(rawQ || '').trim().toLowerCase();
         suggestBox.replaceChildren();
-        const q = String(queryText || '').trim().toLowerCase();
-        if (!q) {
+        if (!q || q.length < 2) {
           suggestBox.style.display = 'none';
           return;
         }
         const matches = STREET_SUGGESTIONS_DB.filter(item =>
-          `${item.street} ${item.city} ${item.province} ${item.postalCode}`.toLowerCase().includes(q)
+          `${item.street} ${item.postalCode} ${item.city} ${item.province}`.toLowerCase().includes(q)
         );
-        if (!matches.length) {
-          suggestBox.style.display = 'none';
-          return;
-        }
-        matches.slice(0, 4).forEach(sug => {
+        const listToRender = matches.length ? matches : [
+          {
+            street: rawQ.trim(),
+            apt: addressScreenState.form.apt || '',
+            postalCode: addressScreenState.form.postalCode || '17006',
+            province: addressScreenState.form.province || 'Girona',
+            city: addressScreenState.form.city || 'Girona'
+          }
+        ];
+
+        listToRender.slice(0, 4).forEach(sug => {
           const itemBtn = el('button', 'nm-addr-suggest-item');
           itemBtn.type = 'button';
           itemBtn.append(
-            el('div', 'nm-addr-suggest-main', `📍 ${sug.street} (${sug.postalCode} ${sug.city})`),
-            el('div', 'nm-addr-suggest-sub', `${sug.province}, ${addressScreenState.form.country || 'España'} · Piso/puerta: ${sug.apt}`)
+            el('span', 'nm-addr-suggest-main', sug.street),
+            el('span', 'nm-addr-suggest-sub', `${sug.postalCode} · ${sug.city} (${sug.province})`)
           );
           itemBtn.addEventListener('click', () => {
             addressScreenState.form.street = sug.street;
-            addressScreenState.form.apt = sug.apt;
+            if (sug.apt) addressScreenState.form.apt = sug.apt;
             addressScreenState.form.postalCode = sug.postalCode;
             addressScreenState.form.province = sug.province;
             addressScreenState.form.city = sug.city;
             addressScreenState.searchQuery = sug.street;
             addressScreenState.manualMode = true;
-            addressScreenState.error = '';
+            suggestBox.style.display = 'none';
             renderAddressScreen();
           });
           suggestBox.appendChild(itemBtn);
@@ -6147,134 +6165,119 @@
         suggestBox.style.display = 'block';
       }
 
-      updateAutoCompleteSuggestions(addressScreenState.searchQuery);
-
       streetSearchInp.addEventListener('input', () => {
         addressScreenState.searchQuery = streetSearchInp.value;
         addressScreenState.form.street = streetSearchInp.value;
-        updateAutoCompleteSuggestions(streetSearchInp.value);
+        refreshStreetSuggestions(streetSearchInp.value);
       });
 
-      const manualBtn = el('button', 'nm-manual-addr-btn', addressScreenState.manualMode ? 'Ocultar dirección manual' : 'Introduce la dirección manualmente');
+      const manualBtn = el('button', 'nm-manual-addr-btn', 'Introducir dirección manualmente');
       manualBtn.type = 'button';
       manualBtn.addEventListener('click', () => {
-        addressScreenState.manualMode = !addressScreenState.manualMode;
+        addressScreenState.manualMode = true;
         renderAddressScreen();
       });
 
-      const manualCard = el('div', 'nm-manual-fields-card');
-      manualCard.style.display = addressScreenState.manualMode ? 'block' : 'none';
+      body.append(countryLbl, countrySel, fnLbl, fnInp, lnLbl, lnInp, searchTitle, searchHint, streetSearchInp, suggestBox, manualBtn);
 
-      const stLbl = el('label', 'nm-field-label', 'Dirección de la calle');
-      stLbl.appendChild(el('span', 'nm-field-req', '*'));
-      const stInp = el('input', 'nm-input-box');
-      stInp.type = 'text';
-      stInp.placeholder = 'Calle, número, portal...';
-      stInp.value = addressScreenState.form.street;
-      stInp.addEventListener('input', () => { addressScreenState.form.street = stInp.value; addressScreenState.searchQuery = stInp.value; });
+      if (addressScreenState.manualMode) {
+        const manualCard = el('div', 'nm-manual-fields-card');
 
-      const aptLbl = el('label', 'nm-field-label', 'Edificio, apartamento, piso, etc.');
-      const aptInp = el('input', 'nm-input-box');
-      aptInp.type = 'text';
-      aptInp.placeholder = 'Opcional (ej. 2º B)';
-      aptInp.value = addressScreenState.form.apt;
-      aptInp.addEventListener('input', () => { addressScreenState.form.apt = aptInp.value; });
+        const stLbl = el('label', 'nm-field-label', 'Dirección');
+        stLbl.appendChild(el('span', 'nm-field-req', '*'));
+        const stInp = el('input', 'nm-input-box');
+        stInp.type = 'text';
+        stInp.placeholder = 'Calle y número de casa';
+        stInp.value = addressScreenState.form.street;
+        stInp.addEventListener('input', () => { addressScreenState.form.street = stInp.value; });
 
-      const cpLbl = el('label', 'nm-field-label', 'Código postal');
-      cpLbl.appendChild(el('span', 'nm-field-req', '*'));
-      const cpInp = el('input', 'nm-input-box');
-      cpInp.type = 'text';
-      cpInp.inputMode = 'numeric';
-      cpInp.placeholder = 'Ej. 17006';
-      cpInp.value = addressScreenState.form.postalCode;
-      cpInp.addEventListener('input', () => { addressScreenState.form.postalCode = cpInp.value.replace(/\D/g, '').slice(0, 6); });
+        const aptLbl = el('label', 'nm-field-label', 'Apartamento, suite, unidad, edificio, piso, etc.');
+        const aptInp = el('input', 'nm-input-box');
+        aptInp.type = 'text';
+        aptInp.placeholder = 'Ej. 3º 2ª (opcional)';
+        aptInp.value = addressScreenState.form.apt;
+        aptInp.addEventListener('input', () => { addressScreenState.form.apt = aptInp.value; });
 
-      const provLbl = el('label', 'nm-field-label', 'Provincia');
-      provLbl.appendChild(el('span', 'nm-field-req', '*'));
-      const provSel = el('select', 'nm-input-box');
+        const cpLbl = el('label', 'nm-field-label', 'Código postal');
+        cpLbl.appendChild(el('span', 'nm-field-req', '*'));
+        const cpInp = el('input', 'nm-input-box');
+        cpInp.type = 'text';
+        cpInp.inputMode = 'numeric';
+        cpInp.maxLength = 10;
+        cpInp.placeholder = 'Ej. 17006';
+        cpInp.value = addressScreenState.form.postalCode;
+        cpInp.addEventListener('input', () => { addressScreenState.form.postalCode = cpInp.value; });
 
-      const cityLbl = el('label', 'nm-field-label', 'Ciudad');
-      cityLbl.appendChild(el('span', 'nm-field-req', '*'));
-      const citySel = el('select', 'nm-input-box');
+        const provLbl = el('label', 'nm-field-label', 'Provincia');
+        provLbl.appendChild(el('span', 'nm-field-req', '*'));
+        const provSel = el('select', 'nm-input-box');
+        const citySel = el('select', 'nm-input-box');
 
-      function populateCitiesForProvince(provName, selectedCity) {
-        citySel.replaceChildren();
-        const cities = PROVINCES_CITIES[provName] || [provName];
-        cities.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c;
-          opt.textContent = c;
-          if (c === selectedCity) opt.selected = true;
-          citySel.appendChild(opt);
-        });
-        if (!cities.includes(selectedCity)) {
-          addressScreenState.form.city = cities[0];
+        function populateCitiesForProvince(provName, preferredCity) {
+          citySel.replaceChildren();
+          const cities = PROVINCES_CITIES[provName] || [provName];
+          cities.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            if (c === preferredCity) opt.selected = true;
+            citySel.appendChild(opt);
+          });
+          addressScreenState.form.city = cities.includes(preferredCity) ? preferredCity : cities[0];
         }
+
+        Object.keys(PROVINCES_CITIES).forEach(pName => {
+          const opt = document.createElement('option');
+          opt.value = pName;
+          opt.textContent = pName;
+          if (addressScreenState.form.province === pName) opt.selected = true;
+          provSel.appendChild(opt);
+        });
+
+        provSel.addEventListener('change', () => {
+          addressScreenState.form.province = provSel.value;
+          populateCitiesForProvince(provSel.value, '');
+        });
+
+        const cityLbl = el('label', 'nm-field-label', 'Ciudad');
+        cityLbl.appendChild(el('span', 'nm-field-req', '*'));
+        populateCitiesForProvince(addressScreenState.form.province, addressScreenState.form.city);
+        citySel.addEventListener('change', () => { addressScreenState.form.city = citySel.value; });
+
+        manualCard.append(stLbl, stInp, aptLbl, aptInp, cpLbl, cpInp, provLbl, provSel, cityLbl, citySel);
+        body.appendChild(manualCard);
       }
-
-      Object.keys(PROVINCES_CITIES).forEach(pName => {
-        const opt = document.createElement('option');
-        opt.value = pName;
-        opt.textContent = pName;
-        if (addressScreenState.form.province === pName) opt.selected = true;
-        provSel.appendChild(opt);
-      });
-
-      populateCitiesForProvince(addressScreenState.form.province || 'Girona', addressScreenState.form.city || 'Girona');
-
-      provSel.addEventListener('change', () => {
-        addressScreenState.form.province = provSel.value;
-        const nextCities = PROVINCES_CITIES[provSel.value] || [provSel.value];
-        addressScreenState.form.city = nextCities[0];
-        populateCitiesForProvince(provSel.value, addressScreenState.form.city);
-      });
-
-      citySel.addEventListener('change', () => {
-        addressScreenState.form.city = citySel.value;
-      });
-
-      manualCard.append(stLbl, stInp, aptLbl, aptInp, cpLbl, cpInp, provLbl, provSel, cityLbl, citySel);
 
       const phLbl = el('label', 'nm-field-label', 'Número de teléfono');
       phLbl.appendChild(el('span', 'nm-field-req', '*'));
       const phRow = el('div', 'nm-phone-row');
-      const phPrefixBtn = el('button', 'nm-phone-prefix-btn');
-      phPrefixBtn.type = 'button';
-      phPrefixBtn.innerHTML = `<span>${addressScreenState.form.phoneCode || '+34'}</span><span>▾</span>`;
-      phPrefixBtn.addEventListener('click', openDialCodeSheet);
+      const prefixBtn = el('button', 'nm-phone-prefix-btn', `${addressScreenState.form.phoneCode || '+34'} ▾`);
+      prefixBtn.type = 'button';
+      prefixBtn.addEventListener('click', openDialCodeSheet);
 
       const phInp = el('input', 'nm-phone-input');
       phInp.type = 'tel';
       phInp.inputMode = 'tel';
-      phInp.placeholder = '600 000 000';
+      phInp.placeholder = 'Ej. 612345678';
       phInp.value = addressScreenState.form.phone;
       phInp.addEventListener('input', () => { addressScreenState.form.phone = phInp.value; });
-      phRow.append(phPrefixBtn, phInp);
+      phRow.append(prefixBtn, phInp);
 
-      const swRow = el('div', 'nm-switch-row');
-      swRow.appendChild(el('span', null, 'Establecer como predeterminada'));
-      swRow.firstChild.style.fontSize = '13.5px';
-      swRow.firstChild.style.fontWeight = '700';
+      const switchRow = el('div', 'nm-switch-row');
+      switchRow.appendChild(el('span', null, 'Establecer como predeterminada'));
+      switchRow.firstChild.style.fontSize = '13px';
+      switchRow.firstChild.style.fontWeight = '700';
 
       const swLabel = el('label', 'nm-round-switch');
-      const swCheckbox = document.createElement('input');
-      swCheckbox.type = 'checkbox';
-      swCheckbox.checked = Boolean(addressScreenState.form.isDefault);
-      swCheckbox.addEventListener('change', () => { addressScreenState.form.isDefault = swCheckbox.checked; });
+      const swInp = document.createElement('input');
+      swInp.type = 'checkbox';
+      swInp.checked = addressScreenState.form.isDefault !== false;
+      swInp.addEventListener('change', () => { addressScreenState.form.isDefault = swInp.checked; });
       const swSlider = el('span', 'nm-round-slider');
-      swLabel.append(swCheckbox, swSlider);
-      swRow.appendChild(swLabel);
+      swLabel.append(swInp, swSlider);
+      switchRow.appendChild(swLabel);
 
-      body.append(
-        countryLbl, countrySel,
-        fnLbl, fnInp,
-        lnLbl, lnInp,
-        searchTitle, searchHint,
-        streetSearchInp, suggestBox,
-        manualBtn, manualCard,
-        phLbl, phRow,
-        swRow
-      );
+      body.append(phLbl, phRow, switchRow);
 
       if (addressScreenState.error) {
         body.appendChild(el('div', 'error-banner', addressScreenState.error));
@@ -6284,53 +6287,48 @@
       saveBtn.type = 'button';
       saveBtn.style.marginTop = '8px';
       saveBtn.addEventListener('click', () => {
-        const f = addressScreenState.form;
-        const cleanFirst = String(f.firstName || '').trim();
-        const cleanStreet = String(f.street || '').trim();
-        const cleanDigits = String(f.phone || '').replace(/\D/g, '');
-        if (cleanFirst.length < 2) {
-          addressScreenState.error = 'Escribe tu nombre completo.';
+        const cleanFirst = String(addressScreenState.form.firstName || '').trim();
+        const cleanStreet = String(addressScreenState.form.street || streetSearchInp.value || '').trim();
+        const cleanPhoneDigits = String(addressScreenState.form.phone || '').replace(/\D/g, '');
+        const cleanPostal = String(addressScreenState.form.postalCode || '').trim();
+
+        if (!cleanFirst) {
+          addressScreenState.error = 'Por favor, introduce tu nombre.';
           renderAddressScreen();
           return;
         }
         if (cleanStreet.length < 4) {
-          addressScreenState.error = 'Selecciona o escribe tu dirección de calle.';
+          addressScreenState.error = 'Por favor, introduce la calle y número de dirección.';
           renderAddressScreen();
           return;
         }
-        if (cleanDigits.length < 7) {
-          addressScreenState.error = 'Introduce un número de teléfono válido.';
+        if (cleanPhoneDigits.length < 7) {
+          addressScreenState.error = 'Por favor, introduce un número de teléfono válido.';
           renderAddressScreen();
           return;
         }
 
-        const savedAddr = {
-          ...f,
+        const newAddr = {
+          ...addressScreenState.form,
           firstName: cleanFirst,
-          lastName: String(f.lastName || '').trim(),
+          lastName: String(addressScreenState.form.lastName || '').trim(),
           street: cleanStreet,
-          city: String(f.city || 'Girona').trim(),
-          province: String(f.province || 'Girona').trim(),
-          postalCode: String(f.postalCode || '').trim(),
-          phoneCode: f.phoneCode || '+34',
-          phoneCountryCode: f.phoneCountryCode || 'ES',
-          phone: String(f.phone || '').trim(),
-          isDefault: Boolean(f.isDefault)
+          apt: String(addressScreenState.form.apt || '').trim(),
+          postalCode: cleanPostal,
+          phone: cleanPhoneDigits,
+          isDefault: true
         };
 
-        const existingList = getSavedAddresses();
-        const updatedList = savedAddr.isDefault
-          ? existingList.map(x => ({ ...x, isDefault: false })).concat([savedAddr])
-          : existingList.concat([savedAddr]);
-        saveAddresses(updatedList);
-        if (!checkoutState.bizumPhone && cleanDigits) {
-          checkoutState.bizumPhone = cleanDigits.slice(0, 9);
+        const prevList = getSavedAddresses().map(a => ({ ...a, isDefault: false }));
+        saveAddresses([newAddr, ...prevList]);
+        if (!checkoutState.bizumPhone) {
+          checkoutState.bizumPhone = cleanPhoneDigits.slice(0, 9);
         }
         addressScreenState.open = false;
         addressScreenState.error = '';
         renderAddressScreen();
-        renderCheckoutScreen();
-        if (activeView === 'tu') renderTuSection();
+        if (checkoutState.open) renderCheckoutScreen();
+        if (activeView === 'local') renderApp();
       });
 
       body.appendChild(saveBtn);
@@ -6338,12 +6336,13 @@
     }
 
     function openCardScreen() {
-      const cur = checkoutState.activeCard || getSavedCards()[0] || null;
+      const saved = getSavedCards();
+      const cur = checkoutState.activeCard || (saved.length ? saved[0] : null);
       cardScreenState = {
         open: true,
-        number: cur?.digits || '',
+        number: cur?.numberFormatted || '',
         exp: cur?.exp || '',
-        cvv: cur?.cvv || '',
+        cvv: '',
         saveCardSwitch: true,
         error: '',
         info: ''
@@ -6353,12 +6352,8 @@
 
     function closeCardScreen() {
       cardScreenState.open = false;
-      renderCardScreen();
-    }
-
-    function triggerSimulatedCardScan() {
       cardScreenState.error = '';
-      cardScreenState.info = 'Escaneo no disponible en este navegador. Introduce los datos de tu tarjeta manualmente.';
+      cardScreenState.info = '';
       renderCardScreen();
     }
 
@@ -6381,22 +6376,42 @@
       backBtn.type = 'button';
       backBtn.setAttribute('aria-label', 'Volver');
       backBtn.addEventListener('click', closeCardScreen);
-      header.append(backBtn, el('div', 'nm-chk-title', 'Agregar tarjeta de crédito o débito'), el('div', 'nm-chk-spacer'));
+      header.append(backBtn, el('div', 'nm-chk-title', 'Agregar tarjeta'), el('div', 'nm-chk-spacer'));
       screen.appendChild(header);
 
-      const trust = el('div', 'nm-chk-trust-strip');
-      trust.append(el('span', null, '✓ Datos de tarjeta protegidos en NoorMery'), el('span', null, '✓ Pago seguro'));
-      screen.appendChild(trust);
+      const strip = el('div', 'nm-chk-trust-strip');
+      strip.append(
+        el('span', null, '🔒 Pago cifrado y protegido'),
+        el('span', null, '✓ Envío verificado NoorMery')
+      );
+      screen.appendChild(strip);
 
       const body = el('div');
-      body.style.padding = '12px 14px 20px 14px';
+      body.style.padding = '12px 14px 24px 14px';
+
+      const brandsBox = el('div');
+      brandsBox.style.display = 'flex';
+      brandsBox.style.alignItems = 'center';
+      brandsBox.style.gap = '6px';
+      brandsBox.style.flexWrap = 'wrap';
+      brandsBox.style.marginBottom = '10px';
+      ['VISA', 'Mastercard', 'Maestro', 'Amex'].forEach(bName => {
+        const pill = el('span', null, bName);
+        pill.style.border = '1px solid #E5E7EB';
+        pill.style.borderRadius = '5px';
+        pill.style.padding = '3px 7px';
+        pill.style.fontSize = '10.5px';
+        pill.style.fontWeight = '800';
+        pill.style.background = '#FAFAFA';
+        brandsBox.appendChild(pill);
+      });
+      body.appendChild(brandsBox);
 
       const numTopRow = el('div');
       numTopRow.style.display = 'flex';
       numTopRow.style.alignItems = 'center';
       numTopRow.style.justifyContent = 'space-between';
-      numTopRow.style.marginTop = '6px';
-
+      numTopRow.style.gap = '8px';
       const numLbl = el('label', 'nm-field-label', 'Número de tarjeta');
       numLbl.style.margin = '0';
       numLbl.appendChild(el('span', 'nm-field-req', '*'));
@@ -6404,41 +6419,48 @@
       const scanBtn = el('button', 'nm-scan-orange-btn');
       scanBtn.type = 'button';
       scanBtn.innerHTML = `<span>📷</span><span>Escanear tarjeta</span>`;
-      scanBtn.addEventListener('click', triggerSimulatedCardScan);
+      scanBtn.addEventListener('click', () => {
+        cardScreenState.info = 'Escribe o pega los dígitos de tu tarjeta en el campo de número de tarjeta.';
+        renderCardScreen();
+      });
       numTopRow.append(numLbl, scanBtn);
+      body.appendChild(numTopRow);
 
       const numInp = el('input', 'nm-input-box');
-      numInp.type = 'tel';
+      numInp.type = 'text';
       numInp.inputMode = 'numeric';
-      numInp.placeholder = 'Número de tarjeta';
-      numInp.style.marginTop = '8px';
-      const formattedNum = (String(cardScreenState.number || '').replace(/\D/g, '').match(/.{1,4}/g) || []).join(' ');
-      numInp.value = formattedNum;
+      numInp.placeholder = '1234 5678 1234 5678';
+      numInp.value = cardScreenState.number;
+      numInp.style.marginTop = '6px';
       numInp.addEventListener('input', () => {
         const digits = numInp.value.replace(/\D/g, '').slice(0, 16);
-        cardScreenState.number = digits;
-        numInp.value = (digits.match(/.{1,4}/g) || []).join(' ');
+        const grouped = digits.match(/.{1,4}/g);
+        const formatted = grouped ? grouped.join(' ') : '';
+        numInp.value = formatted;
+        cardScreenState.number = formatted;
       });
+      body.appendChild(numInp);
 
       const twoCols = el('div');
       twoCols.style.display = 'grid';
       twoCols.style.gridTemplateColumns = '1fr 1fr';
-      twoCols.style.gap = '12px';
-      twoCols.style.marginTop = '6px';
+      twoCols.style.gap = '10px';
+      twoCols.style.marginTop = '4px';
 
       const expCol = el('div');
       const expLbl = el('label', 'nm-field-label', 'Fecha de vencimiento');
       expLbl.appendChild(el('span', 'nm-field-req', '*'));
       const expInp = el('input', 'nm-input-box');
-      expInp.type = 'tel';
+      expInp.type = 'text';
       expInp.inputMode = 'numeric';
       expInp.placeholder = 'MM/AA';
+      expInp.maxLength = 5;
       expInp.value = cardScreenState.exp;
       expInp.addEventListener('input', () => {
-        const d = expInp.value.replace(/\D/g, '').slice(0, 4);
-        const formattedExp = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
-        cardScreenState.exp = formattedExp;
-        expInp.value = formattedExp;
+        const digits = expInp.value.replace(/\D/g, '').slice(0, 4);
+        const formatted = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+        expInp.value = formatted;
+        cardScreenState.exp = formatted;
       });
       expCol.append(expLbl, expInp);
 
@@ -6446,40 +6468,36 @@
       const cvvLbl = el('label', 'nm-field-label', 'CVV');
       cvvLbl.appendChild(el('span', 'nm-field-req', '*'));
       const cvvInp = el('input', 'nm-input-box');
-      cvvInp.type = 'tel';
+      cvvInp.type = 'password';
       cvvInp.inputMode = 'numeric';
-      cvvInp.placeholder = '3 o 4 dígitos';
+      cvvInp.placeholder = '123';
+      cvvInp.maxLength = 4;
       cvvInp.value = cardScreenState.cvv;
       cvvInp.addEventListener('input', () => {
-        const d = cvvInp.value.replace(/\D/g, '').slice(0, 4);
-        cardScreenState.cvv = d;
-        cvvInp.value = d;
+        const clean = cvvInp.value.replace(/\D/g, '').slice(0, 4);
+        cvvInp.value = clean;
+        cardScreenState.cvv = clean;
       });
       cvvCol.append(cvvLbl, cvvInp);
 
       twoCols.append(expCol, cvvCol);
+      body.appendChild(twoCols);
 
       const saveRow = el('div', 'nm-switch-row');
-      saveRow.style.marginTop = '10px';
-      const saveLeft = el('div');
-      const saveTitle = el('div', null, 'Guardar esta tarjeta');
-      saveTitle.style.fontSize = '13.5px';
-      saveTitle.style.fontWeight = '700';
-      const saveSub = el('div', null, 'Guarda los detalles de tu tarjeta para tus próximas compras');
-      saveSub.style.fontSize = '11.5px';
-      saveSub.style.color = '#4B5563';
-      saveLeft.append(saveTitle, saveSub);
+      saveRow.style.marginTop = '8px';
+      const saveTxt = el('span', null, 'Guardar esta tarjeta para compras futuras');
+      saveTxt.style.fontSize = '13px';
+      saveTxt.style.fontWeight = '700';
 
-      const swWrap = el('label', 'nm-round-switch');
+      const swLbl = el('label', 'nm-round-switch');
       const swInp = document.createElement('input');
       swInp.type = 'checkbox';
       swInp.checked = Boolean(cardScreenState.saveCardSwitch);
       swInp.addEventListener('change', () => { cardScreenState.saveCardSwitch = swInp.checked; });
-      const swSl = el('span', 'nm-round-slider');
-      swWrap.append(swInp, swSl);
-      saveRow.append(saveLeft, swWrap);
-
-      body.append(numTopRow, numInp, twoCols, saveRow);
+      const swSlider = el('span', 'nm-round-slider');
+      swLbl.append(swInp, swSlider);
+      saveRow.append(saveTxt, swLbl);
+      body.appendChild(saveRow);
 
       if (cardScreenState.info) {
         body.appendChild(el('div', 'info-card', cardScreenState.info));
@@ -6488,11 +6506,11 @@
         body.appendChild(el('div', 'error-banner', cardScreenState.error));
       }
 
-      const confirmBtn = el('button', 'nm-orange-full-btn', 'Confirmar');
-      confirmBtn.type = 'button';
-      confirmBtn.style.marginTop = '10px';
-      confirmBtn.addEventListener('click', () => {
-        const check = validateStrictCardInput(cardScreenState.number, cardScreenState.exp, cardScreenState.cvv);
+      const confirmCardBtn = el('button', 'nm-orange-full-btn', 'Confirmar');
+      confirmCardBtn.type = 'button';
+      confirmCardBtn.style.marginTop = '8px';
+      confirmCardBtn.addEventListener('click', () => {
+        const check = validateStrictCardInput(numInp.value, expInp.value, cvvInp.value);
         if (!check.ok) {
           cardScreenState.error = check.error;
           cardScreenState.info = '';
@@ -6500,139 +6518,40 @@
           return;
         }
 
-        const verifiedCard = {
+        const cardRecord = {
           brand: check.brand,
           last4: check.last4,
-          digits: check.digits,
           exp: check.exp,
-          cvv: check.cvv,
+          numberFormatted: numInp.value.trim(),
           verified: true
         };
 
-        checkoutState.activeCard = verifiedCard;
+        checkoutState.activeCard = cardRecord;
         checkoutState.paymentMethod = 'card';
         checkoutState.checkoutError = '';
 
         if (cardScreenState.saveCardSwitch) {
-          const prevCards = getSavedCards().filter(c => c.last4 !== check.last4);
-          saveCards([verifiedCard].concat(prevCards));
+          const existing = getSavedCards().filter(c => !(c.last4 === check.last4 && c.exp === check.exp));
+          saveCards([cardRecord, ...existing]);
         }
 
         cardScreenState.open = false;
+        cardScreenState.error = '';
+        cardScreenState.info = '';
         renderCardScreen();
-        renderCheckoutScreen();
-        if (activeView === 'tu') renderTuSection();
+        if (checkoutState.open) renderCheckoutScreen();
       });
 
-      body.appendChild(confirmBtn);
+      body.appendChild(confirmCardBtn);
       screen.appendChild(body);
     }
 
-    function completeCheckoutOrder(finalTotal) {
+    function computeCheckoutTotals() {
       const cart = getCart();
-      if (!cart.length) return;
-
-      const addr = getActiveAddress();
-      if (!hasCompleteAddress(addr)) {
-        checkoutState.checkoutError = 'Completa primero tu dirección de envío (nombre, calle y teléfono).';
-        renderCheckoutScreen();
-        return;
-      }
-
-      let paymentLabel = 'Bizum';
-      if (checkoutState.paymentMethod === 'paypal') {
-        paymentLabel = 'PayPal';
-      } else if (checkoutState.paymentMethod === 'bizum') {
-        const bzDigits = String(checkoutState.bizumPhone || '').replace(/\D/g, '');
-        if (bzDigits.length < 9) {
-          checkoutState.checkoutError = 'Introduce tu número de teléfono de 9 dígitos para pagar con Bizum.';
-          renderCheckoutScreen();
-          return;
-        }
-        paymentLabel = `Bizum (+34 ${bzDigits})`;
-      } else if (checkoutState.paymentMethod === 'card') {
-        const check = checkoutState.activeCard && checkoutState.activeCard.verified
-          ? { ok: true, brand: checkoutState.activeCard.brand, last4: checkoutState.activeCard.last4 }
-          : validateStrictCardInput(checkoutState.activeCard?.digits, checkoutState.activeCard?.exp, checkoutState.activeCard?.cvv);
-        if (!check.ok) {
-          checkoutState.checkoutError = 'Agrega y verifica una tarjeta válida para pagar con tarjeta.';
-          renderCheckoutScreen();
-          return;
-        }
-        paymentLabel = `${check.brand || 'Tarjeta'} •••• ${check.last4}`;
-      }
-
-      const shipObj = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
-      const offsetDays = checkoutState.shippingId === 'express' ? 3 : 3;
-      const code = 'NM-' + Math.floor(100000 + Math.random() * 900000);
-      const addrSummary = `${addr.firstName} ${addr.lastName} · ${addr.street}${addr.apt ? ', ' + addr.apt : ''} · ${formatAddressLine(addr)}`.trim();
-
-      const prodsList = getProds();
-      cart.forEach(item => {
-        const p = prodsList.find(x => x.id === item.id);
-        if (p) p.stock = Math.max(0, Number(p.stock || 0) - Number(item.qty || 1));
-      });
-      saveProds(prodsList);
-
-      const itemsSnapshot = cart.map(item => ({
-        id: item.id,
-        name: item.name,
-        price: Number(item.price || 0),
-        color: item.color || 'Único',
-        size: item.size || 'Única',
-        qty: Math.max(1, Number(item.qty || 1)),
-        img: item.img || ''
-      }));
-
-      const newOrder = {
-        code,
-        total: Number(finalTotal).toFixed(2),
-        shippingMethod: shipObj.title,
-        paymentMethod: paymentLabel,
-        addr: addrSummary,
-        status: 'Enviado',
-        deliveryDate: getDeliveryFullDate(offsetDays),
-        items: itemsSnapshot,
-        lastMessage: ''
-      };
-      newOrder.lastMessage = buildShippingMessage(newOrder);
-
-      const orders = getOrders();
-      orders.unshift(newOrder);
-      saveOrders(orders);
-      setUnreadCount(getUnreadCount() + 1);
-
-      saveCart([]);
-      updateCartBadge();
-      checkoutState.open = false;
-      checkoutState.checkoutError = '';
-      renderCheckoutScreen();
-      renderApp();
-
-      const w = el('div');
-      w.appendChild(el('div', 'success-banner', `¡Pedido confirmado! Código: ${code}`));
-      w.appendChild(el('div', 'info-card', `Estado: ${newOrder.status} · Entrega estimada: ${newOrder.deliveryDate}\nPago: ${paymentLabel}\nTotal pagado: ${formatPriceEu(finalTotal)}\nEnlace de seguimiento: ${getTrackingUrl(code)}`));
-
-      const trackNowBtn = el('button', 'primary-btn', 'Rastrear pedido ahora');
-      trackNowBtn.type = 'button';
-      trackNowBtn.style.marginBottom = '8px';
-      trackNowBtn.addEventListener('click', () => {
-        closeModal();
-        openTrackOrderModal(newOrder);
-      });
-
-      const goOrdersBtn = el('button', 'nm-manual-addr-btn', 'Ver en "Tus pedidos" y "Mensajes"');
-      goOrdersBtn.type = 'button';
-      goOrdersBtn.addEventListener('click', () => {
-        closeModal();
-        activeView = 'tu';
-        setActiveNav('nav-tu');
-        renderApp();
-        openTuSubscreen('orders');
-      });
-
-      w.append(trackNowBtn, goOrdersBtn);
-      openModal('Compra realizada', w);
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+      const ship = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
+      const total = subtotal + Number(ship.fee || 0);
+      return { cart, subtotal, ship, total };
     }
 
     function renderCheckoutScreen() {
@@ -6646,16 +6565,12 @@
         return;
       }
 
-      const cart = getCart();
-      if (!cart.length) {
-        checkoutState.open = false;
-        screen.classList.remove('open');
-        screen.setAttribute('aria-hidden', 'true');
-        return;
-      }
-
       screen.classList.add('open');
       screen.setAttribute('aria-hidden', 'false');
+
+      const { total } = computeCheckoutTotals();
+      const addr = getActiveAddress();
+      const cart = getCart();
 
       const header = el('div', 'nm-chk-header');
       const backBtn = el('button', 'nm-chk-back', '‹');
@@ -6680,70 +6595,89 @@
       const trustStrip = el('div', 'nm-chk-trust-strip');
       trustStrip.append(
         el('span', null, '✓ Envío verificado NoorMery'),
-        el('span', null, '✓ Devoluciones gratis en artículos elegibles')
+        el('span', null, `✓ Entrega en 3 días (${getDeliveryDate(3)})`)
       );
       screen.appendChild(trustStrip);
 
-      const addr = getActiveAddress();
       const addrCard = el('div', 'nm-chk-card');
+      addrCard.style.paddingTop = '10px';
+      addrCard.style.paddingBottom = '0';
       const addrBox = el('div', 'nm-addr-box');
       addrBox.addEventListener('click', openAddressScreen);
 
-      const dot = el('div', 'nm-addr-dot');
+      const dot = el('span', 'nm-addr-dot');
       const addrMain = el('div', 'nm-addr-main');
+      const fullName = [addr.firstName, addr.lastName].filter(Boolean).join(' ').trim();
+      const phoneDisplay = addr.phone ? `${addr.phoneCode || '+34'} ${addr.phone}` : 'Añadir teléfono';
+
       if (hasCompleteAddress(addr)) {
-        const fullNameLine = `${addr.firstName} ${addr.lastName}  ${addr.phoneCode || '+34'} ${addr.phone}`.trim();
         addrMain.append(
-          el('div', 'nm-addr-top-line', fullNameLine),
-          el('div', 'nm-addr-street', `${addr.street}${addr.apt ? ', ' + addr.apt : ''}`),
+          el('div', 'nm-addr-top-line', `${fullName}  ${phoneDisplay}`),
+          el('div', 'nm-addr-street', [addr.street, addr.apt].filter(Boolean).join(', ')),
           el('div', 'nm-addr-city', formatAddressLine(addr))
         );
       } else {
         addrMain.append(
-          el('div', 'nm-addr-top-line', 'Añadir dirección de envío'),
-          el('div', 'nm-addr-street', 'Toca aquí para indicar tu calle, ciudad y teléfono')
+          el('div', 'nm-addr-top-line', 'Añadir dirección de entrega'),
+          el('div', 'nm-addr-street', 'Toca aquí para introducir calle, ciudad y teléfono'),
+          el('div', 'nm-addr-city', formatAddressLine(addr))
         );
       }
 
-      const chev = el('span', 'tu-chevron', '›');
-      addrBox.append(dot, addrMain, chev);
-      addrCard.append(addrBox, el('div', 'nm-candy-bar'));
-      addrCard.lastChild.style.marginTop = '10px';
+      addrBox.append(dot, addrMain, el('span', 'tu-chevron', '›'));
+      addrCard.appendChild(addrBox);
+      const candyBar = el('div', 'nm-candy-bar');
+      candyBar.style.marginTop = '12px';
+      candyBar.style.marginLeft = '-14px';
+      candyBar.style.marginRight = '-14px';
+      addrCard.appendChild(candyBar);
       screen.appendChild(addrCard);
 
       const itemsCard = el('div', 'nm-chk-card');
-      const totalUnits = cart.reduce((s, it) => s + Number(it.qty || 1), 0);
-      itemsCard.appendChild(el('div', 'nm-sec-heading', `Artículos (${totalUnits})`));
+      const badgeRow = el('div');
+      badgeRow.style.display = 'flex';
+      badgeRow.style.alignItems = 'center';
+      badgeRow.style.gap = '6px';
+      const vBadge = el('span', null, '✓');
+      vBadge.style.background = '#059669';
+      vBadge.style.color = '#FFFFFF';
+      vBadge.style.borderRadius = '4px';
+      vBadge.style.padding = '1px 5px';
+      vBadge.style.fontSize = '10.5px';
+      vBadge.style.fontWeight = '800';
+      const vText = el('span', null, 'Envío verificado NoorMery');
+      vText.style.fontSize = '12.5px';
+      vText.style.fontWeight = '800';
+      vText.style.color = '#059669';
+      badgeRow.append(vBadge, vText);
+      itemsCard.appendChild(badgeRow);
 
       cart.forEach((item, idx) => {
         const row = el('div', 'nm-item-row');
-        if (item.img) {
-          const thumb = document.createElement('img');
-          thumb.className = 'nm-item-thumb';
-          thumb.src = item.img;
-          thumb.alt = item.name;
-          row.appendChild(thumb);
-        }
+        const thumb = document.createElement('img');
+        thumb.className = 'nm-item-thumb';
+        thumb.src = item.img || '';
+        thumb.alt = item.name || 'Producto';
+
         const info = el('div', 'nm-item-info');
         info.append(
           el('div', 'nm-item-name', item.name),
-          el('div', 'nm-item-meta', `${item.color} · ${item.size}`)
+          el('div', 'nm-item-meta', `Color: ${item.color || 'Único'} · Talla: ${item.size || 'Única'}`)
         );
 
         const pqRow = el('div', 'nm-item-price-qty');
-        const lineTotal = Number(item.price || 0) * Number(item.qty || 1);
-        pqRow.appendChild(el('div', 'nm-item-price', formatPriceEu(lineTotal)));
+        pqRow.appendChild(el('span', 'nm-item-price', formatPriceEu(item.price)));
 
         const controlsWrap = el('div', 'nm-item-controls');
         const qtySel = document.createElement('select');
         qtySel.className = 'nm-qty-select';
-        for (let q = 1; q <= 10; q++) {
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(qNum => {
           const opt = document.createElement('option');
-          opt.value = String(q);
-          opt.textContent = `Cant.: ${q}`;
-          if (Number(item.qty || 1) === q) opt.selected = true;
+          opt.value = String(qNum);
+          opt.textContent = `Cant.: ${qNum}`;
+          if (Number(item.qty || 1) === qNum) opt.selected = true;
           qtySel.appendChild(opt);
-        }
+        });
         qtySel.addEventListener('change', () => {
           const nextCart = getCart();
           if (nextCart[idx]) {
@@ -6754,13 +6688,13 @@
           }
         });
 
-        const delBtn = document.createElement('button');
+        const delBtn = el('button', 'nm-item-del-btn');
         delBtn.type = 'button';
-        delBtn.className = 'nm-item-del-btn';
-        delBtn.setAttribute('aria-label', `Eliminar ${item.name}`);
-        delBtn.title = 'Eliminar artículo';
-        delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+        delBtn.setAttribute('aria-label', 'Eliminar producto de la cesta');
+        delBtn.title = 'Eliminar';
+        delBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
         delBtn.addEventListener('click', (e) => {
+          e.preventDefault();
           e.stopPropagation();
           removeCartItemAt(idx);
         });
@@ -6768,7 +6702,7 @@
         controlsWrap.append(qtySel, delBtn);
         pqRow.appendChild(controlsWrap);
         info.appendChild(pqRow);
-        row.appendChild(info);
+        row.append(thumb, info);
         itemsCard.appendChild(row);
       });
       screen.appendChild(itemsCard);
@@ -6776,186 +6710,309 @@
       const shipCard = el('div', 'nm-chk-card');
       shipCard.appendChild(el('div', 'nm-sec-heading', 'Métodos de envío'));
 
-      SHIPPING_METHODS.forEach(m => {
-        const optRow = el('div', 'nm-radio-option');
-        const isChecked = checkoutState.shippingId === m.id;
-        const radio = el('div', 'nm-radio-circle' + (isChecked ? ' checked' : ''));
-        const textCol = el('div');
-        textCol.append(
-          el('div', 'nm-ship-title ' + (m.isFree ? 'free' : 'paid'), m.title),
-          el('div', 'nm-ship-sub', m.sub)
-        );
-        optRow.append(radio, textCol);
-        optRow.addEventListener('click', () => {
-          checkoutState.shippingId = m.id;
+      SHIPPING_METHODS.forEach(sm => {
+        const isSelected = checkoutState.shippingId === sm.id;
+        const opt = el('div', 'nm-radio-option');
+        opt.addEventListener('click', () => {
+          checkoutState.shippingId = sm.id;
           renderCheckoutScreen();
         });
-        shipCard.appendChild(optRow);
+
+        const rad = el('span', 'nm-radio-circle' + (isSelected ? ' checked' : ''));
+        const txtBox = el('div');
+        txtBox.append(
+          el('div', 'nm-ship-title ' + (sm.isFree ? 'free' : 'paid'), sm.title),
+          el('div', 'nm-ship-sub', sm.sub)
+        );
+        opt.append(rad, txtBox);
+        shipCard.appendChild(opt);
       });
       screen.appendChild(shipCard);
 
       const payCard = el('div', 'nm-chk-card');
       payCard.appendChild(el('div', 'nm-sec-heading', 'Métodos de pago'));
 
-      const ppRow = el('div', 'nm-pay-row');
-      ppRow.style.borderBottom = 'none';
-      const ppLeft = el('div', 'nm-pay-left');
-      const ppBadge = el('span', 'nm-pay-badge', 'PayPal');
-      ppBadge.style.background = '#EFF6FF';
-      ppBadge.style.color = '#1D4ED8';
-      ppLeft.append(ppBadge, el('span', 'nm-pay-label', 'PayPal'));
-      const ppRadio = el('div', 'nm-radio-circle' + (checkoutState.paymentMethod === 'paypal' ? ' checked' : ''));
-      ppRow.append(ppLeft, ppRadio);
-      ppRow.addEventListener('click', () => {
+      const paypalRow = el('div', 'nm-pay-row');
+      paypalRow.style.borderBottom = 'none';
+      paypalRow.addEventListener('click', () => {
         checkoutState.paymentMethod = 'paypal';
         checkoutState.checkoutError = '';
         renderCheckoutScreen();
       });
-      payCard.appendChild(ppRow);
+      const ppLeft = el('div', 'nm-pay-left');
+      const ppBadge = el('span', 'nm-pay-badge', 'PayPal');
+      ppBadge.style.background = '#E0F2FE';
+      ppBadge.style.color = '#0369A1';
+      ppLeft.append(ppBadge, el('span', 'nm-pay-label', 'PayPal'));
+      const ppRad = el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'paypal' ? ' checked' : ''));
+      paypalRow.append(ppLeft, ppRad);
+      payCard.appendChild(paypalRow);
 
       if (checkoutState.paymentMethod === 'paypal') {
-        const subBox = el('div', 'nm-paypal-sub-list');
-        const opt1 = el('div', 'nm-paypal-sub-item');
-        const r1 = el('div', 'nm-radio-circle' + (checkoutState.paypalMode === 'remember' ? ' checked' : ''));
-        opt1.append(r1, el('span', null, 'Recuérdame para pagar más rápido'));
-        opt1.addEventListener('click', () => { checkoutState.paypalMode = 'remember'; renderCheckoutScreen(); });
+        const ppSubList = el('div', 'nm-paypal-sub-list');
+        const subOpt1 = el('div', 'nm-paypal-sub-item');
+        subOpt1.addEventListener('click', () => { checkoutState.paypalMode = 'remember'; renderCheckoutScreen(); });
+        subOpt1.append(
+          el('span', 'nm-radio-circle' + (checkoutState.paypalMode === 'remember' ? ' checked' : '')),
+          el('span', null, 'Recuérdame para futuras compras')
+        );
 
-        const opt2 = el('div', 'nm-paypal-sub-item');
-        const r2 = el('div', 'nm-radio-circle' + (checkoutState.paypalMode === 'single' ? ' checked' : ''));
-        opt2.append(r2, el('span', null, 'Pago único'));
-        opt2.addEventListener('click', () => { checkoutState.paypalMode = 'single'; renderCheckoutScreen(); });
+        const subOpt2 = el('div', 'nm-paypal-sub-item');
+        subOpt2.addEventListener('click', () => { checkoutState.paypalMode = 'single'; renderCheckoutScreen(); });
+        subOpt2.append(
+          el('span', 'nm-radio-circle' + (checkoutState.paypalMode === 'single' ? ' checked' : '')),
+          el('span', null, 'Pagar solo en este pedido')
+        );
 
-        subBox.append(opt1, opt2);
-        payCard.appendChild(subBox);
+        ppSubList.append(subOpt1, subOpt2);
+        payCard.appendChild(ppSubList);
       }
 
-      const bzRow = el('div', 'nm-pay-row');
-      bzRow.style.borderBottom = 'none';
-      const bzLeft = el('div', 'nm-pay-left');
-      const bzBadge = el('span', 'nm-pay-badge', 'BIZUM');
-      bzBadge.style.background = '#E0F2FE';
-      bzBadge.style.color = '#0284C7';
-      bzLeft.append(bzBadge, el('span', 'nm-pay-label', 'Bizum'));
-      const bzRadio = el('div', 'nm-radio-circle' + (checkoutState.paymentMethod === 'bizum' ? ' checked' : ''));
-      bzRow.append(bzLeft, bzRadio);
-      bzRow.addEventListener('click', () => {
+      const cardRow = el('div', 'nm-pay-row');
+      cardRow.addEventListener('click', () => {
+        checkoutState.paymentMethod = 'card';
+        checkoutState.checkoutError = '';
+        renderCheckoutScreen();
+      });
+      const cdLeft = el('div', 'nm-pay-left');
+      const cdBadge = el('span', 'nm-pay-badge', '💳');
+      cdBadge.style.background = '#F3F4F6';
+      cdBadge.style.color = '#111827';
+      const cdTextWrap = el('div');
+      const activeCardObj = checkoutState.activeCard;
+      const cardSubText = activeCardObj
+        ? `${activeCardObj.brand || 'Tarjeta'} •••• ${activeCardObj.last4} · Cad. ${activeCardObj.exp}`
+        : 'Añade tu tarjeta con validez real';
+      cdTextWrap.append(
+        el('div', 'nm-pay-label', 'Tarjeta de crédito o débito'),
+        el('div', 'nm-pay-sub', cardSubText)
+      );
+      cdLeft.append(cdBadge, cdTextWrap);
+
+      const cdRight = el('div');
+      cdRight.style.display = 'flex';
+      cdRight.style.alignItems = 'center';
+      cdRight.style.gap = '6px';
+      const addCardBtn = document.createElement('button');
+      addCardBtn.type = 'button';
+      addCardBtn.textContent = activeCardObj ? 'Cambiar' : '+ Agregar';
+      addCardBtn.style.background = 'transparent';
+      addCardBtn.style.border = 'none';
+      addCardBtn.style.color = '#EA580C';
+      addCardBtn.style.fontSize = '12.5px';
+      addCardBtn.style.fontWeight = '800';
+      addCardBtn.style.cursor = 'pointer';
+      addCardBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        checkoutState.paymentMethod = 'card';
+        openCardScreen();
+      });
+      cdRight.append(addCardBtn, el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'card' ? ' checked' : '')));
+      cardRow.append(cdLeft, cdRight);
+      payCard.appendChild(cardRow);
+
+      const bizumRow = el('div', 'nm-pay-row');
+      bizumRow.style.borderBottom = 'none';
+      bizumRow.addEventListener('click', () => {
         checkoutState.paymentMethod = 'bizum';
         checkoutState.checkoutError = '';
         renderCheckoutScreen();
       });
-      payCard.appendChild(bzRow);
+      const bzLeft = el('div', 'nm-pay-left');
+      const bzBadge = el('span', 'nm-pay-badge', 'Bizum');
+      bzBadge.style.background = '#E0F7FA';
+      bzBadge.style.color = '#00838F';
+      bzLeft.append(bzBadge, el('span', 'nm-pay-label', 'Bizum'));
+      const bzRad = el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'bizum' ? ' checked' : ''));
+      bizumRow.append(bzLeft, bzRad);
+      payCard.appendChild(bizumRow);
 
       if (checkoutState.paymentMethod === 'bizum') {
         const bzBox = el('div', 'nm-bizum-sub-box');
-        bzBox.appendChild(el('div', 'nm-bizum-helper', 'Ingresa el número de teléfono asociado a tu Bizum para recibir la solicitud de pago y completar tu pedido.'));
-
-        const inputWrap = el('div', 'nm-bizum-input-wrap');
-        inputWrap.appendChild(el('span', 'nm-bizum-prefix', 'ES +34'));
-
-        const bzInp = el('input', 'nm-bizum-input');
+        bzBox.appendChild(el('div', 'nm-bizum-helper', 'Introduce el número de teléfono asociado a tu Bizum para recibir la solicitud de pago.'));
+        const inpWrap = el('div', 'nm-bizum-input-wrap');
+        inpWrap.appendChild(el('span', 'nm-bizum-prefix', '+34'));
+        const bzInp = document.createElement('input');
+        bzInp.className = 'nm-bizum-input';
         bzInp.type = 'tel';
         bzInp.inputMode = 'numeric';
-        bzInp.placeholder = 'Introduce tu número de teléfono';
+        bzInp.maxLength = 9;
+        bzInp.placeholder = 'Número de teléfono de 9 dígitos';
         bzInp.value = checkoutState.bizumPhone || '';
         bzInp.addEventListener('input', () => {
-          checkoutState.bizumPhone = bzInp.value.replace(/\D/g, '').slice(0, 9);
+          const clean = bzInp.value.replace(/\D/g, '').slice(0, 9);
+          bzInp.value = clean;
+          checkoutState.bizumPhone = clean;
         });
-
-        const clrBtn = el('button', 'nm-bizum-clear', '×');
+        const clrBtn = document.createElement('button');
+        clrBtn.className = 'nm-bizum-clear';
         clrBtn.type = 'button';
-        clrBtn.setAttribute('aria-label', 'Borrar teléfono Bizum');
+        clrBtn.textContent = '×';
         clrBtn.addEventListener('click', () => {
           checkoutState.bizumPhone = '';
-          renderCheckoutScreen();
+          bzInp.value = '';
+          bzInp.focus();
         });
-
-        inputWrap.append(bzInp, clrBtn);
-        bzBox.appendChild(inputWrap);
+        inpWrap.append(bzInp, clrBtn);
+        bzBox.appendChild(inpWrap);
         payCard.appendChild(bzBox);
       }
 
-      const cdRow = el('div', 'nm-pay-row no-border');
-      const cdLeft = el('div', 'nm-pay-left');
-      const cdBadge = el('span', 'nm-pay-badge', '💳');
-      cdBadge.style.background = '#FEF3C7';
-      cdBadge.style.color = '#92400E';
-      const cdTextCol = el('div');
-      const cdLabelText = checkoutState.activeCard && checkoutState.activeCard.verified
-        ? `${checkoutState.activeCard.brand || 'Tarjeta'} •••• ${checkoutState.activeCard.last4}`
-        : 'Agregar tarjeta de crédito o débito';
-      cdTextCol.appendChild(el('div', 'nm-pay-label', cdLabelText));
-      if (checkoutState.activeCard && checkoutState.activeCard.verified) {
-        cdTextCol.appendChild(el('div', 'nm-pay-sub', `Caducidad ${checkoutState.activeCard.exp} · Toca para cambiar`));
+      if (checkoutState.checkoutError) {
+        const errBox = el('div', 'error-banner', checkoutState.checkoutError);
+        errBox.style.marginTop = '10px';
+        payCard.appendChild(errBox);
       }
-      cdLeft.append(cdBadge, cdTextCol);
-
-      const cdRight = el('div', 'cfg-row-right');
-      const cdRadio = el('div', 'nm-radio-circle' + (checkoutState.paymentMethod === 'card' ? ' checked' : ''));
-      cdRight.append(cdRadio, el('span', 'tu-chevron', '›'));
-      cdRow.append(cdLeft, cdRight);
-      cdRow.addEventListener('click', () => {
-        checkoutState.paymentMethod = 'card';
-        checkoutState.checkoutError = '';
-        openCardScreen();
-      });
-      payCard.appendChild(cdRow);
 
       screen.appendChild(payCard);
 
-      if (checkoutState.checkoutError) {
-        const errWrap = el('div');
-        errWrap.style.padding = '8px 14px 0 14px';
-        errWrap.appendChild(el('div', 'error-banner', checkoutState.checkoutError));
-        screen.appendChild(errWrap);
-      }
-
-      const itemsSubtotal = cart.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
-      const shipMethod = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
-      const finalTotal = itemsSubtotal + Number(shipMethod.fee || 0);
-
       const footer = el('div', 'nm-chk-footer');
-      const totWrap = el('div', 'nm-footer-total-wrap');
-      totWrap.append(
-        el('div', 'nm-footer-total', formatPriceEu(finalTotal)),
-        el('div', 'nm-footer-sub', shipMethod.isFree ? '✓ Envío gratis aplicado' : `Incluye envío ${formatPriceEu(shipMethod.fee)}`)
+      const fTotalWrap = el('div', 'nm-footer-total-wrap');
+      fTotalWrap.append(
+        el('div', 'nm-footer-total', formatPriceEu(total)),
+        el('div', 'nm-footer-sub', `Envío gratis · Entrega en 3 días (${getDeliveryDate(3)})`)
       );
 
-      const ctaBtn = el('button', 'nm-footer-cta', 'Confirmar el pedido');
-      ctaBtn.type = 'button';
-      ctaBtn.addEventListener('click', () => completeCheckoutOrder(finalTotal));
+      const confirmOrderBtn = el('button', 'nm-footer-cta', 'Confirmar pedido');
+      confirmOrderBtn.type = 'button';
+      confirmOrderBtn.addEventListener('click', finalizeCheckoutOrder);
 
-      footer.append(totWrap, ctaBtn);
+      footer.append(fTotalWrap, confirmOrderBtn);
       screen.appendChild(footer);
+    }
+
+    async function finalizeCheckoutOrder() {
+      const { cart, ship, total } = computeCheckoutTotals();
+      if (!cart.length) {
+        checkoutState.checkoutError = 'Tu cesta está vacía.';
+        renderCheckoutScreen();
+        return;
+      }
+
+      const addr = getActiveAddress();
+      if (!hasCompleteAddress(addr)) {
+        checkoutState.checkoutError = 'Por favor, completa tu dirección de entrega antes de confirmar el pedido.';
+        renderCheckoutScreen();
+        return;
+      }
+
+      if (checkoutState.paymentMethod === 'bizum') {
+        const digits = String(checkoutState.bizumPhone || '').replace(/\D/g, '');
+        if (digits.length !== 9) {
+          checkoutState.checkoutError = 'Introduce un número de teléfono de 9 dígitos para Bizum.';
+          renderCheckoutScreen();
+          return;
+        }
+      } else if (checkoutState.paymentMethod === 'card') {
+        const activeCard = checkoutState.activeCard;
+        const savedCards = getSavedCards();
+        const hasVerifiedCard = Boolean(
+          (activeCard && activeCard.verified && activeCard.last4 && activeCard.exp) ||
+          (savedCards.length && savedCards[0].last4 && savedCards[0].exp)
+        );
+        if (!hasVerifiedCard) {
+          checkoutState.checkoutError = 'Añade y confirma primero una tarjeta con número, caducidad MM/AA y CVV válidos.';
+          renderCheckoutScreen();
+          return;
+        }
+      }
+
+      const cli = getClient();
+      const orderCode = 'NM-' + Math.floor(100000 + Math.random() * 900000);
+      const deliveryDate = getDeliveryDate(3);
+      const deliveryFullDate = getDeliveryFullDate(3);
+      const trackingUrl = getTrackingUrl(orderCode);
+      const addrSummary = `${[addr.firstName, addr.lastName].filter(Boolean).join(' ')} · ${addr.street}${addr.apt ? ', ' + addr.apt : ''} (${formatAddressLine(addr)}) · Tel: ${addr.phoneCode || '+34'} ${addr.phone}`;
+
+      const paymentLabel = checkoutState.paymentMethod === 'paypal'
+        ? `PayPal (${checkoutState.paypalMode === 'remember' ? 'Recuérdame' : 'Solo este pedido'})`
+        : checkoutState.paymentMethod === 'card'
+          ? `Tarjeta •••• ${(checkoutState.activeCard || getSavedCards()[0])?.last4 || ''}`
+          : `Bizum (+34 ${checkoutState.bizumPhone})`;
+
+      const prods = getProds();
+      const orderItems = cart.map(c => {
+        const prodMatch = prods.find(p => p.id === c.id);
+        const prodImgs = prodMatch ? ensureTwelvePhotos(prodMatch) : [];
+        return {
+          id: c.id,
+          name: c.name,
+          price: Number(c.price || 0),
+          qty: Number(c.qty || 1),
+          color: c.color || 'Único',
+          size: c.size || 'Única',
+          img: c.img || prodImgs[0] || ''
+        };
+      });
+
+      const orderObj = {
+        code: orderCode,
+        customerEmail: cli?.email || 'cliente@noormery.es',
+        customerName: cli?.name || [addr.firstName, addr.lastName].filter(Boolean).join(' ') || 'Cliente NoorMery',
+        total,
+        status: 'Procesando',
+        shippingMethod: ship.title,
+        paymentMethod: paymentLabel,
+        addr: addrSummary,
+        deliveryDate,
+        deliveryFullDate,
+        trackingUrl,
+        items: orderItems,
+        createdAt: new Date().toISOString()
+      };
+      orderObj.lastMessage = buildShippingMessage(orderObj);
+
+      const updatedOrders = [orderObj, ...getOrders()];
+      saveOrders(updatedOrders);
+      saveCart([]);
+      setUnreadCount(getUnreadCount() + 1);
+
+      if (typeof window.noorMerySaveOrderToFirestore === 'function') {
+        try {
+          await window.noorMerySaveOrderToFirestore(orderObj);
+        } catch (e) {}
+      }
+
+      checkoutState.open = false;
+      checkoutState.checkoutError = '';
+      renderCheckoutScreen();
+      updateCartBadge();
+
+      activeView = 'tu';
+      tuScreenMode = 'orders';
+      activeOrderTab = 'Todos';
+      setActiveNav('nav-tu');
+      renderTuSection();
+      renderTuSubscreen();
+      renderApp();
     }
 
     function openModal(title, bodyNode) {
       const m = document.getElementById('modal');
       if (!m) return;
-      m.classList.remove('closing');
       const origin = getCestaCenterOrigin();
       m.style.setProperty('--origin-x', origin.x);
       m.style.setProperty('--origin-y', origin.y);
-      const tEl = document.getElementById('modal-title');
-      if (tEl) tEl.textContent = title;
-      const bEl = document.getElementById('modal-body');
-      if (bEl) { bEl.replaceChildren(); if (bodyNode) bEl.appendChild(bodyNode); }
+      m.classList.remove('closing');
+      document.getElementById('modal-title').textContent = title;
+      const mb = document.getElementById('modal-body');
+      mb.replaceChildren();
+      mb.appendChild(bodyNode);
       m.classList.add('open');
     }
 
     function closeModal() {
       const m = document.getElementById('modal');
-      if (!m || !m.classList.contains('open')) return;
+      if (!m || !m.classList.contains('open') || m.classList.contains('closing')) return;
       const origin = getCestaCenterOrigin();
       m.style.setProperty('--origin-x', origin.x);
       m.style.setProperty('--origin-y', origin.y);
       m.classList.add('closing');
-      setTimeout(() => { m.classList.remove('open', 'closing'); }, 200);
+      setTimeout(() => { m.classList.remove('closing'); m.classList.remove('open'); }, 200);
     }
 
     window.addEventListener('resize', () => {
-      if (document.getElementById('floating-cesta-btn')?.classList.contains('visible')) {
-        loadCestaPosition();
-      }
+      if (document.getElementById('floating-cesta-btn')?.classList.contains('visible')) loadCestaPosition();
     });
 
     initDraggableCestaButton();
@@ -6964,35 +7021,207 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDocs,
+      query,
+      where,
+      updateDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyD-PLACEHOLDER-KEY-1234567890",
-      authDomain: "noormery-demo.firebaseapp.com",
-      projectId: "noormery-demo",
-      storageBucket: "noormery-demo.appspot.com",
-      messagingSenderId: "123456789012",
-      appId: "1:123456789012:web:abcdef1234567890"
+      apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
+      authDomain: "noormery-a86b2.firebaseapp.com",
+      projectId: "noormery-a86b2",
+      storageBucket: "noormery-a86b2.firebasestorage.app",
+      messagingSenderId: "93504193725",
+      appId: "1:93504193725:web:822ee25c0e5b75bd9363d4",
+      measurementId: "G-FQZ8RD78GJ"
     };
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
-      window.noorMeryGoogleSignIn = async function () {
-        const result = await signInWithPopup(auth, provider);
-        if (result && result.user && typeof window.enterStorefrontAfterAuth === "function") {
-          window.enterStorefrontAfterAuth(result.user);
+    function getActiveUserEmail() {
+      const authEmail = auth.currentUser?.email;
+      if (authEmail) return String(authEmail).trim().toLowerCase();
+      try {
+        const raw = localStorage.getItem("noormery_gate_client_v1");
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && parsed.email) return String(parsed.email).trim().toLowerCase();
+      } catch (e) {}
+      return "cliente@noormery.es";
+    }
+
+    function readLocalOrders() {
+      try {
+        const raw = localStorage.getItem("noormery_gate_orders_v1");
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeLocalOrders(list) {
+      try {
+        localStorage.setItem("noormery_gate_orders_v1", JSON.stringify(Array.isArray(list) ? list : []));
+      } catch (e) {}
+    }
+
+    window.noorMerySaveOrderToFirestore = async function (orderObj) {
+      if (!orderObj || !orderObj.code) return;
+      const customerEmail = String(orderObj.customerEmail || getActiveUserEmail()).trim().toLowerCase();
+      const trackingUrl = orderObj.trackingUrl || `https://www.noormery.es/seguimiento?pedido=${encodeURIComponent(orderObj.code)}`;
+      const msgBody = orderObj.lastMessage || `Pedido ${orderObj.code} confirmado.\nEstado: ${orderObj.status} · Entrega estimada: ${orderObj.deliveryDate}\nEnlace de seguimiento: ${trackingUrl}`;
+
+      await setDoc(doc(db, "orders", orderObj.code), {
+        code: orderObj.code,
+        customer_email: customerEmail,
+        customer_name: orderObj.customerName || "Cliente NoorMery",
+        total: Number(orderObj.total || 0),
+        status: orderObj.status || "Procesando",
+        shipping_method: orderObj.shippingMethod || "",
+        payment_method: orderObj.paymentMethod || "",
+        address_summary: orderObj.addr || "",
+        delivery_date: orderObj.deliveryDate || "",
+        tracking_url: trackingUrl,
+        last_message: msgBody,
+        items: Array.isArray(orderObj.items) ? orderObj.items : [],
+        created_at: orderObj.createdAt || new Date().toISOString(),
+        updated_at: serverTimestamp()
+      }, { merge: true });
+
+      const msgId = `msg_${orderObj.code}`;
+      await setDoc(doc(db, "order_messages", msgId), {
+        order_code: orderObj.code,
+        customer_email: customerEmail,
+        title: `Seguimiento del pedido ${orderObj.code}`,
+        body: msgBody,
+        tracking_url: trackingUrl,
+        is_read: false,
+        created_at: new Date().toISOString(),
+        updated_at: serverTimestamp()
+      }, { merge: true });
+    };
+
+    window.noorMeryUpdateOrderStatusFirestore = async function (orderCode, newStatus) {
+      if (!orderCode) return;
+      try {
+        await updateDoc(doc(db, "orders", orderCode), {
+          status: newStatus,
+          updated_at: serverTimestamp()
+        });
+      } catch (e) {}
+    };
+
+    window.noorMerySyncFirestoreOrders = async function () {
+      const email = getActiveUserEmail();
+      if (!email) return;
+
+      try {
+        const qOrders = query(collection(db, "orders"), where("customer_email", "==", email));
+        const snap = await getDocs(qOrders);
+
+        const remoteOrders = [];
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          const code = data.code || d.id;
+          const trackingUrl = data.tracking_url || `https://www.noormery.es/seguimiento?pedido=${encodeURIComponent(code)}`;
+          const orderItem = {
+            code,
+            customerEmail: data.customer_email || email,
+            customerName: data.customer_name || "Cliente NoorMery",
+            total: Number(data.total || 0),
+            status: data.status || "Procesando",
+            shippingMethod: data.shipping_method || "",
+            paymentMethod: data.payment_method || "",
+            addr: data.address_summary || "",
+            deliveryDate: data.delivery_date || "",
+            trackingUrl,
+            items: Array.isArray(data.items) ? data.items : [],
+            createdAt: data.created_at || new Date().toISOString()
+          };
+          orderItem.lastMessage = data.last_message || `Pedido ${code} confirmado.\nEstado: ${orderItem.status} · Entrega estimada: ${orderItem.deliveryDate}\nEnlace de seguimiento: ${trackingUrl}`;
+          remoteOrders.push(orderItem);
+        });
+
+        remoteOrders.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+        const localList = readLocalOrders();
+        const mergedMap = new Map();
+        remoteOrders.forEach((o) => mergedMap.set(o.code, o));
+        localList.forEach((o) => {
+          if (!mergedMap.has(o.code)) {
+            mergedMap.set(o.code, o);
+          }
+        });
+
+        const mergedList = Array.from(mergedMap.values()).sort((a, b) =>
+          String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+        );
+
+        writeLocalOrders(mergedList);
+
+        if (typeof renderTuSubscreen === "function") renderTuSubscreen();
+        if (typeof renderTuSection === "function") renderTuSection();
+      } catch (e) {}
+    };
+
+    window.noorMeryGoogleSignIn = async function () {
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        if (res && res.user && typeof window.enterStorefrontAfterAuth === "function") {
+          window.enterStorefrontAfterAuth(res.user);
         }
-      };
+      } catch (err) {
+        if (
+          err?.code === "auth/popup-blocked" ||
+          err?.code === "auth/operation-not-supported-in-this-environment" ||
+          err?.code === "auth/web-storage-unsupported"
+        ) {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        throw err;
+      }
+    };
 
-      window.noorMeryFirebaseSignOut = async function () {
-        await signOut(auth);
-      };
-    } catch (e) {}
+    window.noorMeryFirebaseSignOut = async function () {
+      await signOut(auth);
+    };
+
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res && res.user && typeof window.enterStorefrontAfterAuth === "function") {
+          window.enterStorefrontAfterAuth(res.user);
+        }
+      })
+      .catch(() => {});
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email) {
+        if (typeof window.enterStorefrontAfterAuth === "function") {
+          window.enterStorefrontAfterAuth(user);
+        }
+      }
+    });
   </script>
 </body>
 </html>
