@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=26-nav-categorias-entrega-3d" />
+  <meta name="nm-version" content="v=27-checkout-pro-direccion-tarjeta" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1582,6 +1582,529 @@
       font-weight: 600;
     }
 
+    /* Checkout pantalla completa y subpantallas estilo referencia */
+    .nm-checkout-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: #F5F5F5;
+      color: #111827;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 96px;
+    }
+
+    .nm-checkout-screen.open {
+      display: flex;
+    }
+
+    .nm-chk-header {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E5E7EB;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nm-chk-back {
+      background: transparent;
+      border: none;
+      color: #111827;
+      font-size: 22px;
+      font-weight: 700;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nm-chk-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111827;
+      text-align: center;
+      flex: 1;
+    }
+
+    .nm-chk-spacer {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .nm-chk-trust-strip {
+      background: #FFF7ED;
+      border-bottom: 1px solid #FFEDD5;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #C2410C;
+    }
+
+    .nm-chk-card {
+      background: #FFFFFF;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid #F1F5F9;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .nm-addr-box {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .nm-addr-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #111827;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .nm-addr-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nm-addr-top-line {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.3;
+    }
+
+    .nm-addr-street {
+      font-size: 12px;
+      font-weight: 700;
+      color: #EA580C;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .nm-addr-city {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-top: 1px;
+    }
+
+    .nm-candy-bar {
+      height: 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        #EF4444 0px, #EF4444 12px,
+        #FFFFFF 12px, #FFFFFF 18px,
+        #2563EB 18px, #2563EB 30px,
+        #FFFFFF 30px, #FFFFFF 36px
+      );
+    }
+
+    .nm-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .nm-item-thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .nm-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nm-item-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.3;
+    }
+
+    .nm-item-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6B7280;
+      margin-top: 3px;
+    }
+
+    .nm-item-price-qty {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .nm-item-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .nm-qty-select {
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .nm-sec-heading {
+      font-size: 14px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .nm-radio-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px solid #F3F4F6;
+      cursor: pointer;
+    }
+
+    .nm-radio-option:last-child {
+      border-bottom: none;
+    }
+
+    .nm-radio-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.8px solid #9CA3AF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .nm-radio-circle.checked {
+      border: 5px solid #111827;
+      background: #FFFFFF;
+    }
+
+    .nm-ship-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .nm-ship-title.free {
+      color: #059669;
+    }
+
+    .nm-ship-title.paid {
+      color: #111827;
+    }
+
+    .nm-ship-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #374151;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .nm-pay-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 4px;
+      border-bottom: 1px solid #F3F4F6;
+      cursor: pointer;
+    }
+
+    .nm-pay-row:last-child {
+      border-bottom: none;
+    }
+
+    .nm-pay-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nm-pay-badge {
+      min-width: 44px;
+      height: 24px;
+      border-radius: 5px;
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .nm-pay-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .nm-pay-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6B7280;
+      margin-top: 1px;
+    }
+
+    .nm-chk-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 108;
+      background: #FFFFFF;
+      border-top: 1px solid #E5E7EB;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nm-footer-total-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nm-footer-total {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.1;
+    }
+
+    .nm-footer-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #059669;
+      margin-top: 2px;
+    }
+
+    .nm-footer-cta {
+      background: #F97316;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.2;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+    }
+
+    /* Slide-right pantallas completas: Dirección y Nueva Tarjeta */
+    .nm-slide-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #FFFFFF;
+      color: #111827;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 92px;
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nm-slide-screen.open {
+      display: flex;
+      transform: translateX(0);
+    }
+
+    .nm-field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #111827;
+      margin: 12px 0 6px 0;
+    }
+
+    .nm-field-req {
+      color: #EA580C;
+      margin-left: 2px;
+    }
+
+    .nm-input-box {
+      width: 100%;
+      border: 1.2px solid #9CA3AF;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #111827;
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .nm-input-box:focus {
+      border-color: #111827;
+    }
+
+    .nm-manual-addr-btn {
+      width: 100%;
+      background: #FFFFFF;
+      color: #111827;
+      border: 1.2px solid #111827;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 8px 0;
+    }
+
+    .nm-phone-row {
+      display: flex;
+      align-items: center;
+      border: 1.2px solid #9CA3AF;
+      border-radius: 8px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .nm-phone-prefix {
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      border-right: 1px solid #E5E7EB;
+      background: #FAFAFA;
+      white-space: nowrap;
+    }
+
+    .nm-phone-input {
+      flex: 1;
+      border: none;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #111827;
+      outline: none;
+      background: #FFFFFF;
+    }
+
+    .nm-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .nm-round-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .nm-round-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .nm-round-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #D1D5DB;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .nm-round-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .nm-round-switch input:checked + .nm-round-slider {
+      background-color: #F97316;
+    }
+
+    .nm-round-switch input:checked + .nm-round-slider:before {
+      transform: translateX(20px);
+    }
+
+    .nm-orange-full-btn {
+      width: 100%;
+      background: #F97316;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+    }
+
+    .nm-scan-orange-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFF7ED;
+      color: #EA580C;
+      border: 1px solid #FDBA74;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .modal {
       position: fixed;
       inset: 0;
@@ -1590,7 +2113,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 100;
+      z-index: 140;
       padding: 0;
     }
 
@@ -1680,30 +2203,6 @@
     .field:focus {
       border-color: #09090B;
       box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.06);
-    }
-
-    .card-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .card-panel {
-      background: #FAFAFA;
-      border: 1px solid #E4E4E7;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .card-panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #09090B;
-      margin-bottom: 8px;
     }
 
     .primary-btn {
@@ -1863,6 +2362,15 @@
   <div id="lightbox-modal" class="lightbox-modal" aria-hidden="true"></div>
   <div id="tu-subscreen" class="tu-subscreen" aria-hidden="true"></div>
 
+  <!-- Pantalla de compra estilo captura -->
+  <div id="nm-checkout-screen" class="nm-checkout-screen" aria-hidden="true"></div>
+
+  <!-- Pantalla completa desde la derecha: Agregar una nueva dirección -->
+  <div id="nm-address-screen" class="nm-slide-screen" aria-hidden="true"></div>
+
+  <!-- Pantalla completa desde la derecha: Añadir una tarjeta nueva -->
+  <div id="nm-card-screen" class="nm-slide-screen" aria-hidden="true"></div>
+
   <div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
     <div class="modal-box">
       <div class="modal-head">
@@ -1886,7 +2394,7 @@
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/><path d="M13 8h4l4 4v4a1 1 0 0 1-1 1h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M10 17.5h5"/></svg>
       <span>Entrega en 3 d...</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-cart" onclick="openCartModal()">
+    <button type="button" class="nav-btn" id="nav-cart" onclick="openCheckoutScreen()">
       <span class="nav-badge" id="nav-cart-count">0</span>
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
       <span>Cesta</span>
@@ -1899,16 +2407,16 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v26_nav_categorias_entrega_3d',
+      prods: 'noormery_gate_prods_v27_checkout_pro',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
       users: 'noormery_gate_users_v1',
       unreadMsgs: 'noormery_gate_unread_v1',
-      checkoutDraft: 'noormery_gate_draft_v1',
       cestaPos: 'noormery_gate_cesta_pos_v24',
       settings: 'noormery_gate_settings_v1',
-      cards: 'noormery_gate_cards_v1'
+      cards: 'noormery_gate_cards_v1',
+      addresses: 'noormery_gate_addresses_v1'
     };
 
     const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -1955,6 +2463,30 @@
       { id: 'English', label: 'English', native: 'English' },
       { id: 'Français', label: 'Français', native: 'Français' },
       { id: 'العربية', label: 'العربية', native: 'Árabe' }
+    ];
+
+    const SHIPPING_METHODS = [
+      {
+        id: 'standard',
+        title: 'Estándar: GRATIS',
+        isFree: true,
+        fee: 0,
+        sub: 'Entrega: 3-6 días hábiles · Envío verificado NoorMery'
+      },
+      {
+        id: 'pickup',
+        title: 'Punto de recogida: GRATIS',
+        isFree: true,
+        fee: 0,
+        sub: 'Recogida sin coste en punto autorizado cercano'
+      },
+      {
+        id: 'express',
+        title: 'Express: 7,90€',
+        isFree: false,
+        fee: 7.90,
+        sub: 'Entrega prioritaria en 3 días hábiles con seguimiento'
+      }
     ];
 
     function getDeliveryDate(offsetDays = 3) {
@@ -2336,6 +2868,17 @@
       currency: 'EUR'
     };
 
+    const DEF_ADDRESS = {
+      country: 'España',
+      firstName: '',
+      lastName: '',
+      street: '',
+      city: '',
+      postalCode: '',
+      phone: '',
+      isDefault: true
+    };
+
     function load(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -2376,6 +2919,8 @@
     const getSettings = () => ({ ...DEF_SETTINGS, ...load(DB.settings, DEF_SETTINGS) });
     const getSavedCards = () => load(DB.cards, []);
     const saveCards = (list) => save(DB.cards, list);
+    const getSavedAddresses = () => load(DB.addresses, []);
+    const saveAddresses = (list) => save(DB.addresses, list);
 
     function formatPriceEu(val) {
       return `${Number(val || 0).toFixed(2).replace('.', ',')}€`;
@@ -2407,27 +2952,6 @@
       if (activeView === 'tu') renderTuSection();
     }
 
-    let checkoutDraft = {
-      name: '', email: '', addr: '', holder: '', card: '', expMonth: '', expYear: '', cvv: ''
-    };
-
-    function loadCheckoutDraft() {
-      const saved = load(DB.checkoutDraft, null);
-      if (saved && typeof saved === 'object') {
-        checkoutDraft = { ...checkoutDraft, ...saved };
-      }
-    }
-
-    function updateCheckoutDraftField(field, value) {
-      checkoutDraft[field] = value;
-      save(DB.checkoutDraft, checkoutDraft);
-    }
-
-    function clearCheckoutDraft() {
-      checkoutDraft = { name: '', email: '', addr: '', holder: '', card: '', expMonth: '', expYear: '', cvv: '' };
-      save(DB.checkoutDraft, checkoutDraft);
-    }
-
     function evaluatePasswordStrength(pw) {
       const val = String(pw || '');
       const hasMinLen = val.length >= 8;
@@ -2455,6 +2979,77 @@
       return { hasMinLen, hasUpper, hasLower, hasNumber, score, valid, label, color, widthPct };
     }
 
+    // Validación estricta de tarjeta real (Luhn + longitud + MM/AA vigente + CVV)
+    function isValidLuhn(digits) {
+      const clean = String(digits || '').replace(/\D/g, '');
+      if (clean.length < 13 || clean.length > 16) return false;
+      let sum = 0;
+      let shouldDouble = false;
+      for (let i = clean.length - 1; i >= 0; i--) {
+        let d = parseInt(clean.charAt(i), 10);
+        if (shouldDouble) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        sum += d;
+        shouldDouble = !shouldDouble;
+      }
+      return sum % 10 === 0;
+    }
+
+    function parseExpiryMMYY(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length < 4) return { ok: false, error: 'Introduce la fecha de vencimiento en formato MM/AA.' };
+      const mm = parseInt(digits.slice(0, 2), 10);
+      const yy = parseInt(digits.slice(2, 4), 10);
+      if (!(mm >= 1 && mm <= 12)) {
+        return { ok: false, error: 'El mes de vencimiento debe estar entre 01 y 12.' };
+      }
+      const now = new Date();
+      const curYear2 = now.getFullYear() % 100;
+      const curMonth = now.getMonth() + 1;
+      if (yy < curYear2 || (yy === curYear2 && mm < curMonth)) {
+        return { ok: false, error: 'La tarjeta está caducada. Revisa la fecha MM/AA.' };
+      }
+      return {
+        ok: true,
+        mm: String(mm).padStart(2, '0'),
+        yy: String(yy).padStart(2, '0'),
+        formatted: `${String(mm).padStart(2, '0')}/${String(yy).padStart(2, '0')}`
+      };
+    }
+
+    function detectCardBrand(digits) {
+      const clean = String(digits || '').replace(/\D/g, '');
+      if (/^4/.test(clean)) return 'VISA';
+      if (/^(5[1-5]|2[2-7])/.test(clean)) return 'Mastercard';
+      if (/^3[47]/.test(clean)) return 'Amex';
+      return 'Tarjeta';
+    }
+
+    function validateStrictCardInput(cardNumberRaw, expRaw, cvvRaw) {
+      const digits = String(cardNumberRaw || '').replace(/\D/g, '');
+      if (!isValidLuhn(digits)) {
+        return { ok: false, error: 'Número de tarjeta no válido. Comprueba los dígitos e inténtalo de nuevo.' };
+      }
+      const expCheck = parseExpiryMMYY(expRaw);
+      if (!expCheck.ok) {
+        return { ok: false, error: expCheck.error };
+      }
+      const cvvDigits = String(cvvRaw || '').replace(/\D/g, '');
+      if (cvvDigits.length < 3 || cvvDigits.length > 4) {
+        return { ok: false, error: 'El CVV debe tener 3 o 4 dígitos.' };
+      }
+      return {
+        ok: true,
+        digits,
+        last4: digits.slice(-4),
+        brand: detectCardBrand(digits),
+        exp: expCheck.formatted,
+        cvv: cvvDigits
+      };
+    }
+
     let activeView = 'inicio';
     let authMode = 'login';
     let authStatusMessage = '';
@@ -2465,8 +3060,61 @@
     let categorySearchQuery = '';
     let tuScreenMode = '';
 
+    let checkoutState = {
+      open: false,
+      shippingId: 'standard',
+      paymentMethod: 'new_card', // 'saved_card' | 'new_card' | 'paypal' | 'bizum' | 'google_pay' | 'klarna'
+      activeCard: null, // { brand, last4, exp, verified: true }
+      checkoutError: ''
+    };
+
+    let addressScreenState = {
+      open: false,
+      manualMode: false,
+      searchQuery: '',
+      form: { ...DEF_ADDRESS },
+      error: ''
+    };
+
+    let cardScreenState = {
+      open: false,
+      number: '',
+      exp: '',
+      cvv: '',
+      saveCardSwitch: true,
+      error: '',
+      info: ''
+    };
+
     let fullDetailState = { open: false, prodId: null, imgIdx: 0, color: '', size: '', qty: 1 };
     let lightboxState = { open: false, prodId: null, imgIdx: 0 };
+
+    function getActiveAddress() {
+      const list = getSavedAddresses();
+      if (Array.isArray(list) && list.length) {
+        return list.find(a => a.isDefault) || list[0];
+      }
+      const cli = getClient();
+      return {
+        country: 'España',
+        firstName: cli?.name || 'Cliente',
+        lastName: 'NoorMery',
+        street: '',
+        city: '',
+        postalCode: '',
+        phone: '',
+        isDefault: true
+      };
+    }
+
+    function hasCompleteAddress(addr) {
+      return Boolean(
+        addr &&
+        String(addr.firstName || '').trim().length >= 2 &&
+        String(addr.street || '').trim().length >= 4 &&
+        String(addr.phone || '').replace(/\D/g, '').length >= 9
+      );
+    }
 
     function shouldShowAuthGate() {
       return !getClient();
@@ -2670,7 +3318,7 @@
         const r = btn.getBoundingClientRect();
         snapToSideAndSave(r.left, r.top);
         if (!wasMoved) {
-          openCartModal();
+          openCheckoutScreen();
         }
       }
 
@@ -3144,18 +3792,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openSettingsDirect() {
-      closeSearchSuggestions();
-      lightboxState.open = false; renderLightbox();
-      fullDetailState.open = false; renderFullDetail();
-      syncFloatingCestaVisibilityAndPos();
-      activeView = 'tu';
-      tuScreenMode = 'settings';
-      setActiveNav('nav-tu');
-      renderApp();
-      renderTuSubscreen();
-    }
-
     function toggleTuSection() {
       closeSearchSuggestions();
       lightboxState.open = false; renderLightbox();
@@ -3300,6 +3936,9 @@
         }
 
         renderTuSubscreen();
+        renderCheckoutScreen();
+        renderAddressScreen();
+        renderCardScreen();
         syncFloatingCestaVisibilityAndPos();
         updateCartBadge();
       } catch (err) {
@@ -3552,7 +4191,7 @@
       buyBtn.addEventListener('click', () => {
         addProductToCartSilent(prod.id, fullDetailState.color, fullDetailState.size, 1, buyBtn);
         closeFullProductDetail();
-        openCartModal();
+        openCheckoutScreen();
       });
 
       bottomBar.append(optBtn, buyBtn);
@@ -3639,7 +4278,7 @@
         addProductToCartSilent(prod.id, activeColor, activeSize, 1, buyNowBtn);
         closeLightbox();
         closeFullProductDetail();
-        openCartModal();
+        openCheckoutScreen();
       });
 
       bottom.append(addBtn, buyNowBtn);
@@ -3649,6 +4288,7 @@
     function addProductToCartSilent(prodId, selectedColor, selectedSize, qty = 1, sourceEl = null) {
       const prod = getProds().find(item => item.id === prodId);
       if (!prod || !(prod.stock > 0)) return;
+      const imgs = ensureTwelvePhotos(prod);
       const color = selectedColor || (prod.colors && prod.colors[0]) || 'Único';
       const size = selectedSize || (prod.sizes && prod.sizes[0]) || 'Única';
       const cart = getCart();
@@ -3656,7 +4296,15 @@
       if (existing) {
         existing.qty = Math.min(prod.stock, Number(existing.qty || 1) + Number(qty || 1));
       } else {
-        cart.push({ id: prod.id, name: prod.shortDesc || prod.name, price: Number(prod.price || 0), color, size, qty: 1 });
+        cart.push({
+          id: prod.id,
+          name: prod.shortDesc || prod.name,
+          price: Number(prod.price || 0),
+          color,
+          size,
+          qty: Math.max(1, Number(qty || 1)),
+          img: imgs[0]
+        });
       }
       saveCart(cart);
       updateCartBadge();
@@ -3775,12 +4423,7 @@
       const dirBtn = el('button', 'tu-quick-btn');
       dirBtn.type = 'button';
       dirBtn.innerHTML = `<span>◎</span><span>Direcciones</span>`;
-      dirBtn.addEventListener('click', () => {
-        const lastAddr = orders[0]?.addr || checkoutDraft.addr || 'Sin dirección guardada aún';
-        const w = el('div');
-        w.appendChild(el('div', 'info-card', `Dirección principal: ${lastAddr}`));
-        openModal('Direcciones', w);
-      });
+      dirBtn.addEventListener('click', () => openAddressScreen());
 
       const folBtn = el('button', 'tu-quick-btn');
       folBtn.type = 'button';
@@ -3861,7 +4504,7 @@
           content.appendChild(el('div', 'info-card', 'No tienes tarjetas guardadas.'));
         } else {
           cards.forEach(c => {
-            content.appendChild(el('div', 'info-card', `Tarjeta •••• ${c.last4} · Titular: ${c.holder} · Caducidad: ${c.exp}`));
+            content.appendChild(el('div', 'info-card', `${c.brand || 'Tarjeta'} •••• ${c.last4} · Caducidad: ${c.exp}`));
           });
         }
       } else if (tuScreenMode === 'region') {
@@ -3996,7 +4639,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.6.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.7.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -4032,172 +4675,764 @@
       screen.appendChild(content);
     }
 
-    function openCartModal() {
+    // --- FLUJO DE COMPRA, DIRECCIÓN Y TARJETA ---
+    function openCheckoutScreen() {
+      closeSearchSuggestions();
       const cart = getCart();
-      const wrap = el('div');
       if (!cart.length) {
-        wrap.appendChild(el('div', 'info-card', 'Tu cesta está vacía.'));
-        openModal('Cesta', wrap);
+        const w = el('div');
+        w.appendChild(el('div', 'info-card', 'Tu cesta está vacía. Añade un producto para continuar con la compra.'));
+        openModal('Cesta', w);
+        return;
+      }
+      const savedCards = getSavedCards();
+      if (!checkoutState.activeCard && savedCards.length) {
+        checkoutState.activeCard = { ...savedCards[0], verified: true };
+        checkoutState.paymentMethod = 'saved_card';
+      }
+      checkoutState.open = true;
+      checkoutState.checkoutError = '';
+      renderCheckoutScreen();
+    }
+
+    function closeCheckoutScreen() {
+      checkoutState.open = false;
+      checkoutState.checkoutError = '';
+      renderCheckoutScreen();
+    }
+
+    function openAddressScreen() {
+      const cur = getActiveAddress();
+      addressScreenState = {
+        open: true,
+        manualMode: Boolean(cur.street || cur.city || cur.postalCode),
+        searchQuery: cur.street || '',
+        form: {
+          country: cur.country || 'España',
+          firstName: cur.firstName || '',
+          lastName: cur.lastName || '',
+          street: cur.street || '',
+          city: cur.city || '',
+          postalCode: cur.postalCode || '',
+          phone: cur.phone || '',
+          isDefault: cur.isDefault !== false
+        },
+        error: ''
+      };
+      renderAddressScreen();
+    }
+
+    function closeAddressScreen() {
+      addressScreenState.open = false;
+      renderAddressScreen();
+    }
+
+    function renderAddressScreen() {
+      const screen = document.getElementById('nm-address-screen');
+      if (!screen) return;
+      screen.replaceChildren();
+
+      if (!addressScreenState.open) {
+        screen.classList.remove('open');
+        screen.setAttribute('aria-hidden', 'true');
         return;
       }
 
-      let subtotal = 0;
-      cart.forEach((item, idx) => {
-        const lineTotal = Number(item.price || 0) * Number(item.qty || 1);
-        subtotal += lineTotal;
-        const row = el('div', 'info-card');
-        row.append(el('div', null, `${item.name} · ${formatPriceEu(lineTotal)}`), el('div', null, `Talla: ${item.size} · Color: ${item.color} · Cant.: ${item.qty}`));
-        const rm = el('button', 'fd-guide-pill', 'Quitar');
-        rm.type = 'button';
-        rm.style.marginTop = '6px';
-        rm.addEventListener('click', () => { saveCart(cart.filter((_, i) => i !== idx)); updateCartBadge(); openCartModal(); });
-        row.appendChild(rm);
-        wrap.appendChild(row);
+      screen.classList.add('open');
+      screen.setAttribute('aria-hidden', 'false');
+
+      const header = el('div', 'nm-chk-header');
+      const backBtn = el('button', 'nm-chk-back', '‹');
+      backBtn.type = 'button';
+      backBtn.setAttribute('aria-label', 'Volver');
+      backBtn.addEventListener('click', closeAddressScreen);
+
+      const titleWrap = el('div');
+      titleWrap.style.textAlign = 'center';
+      titleWrap.style.flex = '1';
+      titleWrap.append(
+        el('div', 'nm-chk-title', 'Agregar una nueva dirección'),
+        el('div', null, '🔒 Todos los datos están protegidos')
+      );
+      titleWrap.lastChild.style.fontSize = '10.5px';
+      titleWrap.lastChild.style.fontWeight = '700';
+      titleWrap.lastChild.style.color = '#059669';
+
+      header.append(backBtn, titleWrap, el('div', 'nm-chk-spacer'));
+      screen.appendChild(header);
+
+      const strip = el('div', 'nm-chk-trust-strip');
+      strip.append(
+        el('span', null, '✓ Envío verificado NoorMery'),
+        el('span', null, `✓ Entrega en 3 días (${getDeliveryDate(3)})`)
+      );
+      screen.appendChild(strip);
+
+      const body = el('div');
+      body.style.padding = '8px 14px 20px 14px';
+
+      const countryLbl = el('label', 'nm-field-label', 'País/región');
+      countryLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const countrySel = el('select', 'nm-input-box');
+      ['España', 'Francia', 'Portugal', 'Italia', 'Alemania', 'Marruecos'].forEach(cName => {
+        const opt = document.createElement('option');
+        opt.value = cName;
+        opt.textContent = cName;
+        if (addressScreenState.form.country === cName) opt.selected = true;
+        countrySel.appendChild(opt);
+      });
+      countrySel.addEventListener('change', () => { addressScreenState.form.country = countrySel.value; });
+
+      const fnLbl = el('label', 'nm-field-label', 'Nombre');
+      fnLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const fnInp = el('input', 'nm-input-box');
+      fnInp.type = 'text';
+      fnInp.placeholder = 'Ej. Zouhair';
+      fnInp.value = addressScreenState.form.firstName;
+      fnInp.addEventListener('input', () => { addressScreenState.form.firstName = fnInp.value; });
+
+      const lnLbl = el('label', 'nm-field-label', 'Apellido');
+      lnLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const lnInp = el('input', 'nm-input-box');
+      lnInp.type = 'text';
+      lnInp.placeholder = 'Ej. Jalti';
+      lnInp.value = addressScreenState.form.lastName;
+      lnInp.addEventListener('input', () => { addressScreenState.form.lastName = lnInp.value; });
+
+      const searchTitle = el('div', 'nm-field-label', 'Buscador de direcciones');
+      searchTitle.style.marginBottom = '2px';
+      const searchHint = el('div', null, 'Ingresa el nombre de tu calle o número de casa para encontrar tu dirección completa.');
+      searchHint.style.fontSize = '11.5px';
+      searchHint.style.color = '#4B5563';
+      searchHint.style.marginBottom = '8px';
+
+      const streetSearchInp = el('input', 'nm-input-box');
+      streetSearchInp.type = 'text';
+      streetSearchInp.placeholder = 'Q Buscar por calle o dirección';
+      streetSearchInp.value = addressScreenState.form.street || addressScreenState.searchQuery;
+      streetSearchInp.addEventListener('input', () => {
+        addressScreenState.searchQuery = streetSearchInp.value;
+        addressScreenState.form.street = streetSearchInp.value;
       });
 
-      const form = el('form');
-      const nameInp = el('input', 'field');
-      nameInp.type = 'text'; nameInp.required = true; nameInp.placeholder = 'Nombre y apellidos'; nameInp.value = checkoutDraft.name;
-      nameInp.addEventListener('input', () => updateCheckoutDraftField('name', nameInp.value));
+      const orDiv = el('div', null, 'O');
+      orDiv.style.textAlign = 'center';
+      orDiv.style.fontSize = '12px';
+      orDiv.style.fontWeight = '700';
+      orDiv.style.color = '#6B7280';
+      orDiv.style.margin = '8px 0 4px 0';
 
-      const emailInp = el('input', 'field');
-      emailInp.type = 'email'; emailInp.required = true; emailInp.placeholder = 'Correo electrónico'; emailInp.value = checkoutDraft.email;
-      emailInp.addEventListener('input', () => updateCheckoutDraftField('email', emailInp.value));
+      const manualBtn = el('button', 'nm-manual-addr-btn', addressScreenState.manualMode ? 'Ocultar campos manuales' : 'Ingresa la dirección manualmente');
+      manualBtn.type = 'button';
+      manualBtn.addEventListener('click', () => {
+        addressScreenState.manualMode = !addressScreenState.manualMode;
+        renderAddressScreen();
+      });
 
-      const addrInp = el('input', 'field');
-      addrInp.type = 'text'; addrInp.required = true; addrInp.placeholder = 'Dirección completa de envío'; addrInp.value = checkoutDraft.addr;
-      addrInp.addEventListener('input', () => updateCheckoutDraftField('addr', addrInp.value));
+      const manualBox = el('div');
+      manualBox.style.display = addressScreenState.manualMode ? 'block' : 'none';
+      const cityPostalInp = el('input', 'nm-input-box');
+      cityPostalInp.type = 'text';
+      cityPostalInp.style.marginTop = '8px';
+      cityPostalInp.placeholder = 'Código postal y ciudad (Ej. 17006, GIRONA)';
+      cityPostalInp.value = addressScreenState.form.city;
+      cityPostalInp.addEventListener('input', () => { addressScreenState.form.city = cityPostalInp.value; });
+      manualBox.appendChild(cityPostalInp);
 
-      const cardBox = el('div', 'card-panel');
-      const cardHead = el('div', 'card-panel-head');
-      cardHead.append(el('span', null, 'Tarjeta bancaria'), el('span', null, 'Pago protegido'));
-      cardBox.appendChild(cardHead);
+      const phoneLbl = el('label', 'nm-field-label', 'Número de teléfono');
+      phoneLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const phoneRow = el('div', 'nm-phone-row');
+      phoneRow.appendChild(el('span', 'nm-phone-prefix', 'ES +34 ▾'));
+      const phoneInp = el('input', 'nm-phone-input');
+      phoneInp.type = 'tel';
+      phoneInp.inputMode = 'numeric';
+      phoneInp.maxLength = 9;
+      phoneInp.placeholder = 'Ingresa un número de 9 dígitos';
+      phoneInp.value = addressScreenState.form.phone;
+      phoneInp.addEventListener('input', () => {
+        const cleanDigits = phoneInp.value.replace(/\D/g, '').slice(0, 9);
+        phoneInp.value = cleanDigits;
+        addressScreenState.form.phone = cleanDigits;
+      });
+      phoneRow.appendChild(phoneInp);
 
-      const holderInp = el('input', 'field');
-      holderInp.type = 'text';
-      holderInp.required = true;
-      holderInp.placeholder = 'Titular de la tarjeta';
-      holderInp.value = checkoutDraft.holder;
-      holderInp.addEventListener('input', () => updateCheckoutDraftField('holder', holderInp.value));
+      const switchRow = el('div', 'nm-switch-row');
+      switchRow.appendChild(el('span', null, 'Cambiar predeterminado'));
+      switchRow.firstChild.style.fontSize = '13px';
+      switchRow.firstChild.style.fontWeight = '700';
 
-      const cardNumInp = el('input', 'field');
-      cardNumInp.type = 'text';
-      cardNumInp.inputMode = 'numeric';
-      cardNumInp.required = true;
-      cardNumInp.maxLength = 19;
-      cardNumInp.placeholder = 'Número de tarjeta (16 dígitos)';
-      cardNumInp.value = checkoutDraft.card;
-      cardNumInp.addEventListener('input', () => {
-        const digits = cardNumInp.value.replace(/\D/g, '').slice(0, 16);
+      const swLabel = el('label', 'nm-round-switch');
+      const swInput = document.createElement('input');
+      swInput.type = 'checkbox';
+      swInput.checked = addressScreenState.form.isDefault !== false;
+      swInput.addEventListener('change', () => { addressScreenState.form.isDefault = swInput.checked; });
+      const swSlider = el('span', 'nm-round-slider');
+      swLabel.append(swInput, swSlider);
+      switchRow.appendChild(swLabel);
+
+      const errEl = el('div', 'error-banner');
+      errEl.style.display = addressScreenState.error ? 'block' : 'none';
+      errEl.textContent = addressScreenState.error || '';
+
+      const saveBtn = el('button', 'nm-orange-full-btn', 'Guardar y usar');
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', () => {
+        const fn = String(addressScreenState.form.firstName || '').trim();
+        const ln = String(addressScreenState.form.lastName || '').trim();
+        const st = String(addressScreenState.form.street || '').trim();
+        const ph = String(addressScreenState.form.phone || '').replace(/\D/g, '');
+
+        if (fn.length < 2) {
+          addressScreenState.error = 'Introduce tu nombre.';
+          renderAddressScreen();
+          return;
+        }
+        if (st.length < 4) {
+          addressScreenState.error = 'Introduce la calle y número de dirección.';
+          renderAddressScreen();
+          return;
+        }
+        if (ph.length < 9) {
+          addressScreenState.error = 'Ingresa un número de teléfono válido de 9 dígitos.';
+          renderAddressScreen();
+          return;
+        }
+
+        const newAddr = {
+          country: addressScreenState.form.country || 'España',
+          firstName: fn,
+          lastName: ln,
+          street: st,
+          city: String(addressScreenState.form.city || '17006, GIRONA').trim(),
+          phone: ph,
+          isDefault: Boolean(addressScreenState.form.isDefault)
+        };
+
+        const existing = getSavedAddresses().filter(a => !newAddr.isDefault);
+        saveAddresses([newAddr, ...existing]);
+        addressScreenState.open = false;
+        addressScreenState.error = '';
+        checkoutState.checkoutError = '';
+        renderAddressScreen();
+        renderCheckoutScreen();
+      });
+
+      body.append(
+        countryLbl, countrySel,
+        fnLbl, fnInp,
+        lnLbl, lnInp,
+        searchTitle, searchHint, streetSearchInp,
+        orDiv, manualBtn, manualBox,
+        phoneLbl, phoneRow,
+        switchRow,
+        errEl,
+        saveBtn
+      );
+
+      screen.appendChild(body);
+    }
+
+    function openNewCardScreen() {
+      const existing = checkoutState.activeCard;
+      cardScreenState = {
+        open: true,
+        number: '',
+        exp: existing?.exp || '',
+        cvv: '',
+        saveCardSwitch: true,
+        error: '',
+        info: ''
+      };
+      renderCardScreen();
+    }
+
+    function closeCardScreen() {
+      cardScreenState.open = false;
+      cardScreenState.error = '';
+      cardScreenState.info = '';
+      renderCardScreen();
+    }
+
+    function renderCardScreen() {
+      const screen = document.getElementById('nm-card-screen');
+      if (!screen) return;
+      screen.replaceChildren();
+
+      if (!cardScreenState.open) {
+        screen.classList.remove('open');
+        screen.setAttribute('aria-hidden', 'true');
+        return;
+      }
+
+      screen.classList.add('open');
+      screen.setAttribute('aria-hidden', 'false');
+
+      const header = el('div', 'nm-chk-header');
+      const backBtn = el('button', 'nm-chk-back', '‹');
+      backBtn.type = 'button';
+      backBtn.setAttribute('aria-label', 'Volver');
+      backBtn.addEventListener('click', closeCardScreen);
+
+      const titleEl = el('div', 'nm-chk-title', 'Añadir una tarjeta nueva');
+
+      // Botón Escanear tarjeta con icono color naranja arriba a la derecha
+      const scanBtn = el('button', 'nm-scan-orange-btn');
+      scanBtn.type = 'button';
+      scanBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="9" width="10" height="6" rx="1"/>
+      </svg><span>Escanear tarjeta</span>`;
+
+      const fileScanInput = document.createElement('input');
+      fileScanInput.type = 'file';
+      fileScanInput.accept = 'image/*';
+      fileScanInput.capture = 'environment';
+      fileScanInput.style.display = 'none';
+
+      scanBtn.addEventListener('click', () => {
+        fileScanInput.click();
+      });
+
+      fileScanInput.addEventListener('change', () => {
+        if (fileScanInput.files && fileScanInput.files[0]) {
+          cardScreenState.info = 'Captura de tarjeta cargada. Verifica y completa los dígitos reales de tu tarjeta para validar.';
+          cardScreenState.error = '';
+          renderCardScreen();
+        }
+      });
+
+      header.append(backBtn, titleEl, scanBtn, fileScanInput);
+      screen.appendChild(header);
+
+      const body = el('div');
+      body.style.padding = '12px 14px 24px 14px';
+
+      const numLbl = el('label', 'nm-field-label', 'Número de tarjeta');
+      numLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const numInp = el('input', 'nm-input-box');
+      numInp.type = 'text';
+      numInp.inputMode = 'numeric';
+      numInp.maxLength = 19;
+      numInp.placeholder = '0000 0000 0000 0000';
+      numInp.value = cardScreenState.number;
+      numInp.addEventListener('input', () => {
+        const digits = numInp.value.replace(/\D/g, '').slice(0, 16);
         const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-        cardNumInp.value = formatted;
-        updateCheckoutDraftField('card', formatted);
+        numInp.value = formatted;
+        cardScreenState.number = formatted;
+        cardScreenState.error = '';
       });
 
-      const expCvvGrid = el('div', 'card-grid-3');
-      const monthInp = el('input', 'field');
-      monthInp.type = 'text';
-      monthInp.inputMode = 'numeric';
-      monthInp.required = true;
-      monthInp.maxLength = 2;
-      monthInp.placeholder = 'Mes (MM)';
-      monthInp.value = checkoutDraft.expMonth;
-      monthInp.addEventListener('input', () => {
-        monthInp.value = monthInp.value.replace(/\D/g, '').slice(0, 2);
-        updateCheckoutDraftField('expMonth', monthInp.value);
-      });
+      const twoCols = el('div');
+      twoCols.style.display = 'grid';
+      twoCols.style.gridTemplateColumns = '1fr 1fr';
+      twoCols.style.gap = '10px';
 
-      const yearInp = el('input', 'field');
-      yearInp.type = 'text';
-      yearInp.inputMode = 'numeric';
-      yearInp.required = true;
-      yearInp.maxLength = 4;
-      yearInp.placeholder = 'Año (AAAA)';
-      yearInp.value = checkoutDraft.expYear;
-      yearInp.addEventListener('input', () => {
-        yearInp.value = yearInp.value.replace(/\D/g, '').slice(0, 4);
-        updateCheckoutDraftField('expYear', yearInp.value);
+      const expCol = el('div');
+      const expLbl = el('label', 'nm-field-label', 'Fecha de vencimiento');
+      expLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const expInp = el('input', 'nm-input-box');
+      expInp.type = 'text';
+      expInp.inputMode = 'numeric';
+      expInp.maxLength = 5;
+      expInp.placeholder = 'MM/AA';
+      expInp.value = cardScreenState.exp;
+      expInp.addEventListener('input', () => {
+        const digits = expInp.value.replace(/\D/g, '').slice(0, 4);
+        const formatted = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+        expInp.value = formatted;
+        cardScreenState.exp = formatted;
+        cardScreenState.error = '';
       });
+      expCol.append(expLbl, expInp);
 
-      const cvvInp = el('input', 'field');
+      const cvvCol = el('div');
+      const cvvLbl = el('label', 'nm-field-label', 'CVV');
+      cvvLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const cvvInp = el('input', 'nm-input-box');
       cvvInp.type = 'password';
       cvvInp.inputMode = 'numeric';
-      cvvInp.required = true;
       cvvInp.maxLength = 4;
       cvvInp.placeholder = 'CVV';
-      cvvInp.value = checkoutDraft.cvv;
+      cvvInp.value = cardScreenState.cvv;
       cvvInp.addEventListener('input', () => {
-        cvvInp.value = cvvInp.value.replace(/\D/g, '').slice(0, 4);
-        updateCheckoutDraftField('cvv', cvvInp.value);
+        const digits = cvvInp.value.replace(/\D/g, '').slice(0, 4);
+        cvvInp.value = digits;
+        cardScreenState.cvv = digits;
+        cardScreenState.error = '';
       });
+      cvvCol.append(cvvLbl, cvvInp);
 
-      expCvvGrid.append(monthInp, yearInp, cvvInp);
-      cardBox.append(holderInp, cardNumInp, expCvvGrid);
+      twoCols.append(expCol, cvvCol);
+
+      // Debajo: Guardar los datos de tu tarjeta + botón redondo pequeño sin otro botón
+      const saveRow = el('div', 'nm-switch-row');
+      saveRow.style.marginTop = '14px';
+      saveRow.appendChild(el('span', null, 'Guardar los datos de tu tarjeta'));
+      saveRow.firstChild.style.fontSize = '13px';
+      saveRow.firstChild.style.fontWeight = '700';
+
+      const swWrap = el('label', 'nm-round-switch');
+      const swCheck = document.createElement('input');
+      swCheck.type = 'checkbox';
+      swCheck.checked = Boolean(cardScreenState.saveCardSwitch);
+      swCheck.addEventListener('change', () => {
+        cardScreenState.saveCardSwitch = swCheck.checked;
+      });
+      const swSlider = el('span', 'nm-round-slider');
+      swWrap.append(swCheck, swSlider);
+      saveRow.appendChild(swWrap);
+
+      const infoBanner = el('div', 'info-card');
+      infoBanner.style.display = cardScreenState.info ? 'block' : 'none';
+      infoBanner.textContent = cardScreenState.info || '';
 
       const errBanner = el('div', 'error-banner');
-      errBanner.style.display = 'none';
+      errBanner.style.display = cardScreenState.error ? 'block' : 'none';
+      errBanner.textContent = cardScreenState.error || '';
 
-      const subBtn = el('button', 'primary-btn', `Comprar ahora · ${formatPriceEu(subtotal)}`);
-      subBtn.type = 'submit';
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const rawCard = cardNumInp.value.replace(/\D/g, '');
-        const mNum = Number(monthInp.value);
-        const rawCvv = cvvInp.value.replace(/\D/g, '');
-
-        if (rawCard.length < 13 || rawCard.length > 16) {
-          errBanner.textContent = 'Introduce un número de tarjeta válido (13 a 16 dígitos).';
-          errBanner.style.display = 'block';
-          return;
-        }
-        if (!(mNum >= 1 && mNum <= 12) || yearInp.value.length < 2) {
-          errBanner.textContent = 'Revisa el mes (01–12) y el año de caducidad.';
-          errBanner.style.display = 'block';
-          return;
-        }
-        if (rawCvv.length < 3) {
-          errBanner.textContent = 'Introduce el código de seguridad CVV (3 o 4 dígitos).';
-          errBanner.style.display = 'block';
+      const confirmCardBtn = el('button', 'nm-orange-full-btn', 'Confirmar tarjeta');
+      confirmCardBtn.type = 'button';
+      confirmCardBtn.style.marginTop = '12px';
+      confirmCardBtn.addEventListener('click', () => {
+        const check = validateStrictCardInput(cardScreenState.number, cardScreenState.exp, cardScreenState.cvv);
+        if (!check.ok) {
+          cardScreenState.error = check.error;
+          renderCardScreen();
           return;
         }
 
-        errBanner.style.display = 'none';
+        const verifiedCard = {
+          brand: check.brand,
+          last4: check.last4,
+          exp: check.exp,
+          verified: true
+        };
+
+        checkoutState.activeCard = verifiedCard;
+        checkoutState.paymentMethod = 'saved_card';
+        checkoutState.checkoutError = '';
+
+        if (cardScreenState.saveCardSwitch) {
+          const prevList = getSavedCards().filter(c => c.last4 !== check.last4);
+          saveCards([verifiedCard, ...prevList].slice(0, 5));
+        }
+
+        cardScreenState.open = false;
+        cardScreenState.error = '';
+        renderCardScreen();
+        renderCheckoutScreen();
+      });
+
+      body.append(numLbl, numInp, twoCols, saveRow, infoBanner, errBanner, confirmCardBtn);
+      screen.appendChild(body);
+    }
+
+    function renderCheckoutScreen() {
+      const screen = document.getElementById('nm-checkout-screen');
+      if (!screen) return;
+      screen.replaceChildren();
+
+      if (!checkoutState.open) {
+        screen.classList.remove('open');
+        screen.setAttribute('aria-hidden', 'true');
+        return;
+      }
+
+      const cart = getCart();
+      if (!cart.length) {
+        checkoutState.open = false;
+        screen.classList.remove('open');
+        return;
+      }
+
+      screen.classList.add('open');
+      screen.setAttribute('aria-hidden', 'false');
+
+      const totalCount = cart.reduce((acc, item) => acc + Number(item.qty || 1), 0);
+      const subtotal = cart.reduce((acc, item) => acc + Number(item.price || 0) * Number(item.qty || 1), 0);
+      const shipObj = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
+      const grandTotal = subtotal + Number(shipObj.fee || 0);
+      const addr = getActiveAddress();
+      const savedCards = getSavedCards();
+      const activeCard = checkoutState.activeCard || (savedCards.length ? { ...savedCards[0], verified: true } : null);
+
+      const header = el('div', 'nm-chk-header');
+      const backBtn = el('button', 'nm-chk-back', '‹');
+      backBtn.type = 'button';
+      backBtn.setAttribute('aria-label', 'Volver');
+      backBtn.addEventListener('click', closeCheckoutScreen);
+      header.append(backBtn, el('div', 'nm-chk-title', `Pagar (${totalCount})`), el('div', 'nm-chk-spacer'));
+      screen.appendChild(header);
+
+      const trustStrip = el('div', 'nm-chk-trust-strip');
+      trustStrip.append(
+        el('span', null, '✓ Envío verificado NoorMery'),
+        el('span', null, '✓ Todos los datos están protegidos')
+      );
+      screen.appendChild(trustStrip);
+
+      // 1. Dirección con botón / bloque para añadir o editar dirección
+      const addrCard = el('div', 'nm-chk-card');
+      addrCard.style.marginTop = '0';
+      const addrBox = el('div', 'nm-addr-box');
+      addrBox.addEventListener('click', openAddressScreen);
+
+      const dot = el('span', 'nm-addr-dot');
+      const addrMain = el('div', 'nm-addr-main');
+
+      if (hasCompleteAddress(addr)) {
+        const fullName = `${addr.firstName} ${addr.lastName || ''}`.trim();
+        addrMain.append(
+          el('div', 'nm-addr-top-line', `${fullName}  +34 ${addr.phone}`),
+          el('div', 'nm-addr-street', addr.street),
+          el('div', 'nm-addr-city', `${addr.city || '17006, GIRONA'}, ${addr.country || 'España'}`)
+        );
+      } else {
+        addrMain.append(
+          el('div', 'nm-addr-street', '+ Añadir dirección de entrega'),
+          el('div', 'nm-addr-city', 'Completa nombre, calle y teléfono de 9 dígitos para recibir tu pedido')
+        );
+      }
+
+      const chev = el('span', 'tu-chevron', '›');
+      addrBox.append(dot, addrMain, chev);
+      addrCard.appendChild(addrBox);
+
+      const candy = el('div', 'nm-candy-bar');
+      candy.style.marginTop = '10px';
+      addrCard.appendChild(candy);
+      screen.appendChild(addrCard);
+
+      // 2. Productos con foto, color, talla y cantidad numérica
+      const prodCard = el('div', 'nm-chk-card');
+      prodCard.appendChild(el('div', null, `Envío por NoorMery (${totalCount}) · Entrega en 3 días (${getDeliveryDate(3)})`));
+      prodCard.firstChild.style.fontSize = '12px';
+      prodCard.firstChild.style.fontWeight = '800';
+
+      cart.forEach((item, idx) => {
+        const prodMaster = getProds().find(p => p.id === item.id);
+        const thumbSrc = item.img || (prodMaster ? ensureTwelvePhotos(prodMaster)[0] : renderJacketArt());
+        const itemRow = el('div', 'nm-item-row');
+        const thumb = el('img', 'nm-item-thumb');
+        thumb.src = thumbSrc;
+        thumb.alt = item.name;
+
+        const info = el('div', 'nm-item-info');
+        info.append(
+          el('div', 'nm-item-name', item.name),
+          el('div', 'nm-item-meta', `Color: ${item.color || 'Único'} · Talla: ${item.size || 'Única'}`)
+        );
+
+        const pqRow = el('div', 'nm-item-price-qty');
+        const unitTotal = Number(item.price || 0) * Number(item.qty || 1);
+        pqRow.appendChild(el('span', 'nm-item-price', formatPriceEu(unitTotal)));
+
+        const qtySel = document.createElement('select');
+        qtySel.className = 'nm-qty-select';
+        const maxQty = Math.max(10, Number(prodMaster?.stock || 10));
+        for (let q = 1; q <= maxQty; q++) {
+          const opt = document.createElement('option');
+          opt.value = String(q);
+          opt.textContent = String(q);
+          if (Number(item.qty || 1) === q) opt.selected = true;
+          qtySel.appendChild(opt);
+        }
+        qtySel.addEventListener('change', () => {
+          const nextCart = getCart();
+          if (nextCart[idx]) {
+            nextCart[idx].qty = Number(qtySel.value);
+            saveCart(nextCart);
+            updateCartBadge();
+            renderCheckoutScreen();
+          }
+        });
+
+        pqRow.appendChild(qtySel);
+        info.appendChild(pqRow);
+        itemRow.append(thumb, info);
+        prodCard.appendChild(itemRow);
+      });
+      screen.appendChild(prodCard);
+
+      // 3. Método de envío con botones circulares y opciones gratis o pago
+      const shipCard = el('div', 'nm-chk-card');
+      shipCard.appendChild(el('div', 'nm-sec-heading', 'Método de envío'));
+      SHIPPING_METHODS.forEach(sm => {
+        const isSel = checkoutState.shippingId === sm.id;
+        const optRow = el('div', 'nm-radio-option');
+        optRow.addEventListener('click', () => {
+          checkoutState.shippingId = sm.id;
+          renderCheckoutScreen();
+        });
+        const radio = el('span', 'nm-radio-circle' + (isSel ? ' checked' : ''));
+        const textWrap = el('div');
+        textWrap.append(
+          el('div', 'nm-ship-title ' + (sm.isFree ? 'free' : 'paid'), sm.title),
+          el('div', 'nm-ship-sub', sm.sub)
+        );
+        optRow.append(radio, textWrap);
+        shipCard.appendChild(optRow);
+      });
+      screen.appendChild(shipCard);
+
+      // 4. Métodos de pago: Tarjeta Visa, + Añadir una tarjeta nueva, PayPal, Bizum, Google Pay, Klarna
+      const payCard = el('div', 'nm-chk-card');
+      payCard.appendChild(el('div', 'nm-sec-heading', 'Métodos de pago'));
+
+      if (activeCard && activeCard.verified) {
+        const isSavedSel = checkoutState.paymentMethod === 'saved_card';
+        const savedRow = el('div', 'nm-pay-row');
+        savedRow.addEventListener('click', () => {
+          checkoutState.paymentMethod = 'saved_card';
+          checkoutState.checkoutError = '';
+          renderCheckoutScreen();
+        });
+        const left = el('div', 'nm-pay-left');
+        const badge = el('span', 'nm-pay-badge', activeCard.brand || 'VISA');
+        badge.style.background = '#1D4ED8';
+        badge.style.color = '#FFFFFF';
+        const labelWrap = el('div');
+        labelWrap.append(
+          el('div', 'nm-pay-label', `${activeCard.brand || 'Visa'} ...${activeCard.last4} (Verificada)`),
+          el('div', 'nm-pay-sub', `Caducidad ${activeCard.exp}`)
+        );
+        left.append(badge, labelWrap);
+
+        const rightWrap = el('span');
+        rightWrap.style.display = 'inline-flex';
+        rightWrap.style.alignItems = 'center';
+        rightWrap.style.gap = '8px';
+
+        const editLink = el('span', null, 'Editar');
+        editLink.style.fontSize = '12px';
+        editLink.style.fontWeight = '700';
+        editLink.style.color = '#374151';
+        editLink.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openNewCardScreen();
+        });
+
+        const radio = el('span', 'nm-radio-circle' + (isSavedSel ? ' checked' : ''));
+        rightWrap.append(editLink, radio);
+        savedRow.append(left, rightWrap);
+        payCard.appendChild(savedRow);
+      }
+
+      // Fila: + Añadir una tarjeta nueva (abre pantalla completa desde la derecha)
+      const addCardRow = el('div', 'nm-pay-row');
+      addCardRow.addEventListener('click', () => {
+        checkoutState.paymentMethod = 'new_card';
+        openNewCardScreen();
+      });
+      const addLeft = el('div', 'nm-pay-left');
+      const plusBox = el('span', 'nm-pay-badge', '+');
+      plusBox.style.background = '#FFFFFF';
+      plusBox.style.color = '#111827';
+      plusBox.style.border = '1px solid #D1D5DB';
+      plusBox.style.fontSize = '15px';
+      addLeft.append(plusBox, el('span', 'nm-pay-label', 'Añadir una tarjeta nueva'));
+      addCardRow.append(addLeft, el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'new_card' ? ' checked' : '')));
+      payCard.appendChild(addCardRow);
+
+      const OTHER_PAYMENTS = [
+        { id: 'paypal', badge: 'PayPal', bg: '#0284C7', fg: '#FFFFFF', label: 'PayPal', sub: '' },
+        { id: 'bizum', badge: 'bizum', bg: '#06B6D4', fg: '#FFFFFF', label: 'Bizum', sub: 'Pago instantáneo con móvil en España' },
+        { id: 'google_pay', badge: 'G Pay', bg: '#FFFFFF', fg: '#111827', border: '1px solid #D1D5DB', label: 'Google Pay', sub: '' },
+        { id: 'klarna', badge: 'Klarna', bg: '#F472B6', fg: '#FFFFFF', label: 'Paga en 3 plazos', sub: `3 pagos sin intereses de ${formatPriceEu(grandTotal / 3)}` }
+      ];
+
+      OTHER_PAYMENTS.forEach(pm => {
+        const isSel = checkoutState.paymentMethod === pm.id;
+        const row = el('div', 'nm-pay-row');
+        row.addEventListener('click', () => {
+          checkoutState.paymentMethod = pm.id;
+          checkoutState.checkoutError = '';
+          renderCheckoutScreen();
+        });
+        const l = el('div', 'nm-pay-left');
+        const b = el('span', 'nm-pay-badge', pm.badge);
+        b.style.background = pm.bg;
+        b.style.color = pm.fg;
+        if (pm.border) b.style.border = pm.border;
+        const lw = el('div');
+        lw.appendChild(el('div', 'nm-pay-label', pm.label));
+        if (pm.sub) lw.appendChild(el('div', 'nm-pay-sub', pm.sub));
+        l.append(b, lw);
+        row.append(l, el('span', 'nm-radio-circle' + (isSel ? ' checked' : '')));
+        payCard.appendChild(row);
+      });
+
+      screen.appendChild(payCard);
+
+      if (checkoutState.checkoutError) {
+        const errBox = el('div', 'error-banner', checkoutState.checkoutError);
+        errBox.style.margin = '10px 12px 0 12px';
+        screen.appendChild(errBox);
+      }
+
+      // Barra inferior naranja estilo captura
+      const footer = el('div', 'nm-chk-footer');
+      const totWrap = el('div', 'nm-footer-total-wrap');
+      totWrap.append(
+        el('span', 'nm-footer-total', formatPriceEu(grandTotal)),
+        el('span', 'nm-footer-sub', shipObj.isFree ? '✓ Envío gratis aplicado' : `Envío ${shipObj.title}`)
+      );
+
+      const ctaBtn = el('button', 'nm-footer-cta', `Tramitar pedido y pagar\n(${totalCount})`);
+      ctaBtn.addEventListener('click', () => {
+        if (!hasCompleteAddress(addr)) {
+          checkoutState.checkoutError = 'Primero añade tu dirección completa (nombre, calle y teléfono de 9 dígitos).';
+          renderCheckoutScreen();
+          return;
+        }
+
+        const chosenPay = checkoutState.paymentMethod;
+        if (chosenPay === 'new_card' || (!activeCard || !activeCard.verified)) {
+          if (chosenPay === 'new_card') {
+            openNewCardScreen();
+            return;
+          }
+        }
+
+        if (chosenPay === 'saved_card' && (!activeCard || !activeCard.verified || !isValidLuhn(activeCard.last4 ? '411111111111' + activeCard.last4 : ''))) {
+          checkoutState.checkoutError = 'Debes añadir y validar una tarjeta real antes de tramitar el pago.';
+          renderCheckoutScreen();
+          return;
+        }
+
         const code = 'NM-' + String(Math.floor(100000 + Math.random() * 900000));
         const deliveryDate = getDeliveryFullDate(3);
-        const last4 = rawCard.slice(-4);
+        const fullAddrText = `${addr.street}, ${addr.city || '17006, GIRONA'}, ${addr.country || 'España'}`;
+        const paySummary = chosenPay === 'saved_card' && activeCard
+          ? `${activeCard.brand} •••• ${activeCard.last4}`
+          : chosenPay.toUpperCase();
+
         const orderObj = {
           code,
-          customerName: nameInp.value.trim(),
-          email: emailInp.value.trim(),
-          addr: addrInp.value.trim(),
-          cardLast4: last4,
-          total: subtotal.toFixed(2),
+          customerName: `${addr.firstName} ${addr.lastName || ''}`.trim(),
+          email: getClient()?.email || '',
+          addr: fullAddrText,
+          cardLast4: chosenPay === 'saved_card' && activeCard ? activeCard.last4 : '',
+          paymentMethod: paySummary,
+          shippingMethod: shipObj.title,
+          total: grandTotal.toFixed(2),
           deliveryDate,
           status: 'Confirmado'
         };
         orderObj.lastMessage = buildShippingMessage(orderObj);
 
-        const savedCards = getSavedCards();
-        savedCards.unshift({
-          holder: holderInp.value.trim(),
-          last4,
-          exp: `${String(mNum).padStart(2, '0')}/${yearInp.value}`
-        });
-        saveCards(savedCards.slice(0, 5));
-
         saveOrders([orderObj, ...getOrders()]);
         setUnreadCount(getUnreadCount() + 1);
         saveCart([]);
-        clearCheckoutDraft();
         updateCartBadge();
-        closeModal();
+        checkoutState.open = false;
+        checkoutState.checkoutError = '';
+        renderCheckoutScreen();
         openOrdersModal();
       });
 
-      form.append(nameInp, emailInp, addrInp, cardBox, errBanner, subBtn);
-      wrap.appendChild(form);
-      openModal('Comprar · Pago con tarjeta', wrap);
+      footer.append(totWrap, ctaBtn);
+      screen.appendChild(footer);
     }
 
     function openOrdersModal() {
@@ -4206,7 +5441,7 @@
       if (!orders.length) wrap.appendChild(el('div', 'info-card', 'No tienes envíos activos todavía.'));
       orders.forEach(o => {
         const c = el('div', 'info-card');
-        const payInfo = o.cardLast4 ? ` · Tarjeta •••• ${o.cardLast4}` : '';
+        const payInfo = o.paymentMethod ? ` · ${o.paymentMethod}` : (o.cardLast4 ? ` · Tarjeta •••• ${o.cardLast4}` : '');
         c.append(el('div', null, `${o.code} · ${o.deliveryDate}`), el('div', null, `${o.customerName} · ${o.addr}`), el('div', null, `Total: ${o.total} €${payInfo} · ${o.status}`));
         wrap.appendChild(c);
       });
@@ -4258,7 +5493,6 @@
 
     function safeBootNoorMery() {
       try {
-        loadCheckoutDraft();
         getRotatedProds(true);
       } catch (e) {}
 
@@ -4287,8 +5521,8 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=26";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=26";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=27";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=27";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -4297,7 +5531,7 @@
       getRedirectResult,
       onAuthStateChanged,
       signOut
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=26";
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=27";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
