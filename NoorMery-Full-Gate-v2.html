@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=23-cesta-visible-chrome" />
+  <meta name="nm-version" content="v=24-cesta-lateral-expansible" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -958,26 +958,36 @@
       line-height: 1.15;
     }
 
+    /* Botón de cesta compacto moderno, pegado solo a los laterales */
     .floating-cesta-btn {
       position: fixed;
-      right: 14px;
-      bottom: 76px;
+      right: 10px;
+      top: 56%;
       z-index: 96;
-      width: 68px;
-      height: 68px;
+      width: 54px;
+      height: 54px;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #FFFFFF;
-      border: 2px solid #16A34A;
-      border-radius: 50%;
-      padding: 4px;
-      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.25);
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid #16A34A;
+      border-radius: 18px;
+      padding: 3px;
+      box-shadow: 0 8px 20px rgba(9, 9, 11, 0.14), 0 0 0 2px rgba(22, 163, 74, 0.12);
       cursor: grab;
       user-select: none;
       touch-action: none;
       text-align: center;
+      transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease;
+    }
+
+    .floating-cesta-btn.dragging {
+      transition: none;
+      cursor: grabbing;
+      transform: scale(1.06);
     }
 
     .floating-cesta-btn.visible {
@@ -989,10 +999,10 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      color: #16A34A;
-      font-size: 9px;
+      color: #09090B;
+      font-size: 8px;
       font-weight: 800;
-      line-height: 1.05;
+      line-height: 1;
     }
 
     .fcb-badge {
@@ -1000,21 +1010,21 @@
       color: #FFFFFF;
       border-radius: 999px;
       padding: 1px 4px;
-      font-size: 8px;
+      font-size: 7.5px;
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
     .fcb-sub {
-      margin-top: 2px;
       background: #16A34A;
       color: #FFFFFF;
-      font-size: 7.2px;
-      font-weight: 700;
-      padding: 1.5px 5px;
+      font-size: 6.2px;
+      font-weight: 800;
+      padding: 1.5px 4px;
       border-radius: 999px;
-      line-height: 1.1;
+      line-height: 1;
       white-space: nowrap;
+      letter-spacing: -0.02em;
     }
 
     .lightbox-modal {
@@ -1582,7 +1592,7 @@
       align-items: center;
       justify-content: center;
       z-index: 100;
-      padding: 14px;
+      padding: 0;
     }
 
     .modal.open {
@@ -1590,16 +1600,32 @@
     }
 
     .modal-box {
-      width: 100%;
-      max-width: 450px;
-      max-height: 90vh;
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
       overflow-y: auto;
       background: #FFFFFF;
       color: #09090B;
-      border: 1px solid #E4E4E7;
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 24px 48px rgba(9, 9, 11, 0.18);
+      border: none;
+      border-radius: 0;
+      padding: 16px 14px 28px 14px;
+      box-shadow: none;
+      opacity: 0;
+      transform: scale(0.18);
+      transform-origin: var(--origin-x, 85%) var(--origin-y, 60%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .modal.open .modal-box {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .modal.closing .modal-box {
+      opacity: 0;
+      transform: scale(0.18);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.16s ease;
     }
 
     .modal-head {
@@ -1607,10 +1633,16 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      position: sticky;
+      top: 0;
+      background: #FFFFFF;
+      padding: 4px 0 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+      z-index: 5;
     }
 
     .modal-title {
-      font-size: 15.5px;
+      font-size: 16px;
       font-weight: 800;
     }
 
@@ -1618,10 +1650,10 @@
       background: #F4F4F5;
       color: #09090B;
       border: none;
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: 999px;
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1803,7 +1835,7 @@
 
   <div id="floating-cesta-btn" class="floating-cesta-btn" role="button" tabindex="0" aria-label="Cesta Envío gratis">
     <div class="fcb-top">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="9" cy="21" r="1"></circle>
         <circle cx="20" cy="21" r="1"></circle>
         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -1853,14 +1885,14 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v23_cesta_chrome',
+      prods: 'noormery_gate_prods_v24_cesta_lateral',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
       users: 'noormery_gate_users_v1',
       unreadMsgs: 'noormery_gate_unread_v1',
       checkoutDraft: 'noormery_gate_draft_v1',
-      cestaPos: 'noormery_gate_cesta_pos_v23',
+      cestaPos: 'noormery_gate_cesta_pos_v24',
       settings: 'noormery_gate_settings_v1',
       cards: 'noormery_gate_cards_v1'
     };
@@ -2509,38 +2541,64 @@
       if (fcbBadge) fcbBadge.textContent = String(totalItems);
     }
 
+    /* Botón de cesta: movimiento libre vertical en el eje Y, pero pegado únicamente a los laterales (izquierda o derecha) */
     const cestaDragState = { dragging: false, moved: false, startX: 0, startY: 0, origLeft: 0, origTop: 0 };
 
-    function applyCestaPosition(left, top) {
+    function getSideBounds() {
+      const btn = document.getElementById('floating-cesta-btn');
+      const size = btn ? (btn.getBoundingClientRect().width || 54) : 54;
+      const sideMargin = 10;
+      const leftEdge = sideMargin;
+      const rightEdge = Math.max(leftEdge, window.innerWidth - size - sideMargin);
+      const minTop = Math.max(70, Math.round(window.innerHeight * 0.16));
+      const maxTop = Math.max(minTop + 20, Math.round(window.innerHeight * 0.82) - size);
+      return { size, leftEdge, rightEdge, minTop, maxTop };
+    }
+
+    function snapToSideAndSave(rawLeft, rawTop) {
       const btn = document.getElementById('floating-cesta-btn');
       if (!btn) return;
-      const rect = btn.getBoundingClientRect();
-      const clampedX = Math.min(Math.max(8, left), Math.max(8, window.innerWidth - (rect.width || 68) - 8));
-      const clampedY = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - (rect.height || 68) - 68));
-      btn.style.left = clampedX + 'px';
+      const { size, leftEdge, rightEdge, minTop, maxTop } = getSideBounds();
+      const clampedY = Math.min(Math.max(minTop, rawTop), maxTop);
+      const centerX = rawLeft + size / 2;
+      const snappedX = centerX < window.innerWidth / 2 ? leftEdge : rightEdge;
+
+      btn.style.left = snappedX + 'px';
       btn.style.top = clampedY + 'px';
       btn.style.right = 'auto';
       btn.style.bottom = 'auto';
-      save(DB.cestaPos, { left: clampedX, top: clampedY });
+      save(DB.cestaPos, { left: snappedX, top: clampedY });
     }
 
     function loadCestaPosition() {
       const saved = load(DB.cestaPos, null);
       const btn = document.getElementById('floating-cesta-btn');
       if (!btn) return;
+      const { leftEdge, rightEdge, minTop, maxTop } = getSideBounds();
       if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
-        const maxTop = Math.max(8, window.innerHeight - 136);
-        const safeTop = Math.min(saved.top, maxTop);
-        btn.style.left = saved.left + 'px';
-        btn.style.top = safeTop + 'px';
+        const safeX = saved.left < window.innerWidth / 2 ? leftEdge : rightEdge;
+        const safeY = Math.min(Math.max(minTop, saved.top), maxTop);
+        btn.style.left = safeX + 'px';
+        btn.style.top = safeY + 'px';
         btn.style.right = 'auto';
         btn.style.bottom = 'auto';
       } else {
-        btn.style.left = 'auto';
-        btn.style.top = 'auto';
-        btn.style.right = '14px';
-        btn.style.bottom = '76px';
+        btn.style.left = rightEdge + 'px';
+        btn.style.top = Math.min(maxTop, Math.round(window.innerHeight * 0.56)) + 'px';
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
       }
+    }
+
+    function getCestaCenterOrigin() {
+      const btn = document.getElementById('floating-cesta-btn');
+      if (btn && btn.classList.contains('visible')) {
+        const r = btn.getBoundingClientRect();
+        const cx = Math.round(r.left + r.width / 2);
+        const cy = Math.round(r.top + r.height / 2);
+        return { x: `${cx}px`, y: `${cy}px` };
+      }
+      return { x: `${Math.round(window.innerWidth * 0.88)}px`, y: `${Math.round(window.innerHeight * 0.56)}px` };
     }
 
     function syncFloatingCestaVisibilityAndPos() {
@@ -2555,6 +2613,7 @@
     function initDraggableCestaButton() {
       const btn = document.getElementById('floating-cesta-btn');
       if (!btn) return;
+
       function beginDrag(x, y) {
         const r = btn.getBoundingClientRect();
         cestaDragState.dragging = true;
@@ -2563,29 +2622,47 @@
         cestaDragState.startY = y;
         cestaDragState.origLeft = r.left;
         cestaDragState.origTop = r.top;
+        btn.classList.add('dragging');
       }
+
       function moveDrag(x, y) {
         if (!cestaDragState.dragging) return;
         const dx = x - cestaDragState.startX;
         const dy = y - cestaDragState.startY;
-        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) cestaDragState.moved = true;
-        applyCestaPosition(cestaDragState.origLeft + dx, cestaDragState.origTop + dy);
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) cestaDragState.moved = true;
+        const { leftEdge, rightEdge, minTop, maxTop } = getSideBounds();
+        const nextX = Math.min(Math.max(leftEdge, cestaDragState.origLeft + dx), rightEdge);
+        const nextY = Math.min(Math.max(minTop, cestaDragState.origTop + dy), maxTop);
+        btn.style.left = nextX + 'px';
+        btn.style.top = nextY + 'px';
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
       }
+
       function endDrag() {
         if (!cestaDragState.dragging) return;
         const wasMoved = cestaDragState.moved;
         cestaDragState.dragging = false;
-        if (!wasMoved) openCartModal();
+        btn.classList.remove('dragging');
+        const r = btn.getBoundingClientRect();
+        snapToSideAndSave(r.left, r.top);
+        if (!wasMoved) {
+          openCartModal();
+        }
       }
+
       btn.addEventListener('touchstart', (e) => {
         if (e.touches?.[0]) beginDrag(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
+
       btn.addEventListener('touchmove', (e) => {
         if (!cestaDragState.dragging || !e.touches?.[0]) return;
         e.preventDefault();
         moveDrag(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: false });
+
       btn.addEventListener('touchend', endDrag);
+
       btn.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
@@ -3896,7 +3973,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.3.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.4.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -4113,19 +4190,47 @@
       openModal('Envíos', wrap);
     }
 
+    let modalCloseTimer = null;
+
     function openModal(title, contentNode) {
       const modal = document.getElementById('modal');
+      const box = modal?.querySelector('.modal-box');
       const titleEl = document.getElementById('modal-title');
       const bodyEl = document.getElementById('modal-body');
-      if (!modal || !titleEl || !bodyEl) return;
+      if (!modal || !box || !titleEl || !bodyEl) return;
+
+      if (modalCloseTimer) {
+        clearTimeout(modalCloseTimer);
+        modalCloseTimer = null;
+      }
+
+      const origin = getCestaCenterOrigin();
+      box.style.setProperty('--origin-x', origin.x);
+      box.style.setProperty('--origin-y', origin.y);
+
       titleEl.textContent = title;
       bodyEl.replaceChildren();
       if (contentNode) bodyEl.appendChild(contentNode);
+
+      modal.classList.remove('closing');
       modal.classList.add('open');
+      box.scrollTop = 0;
     }
 
     function closeModal() {
-      document.getElementById('modal')?.classList.remove('open');
+      const modal = document.getElementById('modal');
+      const box = modal?.querySelector('.modal-box');
+      if (!modal || !box || !modal.classList.contains('open')) return;
+
+      const origin = getCestaCenterOrigin();
+      box.style.setProperty('--origin-x', origin.x);
+      box.style.setProperty('--origin-y', origin.y);
+
+      modal.classList.add('closing');
+      modalCloseTimer = setTimeout(() => {
+        modal.classList.remove('open', 'closing');
+        modalCloseTimer = null;
+      }, 200);
     }
 
     function safeBootNoorMery() {
@@ -4159,8 +4264,8 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=23";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=23";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=24";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=24";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -4169,7 +4274,7 @@
       getRedirectResult,
       onAuthStateChanged,
       signOut
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=23";
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=24";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
