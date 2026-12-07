@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=28-checkout-paypal-bizum-exacto" />
+  <meta name="nm-version" content="v=29-entrega-local-almacen" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -239,6 +239,163 @@
       max-width: 100vw;
       padding: 10px 12px 14px 12px;
       background: #FFFFFF;
+    }
+
+    /* Estilos Entrega Local (inspirado en 70335.jpg) */
+    .local-hero-banner {
+      background: #15803D;
+      color: #FFFFFF;
+      padding: 12px 12px 14px 12px;
+    }
+
+    .local-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .local-hero-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+
+    .local-hero-sub {
+      font-size: 11px;
+      color: #DCFCE7;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .local-add-btn {
+      background: #FFFFFF;
+      color: #15803D;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .local-search-bar {
+      display: flex;
+      align-items: center;
+      background: #FFFFFF;
+      border-radius: 999px;
+      padding: 4px 6px 4px 14px;
+      gap: 6px;
+    }
+
+    .local-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: #111827;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .local-search-btn {
+      width: 34px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: #111827;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .local-perks-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #047857;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .local-tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F1F5F9;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .local-tabs-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .local-tab-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4B5563;
+      padding-bottom: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .local-tab-btn.active {
+      color: #111827;
+      font-weight: 800;
+    }
+
+    .local-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: #111827;
+    }
+
+    .local-wh-badge {
+      display: inline-block;
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .local-eta-line {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #047857;
+      line-height: 1.25;
     }
 
     .auth-tabs {
@@ -1874,7 +2031,6 @@
       margin-top: 1px;
     }
 
-    /* Sub-bloques exactos de PayPal y Bizum igual que las fotos */
     .nm-paypal-sub-list {
       padding: 2px 4px 10px 32px;
       border-bottom: 1px solid #F3F4F6;
@@ -2449,7 +2605,7 @@
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Categorías</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-settings" onclick="openDelivery3DaysModal()">
+    <button type="button" class="nav-btn" id="nav-settings" onclick="openLocalDeliveryView()">
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/><path d="M13 8h4l4 4v4a1 1 0 0 1-1 1h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M10 17.5h5"/></svg>
       <span>Entrega en 3 d...</span>
     </button>
@@ -2466,7 +2622,7 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v28_checkout_exact',
+      prods: 'noormery_gate_prods_v29_local_warehouse',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
@@ -2479,6 +2635,14 @@
     };
 
     const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+    const LOCAL_TABS = [
+      { id: 'Recomendado', label: 'Recomendado' },
+      { id: 'Hogar y cocina', label: 'Hogar y cocina' },
+      { id: 'Muebles', label: 'Muebles' },
+      { id: 'Ropa de mujer', label: 'Ropa de mujer' },
+      { id: 'Calzado de mujer', label: 'Calzado' }
+    ];
 
     const REGION_GROUPS = [
       {
@@ -2566,16 +2730,6 @@
       } catch (e) {
         return 'En 3 días';
       }
-    }
-
-    function openDelivery3DaysModal() {
-      closeSearchSuggestions();
-      const wrap = el('div');
-      wrap.append(
-        el('div', 'info-card', `Entrega garantizada en 3 días: fecha estimada de llegada el ${getDeliveryFullDate(3)}.`),
-        el('div', 'info-card', 'Envío gratuito en artículos seleccionados de NoorMery con seguimiento desde la confirmación del pedido.')
-      );
-      openModal('Entrega en 3 días', wrap);
     }
 
     function buildShippingMessage(order) {
@@ -2787,7 +2941,7 @@
     function ensureTwelvePhotos(prod) {
       const fallbackSet = prod && prod.category === 'Calzado de mujer'
         ? buildTwelveSneakerPhotos()
-        : prod && prod.category === 'Hogar y cocina'
+        : prod && (prod.category === 'Hogar y cocina' || prod.category === 'Muebles')
           ? buildTwelveHomePhotos()
           : prod && prod.category === 'Deporte y aire libre'
             ? buildTwelveSportPhotos()
@@ -2815,6 +2969,9 @@
         stock: 13,
         vip: true,
         fast3Days: true,
+        localWarehouse: true,
+        warehouseZone: 'Girona',
+        etaLabel: 'Llega en 2 días hábiles',
         shortDesc: 'Zapatillas unisex RUN STAR HI blancas cómodas',
         desc: 'Zapatillas unisex RUN STAR HI blancas, calzado cómodo para estilo diario, escuela, paseos y un día activo.',
         colors: ['Blanco', 'Negro'],
@@ -2832,6 +2989,9 @@
         stock: 11,
         vip: true,
         fast3Days: true,
+        localWarehouse: true,
+        warehouseZone: 'Girona',
+        etaLabel: 'Llega en 1+ días hábiles',
         shortDesc: 'Chaqueta cuadros forro suave con cierre frontal',
         desc: 'Chaqueta de cuadros con interior térmico suave, cierre frontal y corte cómodo para el día a día.',
         colors: ['Camello', 'Negro', 'Marrón'],
@@ -2849,6 +3009,9 @@
         stock: 20,
         vip: true,
         fast3Days: true,
+        localWarehouse: true,
+        warehouseZone: 'Girona',
+        etaLabel: 'Llega en 2 días hábiles',
         shortDesc: 'Camiseta algodón suave corte diario',
         desc: 'Camiseta básica de algodón suave con caída natural y costuras reforzadas para uso diario.',
         colors: ['Blanco', 'Negro', 'Marrón'],
@@ -2866,6 +3029,9 @@
         stock: 14,
         vip: true,
         fast3Days: true,
+        localWarehouse: false,
+        warehouseZone: 'Barcelona',
+        etaLabel: 'Llega en 3 días hábiles',
         shortDesc: 'Sudadera capucha interior suave',
         desc: 'Sudadera urbana de corte relajado con capucha, bolsillo frontal y tacto suave interior.',
         colors: ['Blanco', 'Negro'],
@@ -2883,8 +3049,31 @@
         stock: 18,
         vip: false,
         fast3Days: true,
+        localWarehouse: true,
+        warehouseZone: 'Girona',
+        etaLabel: 'Llega en 1+ días hábiles',
         shortDesc: 'Organizador modular apilable para hogar',
         desc: 'Organizador práctico y resistente para mantener ordenados armarios, despensa o espacio de trabajo.',
+        colors: ['Blanco', 'Negro'],
+        sizes: ['Única'],
+        imgs: buildTwelveHomePhotos()
+      },
+      {
+        id: 'p8',
+        name: 'Estantería Auxiliar Compacta de diseño nórdico resistente para salón o dormitorio',
+        category: 'Muebles',
+        subLabel: 'Muebles y organización',
+        price: 39.99,
+        salesText: '154 ventas',
+        ratingStars: 5,
+        stock: 12,
+        vip: false,
+        fast3Days: true,
+        localWarehouse: true,
+        warehouseZone: 'Girona',
+        etaLabel: 'Llega en 3 días hábiles',
+        shortDesc: 'Estantería auxiliar compacta de almacén local',
+        desc: 'Estantería auxiliar resistente con montaje rápido desde almacén local cercano.',
         colors: ['Blanco', 'Negro'],
         sizes: ['Única'],
         imgs: buildTwelveHomePhotos()
@@ -2900,6 +3089,9 @@
         stock: 15,
         vip: false,
         fast3Days: true,
+        localWarehouse: false,
+        warehouseZone: 'Barcelona',
+        etaLabel: 'Llega en 3 días hábiles',
         shortDesc: 'Conjunto deportivo cómodo y transpirable',
         desc: 'Conjunto ligero pensado para caminar, entrenar o moverte con libertad durante todo el día.',
         colors: ['Negro', 'Blanco'],
@@ -2909,7 +3101,7 @@
     ];
 
     const SIDEBAR_CATS = [
-      'Destacados', 'Ropa de mujer', 'Calzado de mujer', 'Hogar y cocina', 'Deporte y aire libre'
+      'Destacados', 'Ropa de mujer', 'Calzado de mujer', 'Hogar y cocina', 'Muebles', 'Deporte y aire libre'
     ];
 
     const CATEGORY_TILES = [
@@ -2964,6 +3156,10 @@
         save(DB.prods, normalized);
       }
       return normalized;
+    };
+    const saveProds = (list) => {
+      save(DB.prods, list);
+      rotatedProdsCache = shuffleArray(list);
     };
     const getCart = () => load(DB.cart, []);
     const saveCart = (list) => save(DB.cart, list);
@@ -3116,13 +3312,15 @@
     let activeSidebarCat = 'Destacados';
     let selectedCategoryTile = null;
     let categorySearchQuery = '';
+    let activeLocalTab = 'Recomendado';
+    let localSearchQuery = '';
     let tuScreenMode = '';
 
     let checkoutState = {
       open: false,
       shippingId: 'standard',
-      paymentMethod: 'bizum', // 'saved_card' | 'new_card' | 'paypal' | 'bizum' | 'google_pay' | 'klarna'
-      paypalMode: 'remember', // 'remember' | 'forgot'
+      paymentMethod: 'bizum',
+      paypalMode: 'remember',
       bizumPhone: '',
       activeCard: null,
       checkoutError: ''
@@ -3160,11 +3358,20 @@
         firstName: cli?.name || 'Cliente',
         lastName: 'NoorMery',
         street: '',
-        city: '',
-        postalCode: '',
+        city: '17006, GIRONA',
+        postalCode: '17006',
         phone: '',
         isDefault: true
       };
+    }
+
+    function getClientNearbyZone() {
+      const addr = getActiveAddress();
+      const rawCity = String(addr?.city || addr?.street || '').trim();
+      if (!rawCity) return 'Girona';
+      const parts = rawCity.split(',');
+      const lastPart = parts[parts.length - 1] || rawCity;
+      return lastPart.replace(/\b\d{4,5}\b/g, '').trim() || 'Girona';
     }
 
     function hasCompleteAddress(addr) {
@@ -3789,7 +3996,7 @@
         toggleBtn.type = 'button';
         toggleBtn.addEventListener('click', () => { showPasswordText = !showPasswordText; renderAuthGate(); });
         pwWrap.append(passInp, toggleBtn);
-        form.append(emailInp, pwWrap);
+        form.appendChild(emailInp, pwWrap);
 
         if (authMode === 'register') {
           form.appendChild(buildPasswordMeterBox(passInp));
@@ -3852,6 +4059,110 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function openLocalDeliveryView() {
+      closeSearchSuggestions();
+      lightboxState.open = false; renderLightbox();
+      fullDetailState.open = false; renderFullDetail();
+      syncFloatingCestaVisibilityAndPos();
+      activeView = 'local'; tuScreenMode = '';
+      renderTuSubscreen(); setActiveNav('nav-settings'); renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAddLocalProductModal() {
+      const wrap = el('div');
+      const zoneDefault = getClientNearbyZone();
+
+      const nameInp = el('input', 'field');
+      nameInp.type = 'text';
+      nameInp.placeholder = 'Nombre del producto (Ej. Chaqueta ligera almacén local)';
+
+      const catSel = el('select', 'field');
+      ['Ropa de mujer', 'Calzado de mujer', 'Hogar y cocina', 'Muebles', 'Deporte y aire libre'].forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        catSel.appendChild(opt);
+      });
+
+      const priceInp = el('input', 'field');
+      priceInp.type = 'number';
+      priceInp.step = '0.01';
+      priceInp.placeholder = 'Precio en € (Ej. 24.99)';
+
+      const zoneInp = el('input', 'field');
+      zoneInp.type = 'text';
+      zoneInp.value = zoneDefault;
+      zoneInp.placeholder = 'Zona / ciudad del almacén cercano';
+
+      const etaInp = el('input', 'field');
+      etaInp.type = 'text';
+      etaInp.value = 'Llega en 2 días hábiles';
+      etaInp.placeholder = 'Plazo de entrega (Ej. Llega en 1+ días hábiles)';
+
+      const errEl = el('div', 'error-banner');
+      errEl.style.display = 'none';
+
+      const saveBtn = el('button', 'primary-btn', 'Guardar en almacén local');
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', () => {
+        const title = nameInp.value.trim();
+        const priceNum = parseFloat(priceInp.value);
+        const zone = zoneInp.value.trim() || zoneDefault;
+        const eta = etaInp.value.trim() || 'Llega en 2 días hábiles';
+        const cat = catSel.value;
+
+        if (!title) {
+          errEl.textContent = 'Escribe el nombre del producto para añadirlo al almacén local.';
+          errEl.style.display = 'block';
+          return;
+        }
+        if (!(priceNum > 0)) {
+          errEl.textContent = 'Introduce un precio válido mayor que 0.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        const imgsSet = cat === 'Calzado de mujer'
+          ? buildTwelveSneakerPhotos()
+          : (cat === 'Hogar y cocina' || cat === 'Muebles')
+            ? buildTwelveHomePhotos()
+            : cat === 'Deporte y aire libre'
+              ? buildTwelveSportPhotos()
+              : buildTwelveJacketPhotos();
+
+        const newItem = {
+          id: 'loc_' + Date.now(),
+          name: title,
+          shortDesc: title,
+          category: cat,
+          subLabel: cat,
+          price: Number(priceNum.toFixed(2)),
+          salesText: '1 venta',
+          ratingStars: 5,
+          stock: 15,
+          vip: false,
+          fast3Days: true,
+          localWarehouse: true,
+          warehouseZone: zone,
+          etaLabel: eta,
+          desc: `${title} · Enviado desde almacén local en ${zone}.`,
+          colors: ['Blanco', 'Negro'],
+          sizes: cat === 'Calzado de mujer' ? ['37', '38', '39', '40'] : ['S', 'M', 'L', 'XL'],
+          imgs: imgsSet
+        };
+
+        const currentProds = getProds();
+        saveProds([newItem, ...currentProds]);
+        closeModal();
+        activeLocalTab = 'Recomendado';
+        renderApp();
+      });
+
+      wrap.append(nameInp, catSel, priceInp, zoneInp, etaInp, errEl, saveBtn);
+      openModal('Añadir producto · Almacén local', wrap);
+    }
+
     function toggleTuSection() {
       closeSearchSuggestions();
       lightboxState.open = false; renderLightbox();
@@ -3865,7 +4176,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function createProductCard(p) {
+    function createProductCard(p, showLocalBadge = false) {
       const imgs = ensureTwelvePhotos(p);
       let slideIdx = 0;
       const card = el('article', 'card');
@@ -3900,8 +4211,23 @@
       );
 
       const body = el('div', 'card-body');
-      const shortDescEl = el('div', 'p-short-desc', p.shortDesc || p.name);
+      const shortDescEl = el('div', 'p-short-desc');
       shortDescEl.addEventListener('click', () => openFullProductDetail(p.id, slideIdx));
+
+      if (showLocalBadge || p.localWarehouse) {
+        const badge = el('span', 'local-wh-badge', 'Almacén local');
+        shortDescEl.append(badge, document.createTextNode(p.shortDesc || p.name));
+      } else {
+        shortDescEl.textContent = p.shortDesc || p.name;
+      }
+
+      body.appendChild(shortDescEl);
+
+      if (showLocalBadge || p.localWarehouse) {
+        const zoneName = p.warehouseZone || getClientNearbyZone();
+        const etaText = p.etaLabel || 'Llega en 2 días hábiles';
+        body.appendChild(el('div', 'local-eta-line', `${etaText} · ${zoneName}`));
+      }
 
       const priceSalesRow = el('div', 'price-sales-inline');
       priceSalesRow.append(
@@ -3909,9 +4235,99 @@
         el('span', 'p-sales-side', p.salesText || `${p.stock} disponibles`)
       );
       const starsOnlyEl = el('div', 'p-stars-only', '★'.repeat(Math.max(1, Math.min(5, Number(p.ratingStars || 5)))));
-      body.append(shortDescEl, priceSalesRow, starsOnlyEl);
+      body.append(priceSalesRow, starsOnlyEl);
       card.append(imgWrap, body);
       return card;
+    }
+
+    function renderLocalDeliveryView(root) {
+      const nearbyZone = getClientNearbyZone();
+      const wrap = el('section');
+
+      const banner = el('div', 'local-hero-banner');
+      const topRow = el('div', 'local-hero-top');
+      const titleBox = el('div');
+      titleBox.append(
+        el('div', 'local-hero-title', 'Entrega local'),
+        el('div', 'local-hero-sub', `Almacén local cercano en ${nearbyZone} · Entrega en 1-3 días`)
+      );
+
+      const addLocalBtn = el('button', 'local-add-btn', '+ Añadir almacén local');
+      addLocalBtn.type = 'button';
+      addLocalBtn.addEventListener('click', openAddLocalProductModal);
+
+      topRow.append(titleBox, addLocalBtn);
+
+      const searchBar = el('div', 'local-search-bar');
+      const sInp = el('input', 'local-search-input');
+      sInp.type = 'text';
+      sInp.value = localSearchQuery;
+      sInp.placeholder = 'Buscar en almacén local...';
+      sInp.addEventListener('input', () => {
+        localSearchQuery = sInp.value;
+      });
+      sInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          renderApp();
+        }
+      });
+
+      const sBtn = el('button', 'local-search-btn');
+      sBtn.type = 'button';
+      sBtn.setAttribute('aria-label', 'Buscar');
+      sBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`;
+      sBtn.addEventListener('click', () => renderApp());
+
+      searchBar.append(sInp, sBtn);
+      banner.append(topRow, searchBar);
+      wrap.appendChild(banner);
+
+      const perks = el('div', 'local-perks-strip');
+      perks.append(
+        el('span', null, `✓ Almacén cerca de ${nearbyZone}`),
+        el('span', null, '✓ Devoluciones gratis'),
+        el('span', null, '✓ Envío rápido')
+      );
+      wrap.appendChild(perks);
+
+      const tabsRow = el('div', 'local-tabs-row');
+      LOCAL_TABS.forEach(t => {
+        const btn = el('button', 'local-tab-btn' + (activeLocalTab === t.id ? ' active' : ''), t.label);
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          activeLocalTab = t.id;
+          renderApp();
+        });
+        tabsRow.appendChild(btn);
+      });
+      wrap.appendChild(tabsRow);
+
+      const container = el('div', 'container');
+      const q = localSearchQuery.trim().toLowerCase();
+      const allProds = getProds();
+
+      const localMatches = allProds.filter(p => {
+        const isLocal = Boolean(p.localWarehouse || p.fast3Days);
+        const tabOk = activeLocalTab === 'Recomendado' || p.category === activeLocalTab;
+        const searchOk = !q || `${p.name} ${p.shortDesc} ${p.category} ${p.warehouseZone || ''}`.toLowerCase().includes(q);
+        return isLocal && tabOk && searchOk;
+      });
+
+      const listToShow = localMatches.length ? localMatches : allProds.filter(p => !q || `${p.name} ${p.shortDesc} ${p.category}`.toLowerCase().includes(q));
+
+      const headRow = el('div', 'sec-head');
+      headRow.append(
+        el('div', 'sec-title', `Productos cerca de ${nearbyZone}`),
+        el('div', 'sec-sub', `${listToShow.length} en almacén local`)
+      );
+
+      const grid = el('div', 'grid-2');
+      listToShow.forEach(p => grid.appendChild(createProductCard(p, true)));
+
+      container.append(headRow, grid);
+      wrap.appendChild(container);
+      root.appendChild(wrap);
     }
 
     function renderApp() {
@@ -3986,6 +4402,8 @@
           renderSearchSuggestions(prevQ);
         } else if (activeView === 'categorias') {
           renderCategoryBrowserView(root);
+        } else if (activeView === 'local') {
+          renderLocalDeliveryView(root);
         } else if (activeView === 'tu') {
           const container = el('div', 'container');
           const tuSec = el('section', 'tu-section open');
@@ -4699,7 +5117,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.8.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.9.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -4735,7 +5153,6 @@
       screen.appendChild(content);
     }
 
-    // --- FLUJO DE COMPRA, DIRECCIÓN, TARJETA, PAYPAL Y BIZUM ---
     function openCheckoutScreen() {
       closeSearchSuggestions();
       const cart = getCart();
@@ -4979,6 +5396,7 @@
         checkoutState.checkoutError = '';
         renderAddressScreen();
         renderCheckoutScreen();
+        if (activeView === 'local') renderApp();
       });
 
       body.append(
@@ -5334,7 +5752,6 @@
       });
       screen.appendChild(shipCard);
 
-      // Métodos de pago exactos de las capturas 70331.jpg y 70333.jpg
       const payCard = el('div', 'nm-chk-card');
       payCard.appendChild(el('div', 'nm-sec-heading', 'Métodos de pago'));
 
@@ -5377,7 +5794,6 @@
         payCard.appendChild(savedRow);
       }
 
-      // + Añadir una tarjeta nueva
       const addCardRow = el('div', 'nm-pay-row');
       addCardRow.addEventListener('click', () => {
         checkoutState.paymentMethod = 'new_card';
@@ -5393,7 +5809,6 @@
       addCardRow.append(addLeft, el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'new_card' ? ' checked' : '')));
       payCard.appendChild(addCardRow);
 
-      // PayPal + 2 radio opciones debajo ("Recuerda tu cuenta de PayPal" / "No recuerdo mi cuenta de PayPal")
       const isPaypalSel = checkoutState.paymentMethod === 'paypal';
       const ppRow = el('div', 'nm-pay-row' + (isPaypalSel ? ' no-border' : ''));
       ppRow.addEventListener('click', () => {
@@ -5436,7 +5851,6 @@
         payCard.appendChild(ppSubList);
       }
 
-      // Bizum + caja de teléfono con +34 y botón limpiar (×) igual que la foto 70331.jpg
       const isBizumSel = checkoutState.paymentMethod === 'bizum';
       const bzRow = el('div', 'nm-pay-row' + (isBizumSel ? ' no-border' : ''));
       bzRow.addEventListener('click', () => {
@@ -5491,7 +5905,6 @@
         payCard.appendChild(bzBox);
       }
 
-      // Google Pay y Klarna
       const gpayRow = el('div', 'nm-pay-row');
       gpayRow.addEventListener('click', () => {
         checkoutState.paymentMethod = 'google_pay';
@@ -5567,221 +5980,127 @@
         const code = 'NM-' + String(Math.floor(100000 + Math.random() * 900000));
         const deliveryDate = getDeliveryFullDate(3);
         const fullAddrText = `${addr.street}, ${addr.city || '17006, GIRONA'}, ${addr.country || 'España'}`;
+        const fullCustomerName = `${addr.firstName} ${addr.lastName || ''}`.trim();
 
-        let paySummary = chosenPay.toUpperCase();
-        if (chosenPay === 'saved_card' && activeCard) {
-          paySummary = `${activeCard.brand} •••• ${activeCard.last4}`;
-        } else if (chosenPay === 'paypal') {
-          paySummary = checkoutState.paypalMode === 'forgot'
-            ? 'PayPal (No recuerdo mi cuenta)'
-            : 'PayPal (Recuerda tu cuenta)';
-        } else if (chosenPay === 'bizum') {
-          paySummary = `Bizum (+34 ${String(checkoutState.bizumPhone).replace(/\D/g, '')})`;
-        }
+        const paySummary = chosenPay === 'saved_card' && activeCard
+          ? `${activeCard.brand || 'Tarjeta'} •••• ${activeCard.last4}`
+          : chosenPay === 'paypal'
+            ? (checkoutState.paypalMode === 'forgot' ? 'PayPal (sin cuenta recordada)' : 'PayPal (cuenta recordada)')
+            : chosenPay === 'bizum'
+              ? `Bizum (+34 ${String(checkoutState.bizumPhone).replace(/\D/g, '')})`
+              : chosenPay === 'google_pay'
+                ? 'Google Pay'
+                : 'Klarna (3 plazos)';
 
-        const orderObj = {
+        const newOrder = {
           code,
-          customerName: `${addr.firstName} ${addr.lastName || ''}`.trim(),
-          email: getClient()?.email || '',
+          customerName: fullCustomerName,
           addr: fullAddrText,
-          cardLast4: chosenPay === 'saved_card' && activeCard ? activeCard.last4 : '',
-          paymentMethod: paySummary,
           shippingMethod: shipObj.title,
+          paymentMethod: paySummary,
           total: grandTotal.toFixed(2),
           deliveryDate,
-          status: 'Confirmado'
+          status: 'Confirmado · Entrega en 3 días',
+          lastMessage: ''
         };
-        orderObj.lastMessage = buildShippingMessage(orderObj);
+        newOrder.lastMessage = buildShippingMessage(newOrder);
 
-        saveOrders([orderObj, ...getOrders()]);
+        saveOrders([newOrder, ...getOrders()]);
         setUnreadCount(getUnreadCount() + 1);
         saveCart([]);
         updateCartBadge();
         checkoutState.open = false;
         checkoutState.checkoutError = '';
         renderCheckoutScreen();
-        openOrdersModal();
+        renderApp();
+
+        const w = el('div');
+        w.append(
+          el('div', 'success-banner', `¡Pedido ${code} tramitado con éxito!`),
+          el('div', 'msg-preview', newOrder.lastMessage),
+          el('div', 'info-card', `Método de pago: ${paySummary}\nEnvío: ${shipObj.title}`)
+        );
+        openModal('Pedido confirmado', w);
       });
 
       footer.append(totWrap, ctaBtn);
       screen.appendChild(footer);
     }
 
-    function openOrdersModal() {
-      const orders = getOrders();
-      const wrap = el('div');
-      if (!orders.length) wrap.appendChild(el('div', 'info-card', 'No tienes envíos activos todavía.'));
-      orders.forEach(o => {
-        const c = el('div', 'info-card');
-        const payInfo = o.paymentMethod ? ` · ${o.paymentMethod}` : (o.cardLast4 ? ` · Tarjeta •••• ${o.cardLast4}` : '');
-        c.append(el('div', null, `${o.code} · ${o.deliveryDate}`), el('div', null, `${o.customerName} · ${o.addr}`), el('div', null, `Total: ${o.total} €${payInfo} · ${o.status}`));
-        wrap.appendChild(c);
-      });
-      openModal('Envíos', wrap);
-    }
-
-    let modalCloseTimer = null;
-
-    function openModal(title, contentNode) {
-      const modal = document.getElementById('modal');
-      const box = modal?.querySelector('.modal-box');
-      const titleEl = document.getElementById('modal-title');
-      const bodyEl = document.getElementById('modal-body');
-      if (!modal || !box || !titleEl || !bodyEl) return;
-
-      if (modalCloseTimer) {
-        clearTimeout(modalCloseTimer);
-        modalCloseTimer = null;
-      }
-
+    function openModal(title, bodyNode) {
+      const m = document.getElementById('modal');
+      if (!m) return;
+      m.classList.remove('closing');
       const origin = getCestaCenterOrigin();
-      box.style.setProperty('--origin-x', origin.x);
-      box.style.setProperty('--origin-y', origin.y);
-
-      titleEl.textContent = title;
-      bodyEl.replaceChildren();
-      if (contentNode) bodyEl.appendChild(contentNode);
-
-      modal.classList.remove('closing');
-      modal.classList.add('open');
-      box.scrollTop = 0;
+      m.style.setProperty('--origin-x', origin.x);
+      m.style.setProperty('--origin-y', origin.y);
+      document.getElementById('modal-title').textContent = title;
+      const b = document.getElementById('modal-body');
+      b.replaceChildren(bodyNode);
+      m.classList.add('open');
     }
 
     function closeModal() {
-      const modal = document.getElementById('modal');
-      const box = modal?.querySelector('.modal-box');
-      if (!modal || !box || !modal.classList.contains('open')) return;
-
+      const m = document.getElementById('modal');
+      if (!m || !m.classList.contains('open')) return;
       const origin = getCestaCenterOrigin();
-      box.style.setProperty('--origin-x', origin.x);
-      box.style.setProperty('--origin-y', origin.y);
-
-      modal.classList.add('closing');
-      modalCloseTimer = setTimeout(() => {
-        modal.classList.remove('open', 'closing');
-        modalCloseTimer = null;
-      }, 200);
+      m.style.setProperty('--origin-x', origin.x);
+      m.style.setProperty('--origin-y', origin.y);
+      m.classList.add('closing');
+      setTimeout(() => {
+        m.classList.remove('open');
+        m.classList.remove('closing');
+      }, 210);
     }
 
-    function safeBootNoorMery() {
-      try {
-        getRotatedProds(true);
-      } catch (e) {}
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-box') && !e.target.closest('#search-suggest-panel')) closeSearchSuggestions();
+    });
 
-      try {
-        renderAuthGate();
-      } catch (e) {
-        const gate = document.getElementById('auth-gate-screen');
-        if (gate) {
-          gate.classList.add('open');
-          gate.innerHTML = '<div class="auth-gate-card"><div class="brand-title">NoorMery</div><p class="gate-brand-sub" style="margin-top:8px">Listo para iniciar sesión.</p></div>';
-        }
+    window.addEventListener('resize', () => {
+      const btn = document.getElementById('floating-cesta-btn');
+      if (btn && btn.classList.contains('visible')) {
+        const r = btn.getBoundingClientRect();
+        snapToSideAndSave(r.left, r.top);
       }
+    });
 
-      try {
-        renderApp();
-        initDraggableCestaButton();
-        loadCestaPosition();
-      } catch (e) {}
-    }
-
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', safeBootNoorMery);
-    } else {
-      safeBootNoorMery();
-    }
+    initDraggableCestaButton();
+    renderAuthGate();
+    renderApp();
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=28";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=28";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      onAuthStateChanged,
       signOut
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=28";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
-      authDomain: "noormery-a86b2.firebaseapp.com",
-      projectId: "noormery-a86b2",
-      storageBucket: "noormery-a86b2.firebasestorage.app",
-      messagingSenderId: "93504193725",
-      appId: "1:93504193725:web:822ee25c0e5b75bd9363d4",
-      measurementId: "G-FQZ8RD78GJ"
+      apiKey: "AIzaSyA_REPLACE_WITH_YOUR_FIREBASE_API_KEY",
+      authDomain: "noormery.firebaseapp.com",
+      projectId: "noormery",
+      appId: "1:000000000000:web:0000000000000000"
     };
 
-    const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (e) {}
+    const appInstance = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(appInstance);
+    const googleProvider = new GoogleAuthProvider();
 
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({
-      prompt: "select_account"
-    });
-
-    function completarEntrada(user) {
-      if (!user || !user.email) return;
-      try {
-        localStorage.setItem(
-          "noormery_gate_client_v1",
-          JSON.stringify({
-            name: user.displayName || user.email.split("@")[0] || "Cliente NoorMery",
-            email: user.email,
-            uid: user.uid || "",
-            provider: "google-firebase",
-            verified: true
-          })
-        );
-      } catch (e) {}
-      if (typeof window.enterStorefrontAfterAuth === "function") {
-        window.enterStorefrontAfterAuth(user);
+    window.noorMeryGoogleSignIn = async function () {
+      const result = await signInWithPopup(auth, googleProvider);
+      if (result && result.user && typeof window.enterStorefrontAfterAuth === "function") {
+        window.enterStorefrontAfterAuth(result.user);
       }
-    }
-
-    window.noorMeryGoogleSignIn = async () => {
-      try {
-        const result = await signInWithPopup(auth, provider);
-        if (result && result.user) {
-          completarEntrada(result.user);
-        }
-      } catch (error) {
-        if (
-          error.code === "auth/popup-blocked" ||
-          error.code === "auth/operation-not-supported-in-this-environment" ||
-          error.code === "auth/cancelled-popup-request"
-        ) {
-          await signInWithRedirect(auth, provider);
-        } else {
-          console.error("Error al iniciar sesión con Google:", error);
-          alert("Error de Google (" + error.code + "): " + error.message);
-        }
-      }
+      return result;
     };
 
-    window.noorMeryFirebaseSignOut = async () => {
+    window.noorMeryFirebaseSignOut = async function () {
       await signOut(auth);
     };
-
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result && result.user) {
-          completarEntrada(result.user);
-        }
-      })
-      .catch((error) => {
-        console.error("Error en redirección de Google:", error);
-      });
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        completarEntrada(user);
-      }
-    });
   </script>
 </body>
 </html>
