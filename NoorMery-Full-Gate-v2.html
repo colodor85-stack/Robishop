@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=22-sin-puntos-ni-miniaturas" />
+  <meta name="nm-version" content="v=23-cesta-visible-chrome" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -961,8 +961,8 @@
     .floating-cesta-btn {
       position: fixed;
       right: 14px;
-      bottom: 84px;
-      z-index: 95;
+      bottom: 76px;
+      z-index: 96;
       width: 68px;
       height: 68px;
       display: none;
@@ -973,7 +973,7 @@
       border: 2px solid #16A34A;
       border-radius: 50%;
       padding: 4px;
-      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.22);
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.25);
       cursor: grab;
       user-select: none;
       touch-action: none;
@@ -981,7 +981,7 @@
     }
 
     .floating-cesta-btn.visible {
-      display: flex;
+      display: flex !important;
     }
 
     .fcb-top {
@@ -1853,14 +1853,14 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v22_limpio',
+      prods: 'noormery_gate_prods_v23_cesta_chrome',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
       users: 'noormery_gate_users_v1',
       unreadMsgs: 'noormery_gate_unread_v1',
       checkoutDraft: 'noormery_gate_draft_v1',
-      cestaPos: 'noormery_gate_cesta_pos_v1',
+      cestaPos: 'noormery_gate_cesta_pos_v23',
       settings: 'noormery_gate_settings_v1',
       cards: 'noormery_gate_cards_v1'
     };
@@ -2516,7 +2516,7 @@
       if (!btn) return;
       const rect = btn.getBoundingClientRect();
       const clampedX = Math.min(Math.max(8, left), Math.max(8, window.innerWidth - (rect.width || 68) - 8));
-      const clampedY = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - (rect.height || 68) - 8));
+      const clampedY = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - (rect.height || 68) - 68));
       btn.style.left = clampedX + 'px';
       btn.style.top = clampedY + 'px';
       btn.style.right = 'auto';
@@ -2527,11 +2527,19 @@
     function loadCestaPosition() {
       const saved = load(DB.cestaPos, null);
       const btn = document.getElementById('floating-cesta-btn');
-      if (btn && saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+      if (!btn) return;
+      if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+        const maxTop = Math.max(8, window.innerHeight - 136);
+        const safeTop = Math.min(saved.top, maxTop);
         btn.style.left = saved.left + 'px';
-        btn.style.top = saved.top + 'px';
+        btn.style.top = safeTop + 'px';
         btn.style.right = 'auto';
         btn.style.bottom = 'auto';
+      } else {
+        btn.style.left = 'auto';
+        btn.style.top = 'auto';
+        btn.style.right = '14px';
+        btn.style.bottom = '76px';
       }
     }
 
@@ -3888,7 +3896,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.2.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.3.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -4151,8 +4159,8 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=22";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=22";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=23";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=23";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -4161,7 +4169,7 @@
       getRedirectResult,
       onAuthStateChanged,
       signOut
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=22";
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=23";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
