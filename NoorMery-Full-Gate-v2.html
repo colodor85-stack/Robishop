@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=24-cesta-lateral-expansible" />
+  <meta name="nm-version" content="v=25-cesta-header-bajo" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -958,7 +958,6 @@
       line-height: 1.15;
     }
 
-    /* Botón de cesta compacto moderno, pegado solo a los laterales */
     .floating-cesta-btn {
       position: fixed;
       right: 10px;
@@ -1609,7 +1608,7 @@
       color: #09090B;
       border: none;
       border-radius: 0;
-      padding: 16px 14px 28px 14px;
+      padding: 36px 14px 28px 14px;
       box-shadow: none;
       opacity: 0;
       transform: scale(0.18);
@@ -1632,30 +1631,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-top: 8px;
+      margin-bottom: 14px;
       position: sticky;
-      top: 0;
+      top: 16px;
       background: #FFFFFF;
-      padding: 4px 0 10px 0;
+      padding: 8px 2px 12px 2px;
       border-bottom: 1px solid #F1F5F9;
       z-index: 5;
     }
 
     .modal-title {
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 800;
+      color: #09090B;
     }
 
     .close-x {
       background: #F4F4F5;
       color: #09090B;
-      border: none;
-      width: 34px;
-      height: 34px;
+      border: 1px solid #E4E4E7;
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
-      font-size: 19px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .field {
@@ -1885,7 +1890,7 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v24_cesta_lateral',
+      prods: 'noormery_gate_prods_v25_cesta_header_bajo',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
@@ -2541,7 +2546,6 @@
       if (fcbBadge) fcbBadge.textContent = String(totalItems);
     }
 
-    /* Botón de cesta: movimiento libre vertical en el eje Y, pero pegado únicamente a los laterales (izquierda o derecha) */
     const cestaDragState = { dragging: false, moved: false, startX: 0, startY: 0, origLeft: 0, origTop: 0 };
 
     function getSideBounds() {
@@ -3973,7 +3977,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.4.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.5.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -4264,8 +4268,8 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=24";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=24";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js?v=25";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js?v=25";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -4274,7 +4278,7 @@
       getRedirectResult,
       onAuthStateChanged,
       signOut
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=24";
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js?v=25";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
