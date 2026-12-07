@@ -270,20 +270,6 @@
       margin-top: 2px;
     }
 
-    .local-add-btn {
-      background: #FFFFFF;
-      color: #15803D;
-      border: none;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-    }
-
     .local-search-bar {
       display: flex;
       align-items: center;
@@ -4069,100 +4055,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openAddLocalProductModal() {
-      const wrap = el('div');
-      const zoneDefault = getClientNearbyZone();
-
-      const nameInp = el('input', 'field');
-      nameInp.type = 'text';
-      nameInp.placeholder = 'Nombre del producto (Ej. Chaqueta ligera almacén local)';
-
-      const catSel = el('select', 'field');
-      ['Ropa de mujer', 'Calzado de mujer', 'Hogar y cocina', 'Muebles', 'Deporte y aire libre'].forEach(cat => {
-        const opt = document.createElement('option');
-        opt.value = cat;
-        opt.textContent = cat;
-        catSel.appendChild(opt);
-      });
-
-      const priceInp = el('input', 'field');
-      priceInp.type = 'number';
-      priceInp.step = '0.01';
-      priceInp.placeholder = 'Precio en € (Ej. 24.99)';
-
-      const zoneInp = el('input', 'field');
-      zoneInp.type = 'text';
-      zoneInp.value = zoneDefault;
-      zoneInp.placeholder = 'Zona / ciudad del almacén cercano';
-
-      const etaInp = el('input', 'field');
-      etaInp.type = 'text';
-      etaInp.value = 'Llega en 2 días hábiles';
-      etaInp.placeholder = 'Plazo de entrega (Ej. Llega en 1+ días hábiles)';
-
-      const errEl = el('div', 'error-banner');
-      errEl.style.display = 'none';
-
-      const saveBtn = el('button', 'primary-btn', 'Guardar en almacén local');
-      saveBtn.type = 'button';
-      saveBtn.addEventListener('click', () => {
-        const title = nameInp.value.trim();
-        const priceNum = parseFloat(priceInp.value);
-        const zone = zoneInp.value.trim() || zoneDefault;
-        const eta = etaInp.value.trim() || 'Llega en 2 días hábiles';
-        const cat = catSel.value;
-
-        if (!title) {
-          errEl.textContent = 'Escribe el nombre del producto para añadirlo al almacén local.';
-          errEl.style.display = 'block';
-          return;
-        }
-        if (!(priceNum > 0)) {
-          errEl.textContent = 'Introduce un precio válido mayor que 0.';
-          errEl.style.display = 'block';
-          return;
-        }
-
-        const imgsSet = cat === 'Calzado de mujer'
-          ? buildTwelveSneakerPhotos()
-          : (cat === 'Hogar y cocina' || cat === 'Muebles')
-            ? buildTwelveHomePhotos()
-            : cat === 'Deporte y aire libre'
-              ? buildTwelveSportPhotos()
-              : buildTwelveJacketPhotos();
-
-        const newItem = {
-          id: 'loc_' + Date.now(),
-          name: title,
-          shortDesc: title,
-          category: cat,
-          subLabel: cat,
-          price: Number(priceNum.toFixed(2)),
-          salesText: '1 venta',
-          ratingStars: 5,
-          stock: 15,
-          vip: false,
-          fast3Days: true,
-          localWarehouse: true,
-          warehouseZone: zone,
-          etaLabel: eta,
-          desc: `${title} · Enviado desde almacén local en ${zone}.`,
-          colors: ['Blanco', 'Negro'],
-          sizes: cat === 'Calzado de mujer' ? ['37', '38', '39', '40'] : ['S', 'M', 'L', 'XL'],
-          imgs: imgsSet
-        };
-
-        const currentProds = getProds();
-        saveProds([newItem, ...currentProds]);
-        closeModal();
-        activeLocalTab = 'Recomendado';
-        renderApp();
-      });
-
-      wrap.append(nameInp, catSel, priceInp, zoneInp, etaInp, errEl, saveBtn);
-      openModal('Añadir producto · Almacén local', wrap);
-    }
-
     function toggleTuSection() {
       closeSearchSuggestions();
       lightboxState.open = false; renderLightbox();
@@ -4252,11 +4144,7 @@
         el('div', 'local-hero-sub', `Almacén local cercano en ${nearbyZone} · Entrega en 1-3 días`)
       );
 
-      const addLocalBtn = el('button', 'local-add-btn', '+ Añadir almacén local');
-      addLocalBtn.type = 'button';
-      addLocalBtn.addEventListener('click', openAddLocalProductModal);
-
-      topRow.append(titleBox, addLocalBtn);
+      topRow.appendChild(titleBox);
 
       const searchBar = el('div', 'local-search-bar');
       const sInp = el('input', 'local-search-input');
