@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=29-entrega-local-almacen" />
+  <meta name="nm-version" content="v=30-cesta-eliminar-icono" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1898,6 +1898,13 @@
       color: #111827;
     }
 
+    .nm-item-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .nm-qty-select {
       border: 1px solid #D1D5DB;
       border-radius: 8px;
@@ -1908,6 +1915,30 @@
       padding: 4px 8px;
       outline: none;
       cursor: pointer;
+    }
+
+    .nm-item-del-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #FECACA;
+      background: #FEF2F2;
+      color: #DC2626;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .nm-item-del-btn:hover {
+      background: #FEE2E2;
+      border-color: #F87171;
+    }
+
+    .nm-item-del-btn:active {
+      transform: scale(0.92);
     }
 
     .nm-sec-heading {
@@ -2608,7 +2639,7 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v29_local_warehouse',
+      prods: 'noormery_gate_prods_v30_cart_delete_icon',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
@@ -4677,6 +4708,15 @@
       triggerSilentHapticFeedback(sourceEl);
     }
 
+    function removeCartItemAt(index) {
+      const current = getCart();
+      if (index < 0 || index >= current.length) return;
+      const updated = current.filter((_, idx) => idx !== index);
+      saveCart(updated);
+      updateCartBadge();
+      renderCheckoutScreen();
+    }
+
     function openTuSubscreen(mode) {
       tuScreenMode = mode;
       if (mode === 'messages') { setUnreadCount(0); renderTuSection(); }
@@ -5005,7 +5045,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v2.9.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v3.0.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -5593,6 +5633,8 @@
         const unitTotal = Number(item.price || 0) * Number(item.qty || 1);
         pqRow.appendChild(el('span', 'nm-item-price', formatPriceEu(unitTotal)));
 
+        const controlsBox = el('div', 'nm-item-controls');
+
         const qtySel = document.createElement('select');
         qtySel.className = 'nm-qty-select';
         const maxQty = Math.max(10, Number(prodMaster?.stock || 10));
@@ -5613,7 +5655,17 @@
           }
         });
 
-        pqRow.appendChild(qtySel);
+        const delBtn = el('button', 'nm-item-del-btn');
+        delBtn.type = 'button';
+        delBtn.setAttribute('aria-label', 'Eliminar producto');
+        delBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+        delBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          removeCartItemAt(idx);
+        });
+
+        controlsBox.append(qtySel, delBtn);
+        pqRow.appendChild(controlsBox);
         info.appendChild(pqRow);
         itemRow.append(thumb, info);
         prodCard.appendChild(itemRow);
@@ -5956,39 +6008,6 @@
     initDraggableCestaButton();
     renderAuthGate();
     renderApp();
-  </script>
-
-  <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyA_REPLACE_WITH_YOUR_FIREBASE_API_KEY",
-      authDomain: "noormery.firebaseapp.com",
-      projectId: "noormery",
-      appId: "1:000000000000:web:0000000000000000"
-    };
-
-    const appInstance = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-    const auth = getAuth(appInstance);
-    const googleProvider = new GoogleAuthProvider();
-
-    window.noorMeryGoogleSignIn = async function () {
-      const result = await signInWithPopup(auth, googleProvider);
-      if (result && result.user && typeof window.enterStorefrontAfterAuth === "function") {
-        window.enterStorefrontAfterAuth(result.user);
-      }
-      return result;
-    };
-
-    window.noorMeryFirebaseSignOut = async function () {
-      await signOut(auth);
-    };
   </script>
 </body>
 </html>
