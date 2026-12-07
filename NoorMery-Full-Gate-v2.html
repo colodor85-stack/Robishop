@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="nm-version" content="v=30-cesta-eliminar-icono" />
+  <meta name="nm-version" content="v=31-direccion-autocompletar-codigo-llamada" />
   <title>NoorMery — Tienda Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -241,7 +241,6 @@
       background: #FFFFFF;
     }
 
-    /* Estilos Entrega Local (inspirado en 70335.jpg) */
     .local-hero-banner {
       background: #15803D;
       color: #FFFFFF;
@@ -2219,6 +2218,57 @@
       border-color: #111827;
     }
 
+    .nm-addr-suggest-box {
+      margin-top: 6px;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      background: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+      overflow: hidden;
+    }
+
+    .nm-addr-suggest-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #F3F4F6;
+      background: #FFFFFF;
+      color: #111827;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nm-addr-suggest-item:last-child {
+      border-bottom: none;
+    }
+
+    .nm-addr-suggest-item:hover {
+      background: #F9FAFB;
+    }
+
+    .nm-addr-suggest-main {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .nm-addr-suggest-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6B7280;
+    }
+
+    .nm-manual-fields-card {
+      background: #FAFAFA;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 4px 12px 12px 12px;
+      margin-top: 8px;
+    }
+
     .nm-manual-addr-btn {
       width: 100%;
       background: #FFFFFF;
@@ -2241,14 +2291,19 @@
       overflow: hidden;
     }
 
-    .nm-phone-prefix {
+    .nm-phone-prefix-btn {
       padding: 11px 10px;
       font-size: 13px;
       font-weight: 700;
       color: #111827;
+      border: none;
       border-right: 1px solid #E5E7EB;
       background: #FAFAFA;
       white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .nm-phone-input {
@@ -2260,6 +2315,7 @@
       color: #111827;
       outline: none;
       background: #FFFFFF;
+      min-width: 0;
     }
 
     .nm-switch-row {
@@ -2340,6 +2396,169 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* Sheet Código de llamada (inspirado en captura 70339.jpg) */
+    .dial-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(17, 24, 39, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .dial-sheet-backdrop.open {
+      display: flex;
+    }
+
+    .dial-sheet-box {
+      width: 100%;
+      max-width: 540px;
+      height: 86vh;
+      background: #FFFFFF;
+      color: #111827;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -12px 32px rgba(17, 24, 39, 0.18);
+    }
+
+    .dial-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 8px 16px;
+    }
+
+    .dial-sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111827;
+      text-align: center;
+      flex: 1;
+    }
+
+    .dial-sheet-close {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      font-weight: 600;
+      color: #111827;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .dial-search-wrap {
+      padding: 4px 14px 10px 14px;
+    }
+
+    .dial-search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F3F4F6;
+      border-radius: 999px;
+      padding: 9px 14px;
+    }
+
+    .dial-search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      outline: none;
+      min-width: 0;
+    }
+
+    .dial-body-split {
+      position: relative;
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .dial-list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 28px 24px 16px;
+    }
+
+    .dial-letter-head {
+      font-size: 14px;
+      font-weight: 800;
+      color: #111827;
+      padding: 10px 0 4px 0;
+    }
+
+    .dial-country-row {
+      width: 100%;
+      background: #FFFFFF;
+      border: none;
+      padding: 12px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #111827;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .dial-country-row:hover {
+      background: #F9FAFB;
+    }
+
+    .dial-country-check {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .dial-alpha-rail {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+      z-index: 5;
+    }
+
+    .dial-alpha-btn {
+      background: transparent;
+      border: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #374151;
+      width: 18px;
+      height: 15px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .dial-alpha-btn.active {
+      background: #111827;
+      color: #FFFFFF;
+      font-weight: 800;
     }
 
     .modal {
@@ -2602,6 +2821,7 @@
   <div id="nm-checkout-screen" class="nm-checkout-screen" aria-hidden="true"></div>
   <div id="nm-address-screen" class="nm-slide-screen" aria-hidden="true"></div>
   <div id="nm-card-screen" class="nm-slide-screen" aria-hidden="true"></div>
+  <div id="nm-dial-sheet" class="dial-sheet-backdrop" aria-hidden="true" onclick="if(event.target===this)closeDialCodeSheet()"></div>
 
   <div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
     <div class="modal-box">
@@ -2639,7 +2859,7 @@
 
   <script>
     const DB = {
-      prods: 'noormery_gate_prods_v30_cart_delete_icon',
+      prods: 'noormery_gate_prods_v31_addr_autocomplete',
       cart: 'noormery_gate_cart_v1',
       orders: 'noormery_gate_orders_v1',
       client: 'noormery_gate_client_v1',
@@ -2727,6 +2947,50 @@
         fee: 7.90,
         sub: 'Entrega prioritaria en 3 días hábiles con seguimiento'
       }
+    ];
+
+    const PROVINCES_CITIES = {
+      'Girona': ['Girona', 'Figueres', 'Blanes', 'Lloret de Mar', 'Salt', 'Olot', 'Palafrugell'],
+      'Barcelona': ['Barcelona', 'Hospitalet de Llobregat', 'Badalona', 'Sabadell', 'Terrassa', 'Mataró'],
+      'Madrid': ['Madrid', 'Móstoles', 'Alcalá de Henares', 'Fuenlabrada', 'Getafe', 'Leganés'],
+      'Valencia': ['Valencia', 'Gandía', 'Torrent', 'Sagunto', 'Paterna', 'Alzira'],
+      'Sevilla': ['Sevilla', 'Dos Hermanas', 'Alcalá de Guadaíra', 'Utrera', 'Écija'],
+      'Málaga': ['Málaga', 'Marbella', 'Mijas', 'Vélez-Málaga', 'Fuengirola', 'Estepona']
+    };
+
+    const STREET_SUGGESTIONS_DB = [
+      { street: 'Carrer de la Rutlla 42', apt: '3º 2ª', postalCode: '17002', province: 'Girona', city: 'Girona' },
+      { street: 'Carrer d’Emili Grahit 18', apt: '2º 1ª', postalCode: '17003', province: 'Girona', city: 'Girona' },
+      { street: 'Gran Via de les Corts Catalanes 580', apt: '4º A', postalCode: '08011', province: 'Barcelona', city: 'Barcelona' },
+      { street: 'Passeig de Gràcia 92', apt: 'Principal', postalCode: '08008', province: 'Barcelona', city: 'Barcelona' },
+      { street: 'Calle de Alcalá 145', apt: '5º Izq', postalCode: '28009', province: 'Madrid', city: 'Madrid' },
+      { street: 'Calle Gran Vía 32', apt: '2º Dcha', postalCode: '28013', province: 'Madrid', city: 'Madrid' },
+      { street: 'Carrer de Colom 24', apt: '1º A', postalCode: '46004', province: 'Valencia', city: 'Valencia' },
+      { street: 'Avenida de la Constitución 18', apt: '3º B', postalCode: '41001', province: 'Sevilla', city: 'Sevilla' },
+      { street: 'Calle Marqués de Larios 12', apt: '4º C', postalCode: '29005', province: 'Málaga', city: 'Málaga' }
+    ];
+
+    const CALLING_CODES = [
+      { code: 'ES', dial: '+34', name: 'España' },
+      { code: 'AE', dial: '+971', name: 'Emiratos Árabes Unidos' },
+      { code: 'SK', dial: '+421', name: 'Eslovaquia' },
+      { code: 'SI', dial: '+386', name: 'Eslovenia' },
+      { code: 'EE', dial: '+372', name: 'Estonia' },
+      { code: 'FI', dial: '+358', name: 'Finlandia' },
+      { code: 'FR', dial: '+33', name: 'Francia' },
+      { code: 'GR', dial: '+30', name: 'Grecia' },
+      { code: 'HU', dial: '+36', name: 'Hungría' },
+      { code: 'IN', dial: '+91', name: 'India' },
+      { code: 'IT', dial: '+39', name: 'Italia' },
+      { code: 'JP', dial: '+81', name: 'Japón' },
+      { code: 'KR', dial: '+82', name: 'Corea del Sur' },
+      { code: 'MA', dial: '+212', name: 'Marruecos' },
+      { code: 'NL', dial: '+31', name: 'Países Bajos' },
+      { code: 'PL', dial: '+48', name: 'Polonia' },
+      { code: 'PT', dial: '+351', name: 'Portugal' },
+      { code: 'GB', dial: '+44', name: 'Reino Unido' },
+      { code: 'SA', dial: '+966', name: 'Arabia Saudita' },
+      { code: 'SE', dial: '+46', name: 'Suecia' }
     ];
 
     function getDeliveryDate(offsetDays = 3) {
@@ -3141,8 +3405,12 @@
       firstName: '',
       lastName: '',
       street: '',
-      city: '',
+      apt: '',
       postalCode: '',
+      province: 'Girona',
+      city: 'Girona',
+      phoneCode: '+34',
+      phoneCountryCode: 'ES',
       phone: '',
       isDefault: true
     };
@@ -3351,6 +3619,12 @@
       error: ''
     };
 
+    let dialSheetState = {
+      open: false,
+      query: '',
+      activeLetter: 'E'
+    };
+
     let cardScreenState = {
       open: false,
       number: '',
@@ -3367,28 +3641,34 @@
     function getActiveAddress() {
       const list = getSavedAddresses();
       if (Array.isArray(list) && list.length) {
-        return list.find(a => a.isDefault) || list[0];
+        const def = list.find(a => a.isDefault) || list[0];
+        return { ...DEF_ADDRESS, ...def };
       }
       const cli = getClient();
       return {
-        country: 'España',
+        ...DEF_ADDRESS,
         firstName: cli?.name || 'Cliente',
         lastName: 'NoorMery',
         street: '',
-        city: '17006, GIRONA',
+        city: 'Girona',
+        province: 'Girona',
         postalCode: '17006',
-        phone: '',
-        isDefault: true
+        phone: ''
       };
+    }
+
+    function formatAddressLine(addr) {
+      const parts = [];
+      if (addr.postalCode) parts.push(addr.postalCode);
+      if (addr.city) parts.push(addr.city);
+      if (addr.province && addr.province !== addr.city) parts.push(addr.province);
+      if (addr.country) parts.push(addr.country);
+      return parts.join(', ');
     }
 
     function getClientNearbyZone() {
       const addr = getActiveAddress();
-      const rawCity = String(addr?.city || addr?.street || '').trim();
-      if (!rawCity) return 'Girona';
-      const parts = rawCity.split(',');
-      const lastPart = parts[parts.length - 1] || rawCity;
-      return lastPart.replace(/\b\d{4,5}\b/g, '').trim() || 'Girona';
+      return String(addr?.city || addr?.province || 'Girona').trim() || 'Girona';
     }
 
     function hasCompleteAddress(addr) {
@@ -3396,7 +3676,7 @@
         addr &&
         String(addr.firstName || '').trim().length >= 2 &&
         String(addr.street || '').trim().length >= 4 &&
-        String(addr.phone || '').replace(/\D/g, '').length >= 9
+        String(addr.phone || '').replace(/\D/g, '').length >= 7
       );
     }
 
@@ -4335,6 +4615,7 @@
         renderTuSubscreen();
         renderCheckoutScreen();
         renderAddressScreen();
+        renderDialCodeSheet();
         renderCardScreen();
         syncFloatingCestaVisibilityAndPos();
         updateCartBadge();
@@ -5045,7 +5326,7 @@
         }
 
         bottomGroup.append(
-          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v3.0.'),
+          makeSimpleLinkRow('Acerca de esta aplicación', 'NoorMery · Tienda Online v3.1.'),
           makeSimpleLinkRow('Contáctanos', 'Atención al cliente NoorMery disponible desde tu cuenta.'),
           makeSimpleLinkRow('Datos de la empresa – Aviso legal', 'NoorMery — Comercio electrónico y catálogo online.'),
           makeSimpleLinkRow('Términos y políticas legales', 'Condiciones generales de compra, envío y devolución en NoorMery.')
@@ -5113,15 +5394,19 @@
       const cur = getActiveAddress();
       addressScreenState = {
         open: true,
-        manualMode: Boolean(cur.street || cur.city || cur.postalCode),
+        manualMode: Boolean(cur.street || cur.postalCode || cur.apt),
         searchQuery: cur.street || '',
         form: {
           country: cur.country || 'España',
           firstName: cur.firstName || '',
           lastName: cur.lastName || '',
           street: cur.street || '',
-          city: cur.city || '',
+          apt: cur.apt || '',
           postalCode: cur.postalCode || '',
+          province: cur.province || 'Girona',
+          city: cur.city || 'Girona',
+          phoneCode: cur.phoneCode || '+34',
+          phoneCountryCode: cur.phoneCountryCode || 'ES',
           phone: cur.phone || '',
           isDefault: cur.isDefault !== false
         },
@@ -5132,7 +5417,135 @@
 
     function closeAddressScreen() {
       addressScreenState.open = false;
+      closeDialCodeSheet();
       renderAddressScreen();
+    }
+
+    function openDialCodeSheet() {
+      dialSheetState = {
+        open: true,
+        query: '',
+        activeLetter: 'E'
+      };
+      renderDialCodeSheet();
+    }
+
+    function closeDialCodeSheet() {
+      dialSheetState.open = false;
+      renderDialCodeSheet();
+    }
+
+    function renderDialCodeSheet() {
+      const backdrop = document.getElementById('nm-dial-sheet');
+      if (!backdrop) return;
+      backdrop.replaceChildren();
+
+      if (!dialSheetState.open) {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+        return;
+      }
+
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+
+      const box = el('div', 'dial-sheet-box');
+
+      const head = el('div', 'dial-sheet-head');
+      const spacer = el('div');
+      spacer.style.width = '32px';
+      const title = el('div', 'dial-sheet-title', 'Código de llamada');
+      const closeBtn = el('button', 'dial-sheet-close', '×');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', 'Cerrar código de llamada');
+      closeBtn.addEventListener('click', closeDialCodeSheet);
+      head.append(spacer, title, closeBtn);
+
+      const searchWrap = el('div', 'dial-search-wrap');
+      const searchPill = el('div', 'dial-search-pill');
+      searchPill.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`;
+      const sInp = el('input', 'dial-search-input');
+      sInp.type = 'text';
+      sInp.value = dialSheetState.query;
+      sInp.placeholder = 'busca tu país/región o código de área';
+      searchPill.appendChild(sInp);
+      searchWrap.appendChild(searchPill);
+
+      const split = el('div', 'dial-body-split');
+      const listScroll = el('div', 'dial-list-scroll');
+      listScroll.id = 'dial-list-scroll';
+
+      const q = String(dialSheetState.query || '').trim().toLowerCase();
+      const filtered = CALLING_CODES.filter(item => {
+        if (!q) return true;
+        return `${item.name} ${item.dial} ${item.code}`.toLowerCase().includes(q);
+      });
+
+      const grouped = new Map();
+      filtered.forEach(item => {
+        const firstLetter = item.name.charAt(0).toUpperCase();
+        if (!grouped.has(firstLetter)) grouped.set(firstLetter, []);
+        grouped.get(firstLetter).push(item);
+      });
+
+      const lettersPresent = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b, 'es'));
+
+      lettersPresent.forEach(letter => {
+        const lHead = el('div', 'dial-letter-head', letter);
+        lHead.id = `dial-sec-${letter}`;
+        listScroll.appendChild(lHead);
+
+        grouped.get(letter).forEach(entry => {
+          const isSelected = (addressScreenState.form.phoneCode === entry.dial && addressScreenState.form.phoneCountryCode === entry.code);
+          const row = el('button', 'dial-country-row');
+          row.type = 'button';
+          row.append(
+            el('span', null, `${entry.name} ${entry.dial}`),
+            el('span', 'dial-country-check', isSelected ? '✓' : '')
+          );
+          row.addEventListener('click', () => {
+            addressScreenState.form.phoneCode = entry.dial;
+            addressScreenState.form.phoneCountryCode = entry.code;
+            closeDialCodeSheet();
+            renderAddressScreen();
+          });
+          listScroll.appendChild(row);
+        });
+      });
+
+      if (!filtered.length) {
+        listScroll.appendChild(el('div', 'info-card', 'No se encontraron países o códigos de área con ese criterio.'));
+      }
+
+      const railLetters = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S'];
+      const rail = el('div', 'dial-alpha-rail');
+      railLetters.forEach(ch => {
+        const btn = el('button', 'dial-alpha-btn' + (dialSheetState.activeLetter === ch ? ' active' : ''), ch);
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          dialSheetState.activeLetter = ch;
+          const targetSec = document.getElementById(`dial-sec-${ch}`);
+          if (targetSec) {
+            targetSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          rail.querySelectorAll('.dial-alpha-btn').forEach(b => b.classList.toggle('active', b.textContent === ch));
+        });
+        rail.appendChild(btn);
+      });
+
+      split.append(listScroll, rail);
+      box.append(head, searchWrap, split);
+      backdrop.appendChild(box);
+
+      sInp.addEventListener('input', () => {
+        dialSheetState.query = sInp.value;
+        renderDialCodeSheet();
+        const nextInp = backdrop.querySelector('.dial-search-input');
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+        }
+      });
     }
 
     function renderAddressScreen() {
@@ -5216,12 +5629,53 @@
 
       const streetSearchInp = el('input', 'nm-input-box');
       streetSearchInp.type = 'text';
-      streetSearchInp.placeholder = 'Q Buscar por calle o dirección';
-      streetSearchInp.value = addressScreenState.form.street || addressScreenState.searchQuery;
+      streetSearchInp.placeholder = 'Q Buscar por calle o número de casa';
+      streetSearchInp.value = addressScreenState.searchQuery;
+
+      const suggestBox = el('div', 'nm-addr-suggest-box');
+
+      function updateAutoCompleteSuggestions(queryText) {
+        suggestBox.replaceChildren();
+        const q = String(queryText || '').trim().toLowerCase();
+        if (!q) {
+          suggestBox.style.display = 'none';
+          return;
+        }
+        const matches = STREET_SUGGESTIONS_DB.filter(item =>
+          `${item.street} ${item.city} ${item.province} ${item.postalCode}`.toLowerCase().includes(q)
+        );
+        if (!matches.length) {
+          suggestBox.style.display = 'none';
+          return;
+        }
+        matches.slice(0, 4).forEach(sug => {
+          const itemBtn = el('button', 'nm-addr-suggest-item');
+          itemBtn.type = 'button';
+          itemBtn.append(
+            el('span', 'nm-addr-suggest-main', `${sug.street} (${sug.apt})`),
+            el('span', 'nm-addr-suggest-sub', `${sug.postalCode} · ${sug.city}, ${sug.province}`)
+          );
+          itemBtn.addEventListener('click', () => {
+            addressScreenState.form.street = sug.street;
+            addressScreenState.form.apt = sug.apt;
+            addressScreenState.form.postalCode = sug.postalCode;
+            addressScreenState.form.province = sug.province;
+            addressScreenState.form.city = sug.city;
+            addressScreenState.searchQuery = sug.street;
+            addressScreenState.manualMode = true;
+            renderAddressScreen();
+          });
+          suggestBox.appendChild(itemBtn);
+        });
+        suggestBox.style.display = 'block';
+      }
+
       streetSearchInp.addEventListener('input', () => {
         addressScreenState.searchQuery = streetSearchInp.value;
         addressScreenState.form.street = streetSearchInp.value;
+        updateAutoCompleteSuggestions(streetSearchInp.value);
       });
+      updateAutoCompleteSuggestions(streetSearchInp.value);
 
       const orDiv = el('div', null, 'O');
       orDiv.style.textAlign = 'center';
@@ -5230,39 +5684,112 @@
       orDiv.style.color = '#6B7280';
       orDiv.style.margin = '8px 0 4px 0';
 
-      const manualBtn = el('button', 'nm-manual-addr-btn', addressScreenState.manualMode ? 'Ocultar campos manuales' : 'Ingresa la dirección manualmente');
+      const manualBtn = el('button', 'nm-manual-addr-btn', addressScreenState.manualMode ? 'Ocultar dirección manual' : 'Ingresa la dirección manualmente');
       manualBtn.type = 'button';
       manualBtn.addEventListener('click', () => {
         addressScreenState.manualMode = !addressScreenState.manualMode;
         renderAddressScreen();
       });
 
-      const manualBox = el('div');
+      const manualBox = el('div', 'nm-manual-fields-card');
       manualBox.style.display = addressScreenState.manualMode ? 'block' : 'none';
-      const cityPostalInp = el('input', 'nm-input-box');
-      cityPostalInp.type = 'text';
-      cityPostalInp.style.marginTop = '8px';
-      cityPostalInp.placeholder = 'Código postal y ciudad (Ej. 17006, GIRONA)';
-      cityPostalInp.value = addressScreenState.form.city;
-      cityPostalInp.addEventListener('input', () => { addressScreenState.form.city = cityPostalInp.value; });
-      manualBox.appendChild(cityPostalInp);
+
+      const stLbl = el('label', 'nm-field-label', 'Nombre de la calle y número de casa');
+      stLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const stInp = el('input', 'nm-input-box');
+      stInp.type = 'text';
+      stInp.placeholder = 'Ej. Carrer de la Rutlla 42';
+      stInp.value = addressScreenState.form.street;
+      stInp.addEventListener('input', () => {
+        addressScreenState.form.street = stInp.value;
+        addressScreenState.searchQuery = stInp.value;
+      });
+
+      const aptLbl = el('label', 'nm-field-label', 'Apartamento, edificio, planta, piso');
+      const aptInp = el('input', 'nm-input-box');
+      aptInp.type = 'text';
+      aptInp.placeholder = 'Ej. Edificio Norte, Planta 3, Puerta 2';
+      aptInp.value = addressScreenState.form.apt;
+      aptInp.addEventListener('input', () => { addressScreenState.form.apt = aptInp.value; });
+
+      const cpLbl = el('label', 'nm-field-label', 'Código postal');
+      cpLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const cpInp = el('input', 'nm-input-box');
+      cpInp.type = 'text';
+      cpInp.inputMode = 'numeric';
+      cpInp.maxLength = 10;
+      cpInp.placeholder = 'Ej. 17006';
+      cpInp.value = addressScreenState.form.postalCode;
+      cpInp.addEventListener('input', () => { addressScreenState.form.postalCode = cpInp.value.trim(); });
+
+      const provLbl = el('label', 'nm-field-label', 'Estado/provincia');
+      provLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const provSel = el('select', 'nm-input-box');
+      const provList = Object.keys(PROVINCES_CITIES);
+      if (!provList.includes(addressScreenState.form.province)) {
+        provList.unshift(addressScreenState.form.province);
+      }
+
+      const cityLbl = el('label', 'nm-field-label', 'Localidad');
+      cityLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const citySel = el('select', 'nm-input-box');
+
+      function populateCitiesForProvince(provName, chosenCity) {
+        citySel.replaceChildren();
+        const cities = PROVINCES_CITIES[provName] || [provName || 'Girona'];
+        cities.forEach(cName => {
+          const opt = document.createElement('option');
+          opt.value = cName;
+          opt.textContent = cName;
+          if (chosenCity === cName) opt.selected = true;
+          citySel.appendChild(opt);
+        });
+        if (!cities.includes(addressScreenState.form.city)) {
+          addressScreenState.form.city = cities[0];
+          citySel.value = cities[0];
+        }
+      }
+
+      provList.forEach(pName => {
+        const opt = document.createElement('option');
+        opt.value = pName;
+        opt.textContent = pName;
+        if (addressScreenState.form.province === pName) opt.selected = true;
+        provSel.appendChild(opt);
+      });
+
+      populateCitiesForProvince(addressScreenState.form.province, addressScreenState.form.city);
+
+      provSel.addEventListener('change', () => {
+        addressScreenState.form.province = provSel.value;
+        populateCitiesForProvince(provSel.value, '');
+      });
+      citySel.addEventListener('change', () => {
+        addressScreenState.form.city = citySel.value;
+      });
+
+      manualBox.append(stLbl, stInp, aptLbl, aptInp, cpLbl, cpInp, provLbl, provSel, cityLbl, citySel);
 
       const phoneLbl = el('label', 'nm-field-label', 'Número de teléfono');
       phoneLbl.appendChild(el('span', 'nm-field-req', '*'));
       const phoneRow = el('div', 'nm-phone-row');
-      phoneRow.appendChild(el('span', 'nm-phone-prefix', 'ES +34 ▾'));
+      const codeBtn = el('button', 'nm-phone-prefix-btn', `${addressScreenState.form.phoneCountryCode || 'ES'} ${addressScreenState.form.phoneCode || '+34'} ▾`);
+      codeBtn.type = 'button';
+      codeBtn.setAttribute('aria-label', 'Seleccionar código de llamada');
+      codeBtn.addEventListener('click', openDialCodeSheet);
+
       const phoneInp = el('input', 'nm-phone-input');
       phoneInp.type = 'tel';
       phoneInp.inputMode = 'numeric';
-      phoneInp.maxLength = 9;
-      phoneInp.placeholder = 'Ingresa un número de 9 dígitos';
+      phoneInp.maxLength = 12;
+      phoneInp.placeholder = 'Ingresa un número de teléfono';
       phoneInp.value = addressScreenState.form.phone;
       phoneInp.addEventListener('input', () => {
-        const cleanDigits = phoneInp.value.replace(/\D/g, '').slice(0, 9);
+        const cleanDigits = phoneInp.value.replace(/\D/g, '').slice(0, 12);
         phoneInp.value = cleanDigits;
         addressScreenState.form.phone = cleanDigits;
       });
-      phoneRow.appendChild(phoneInp);
+      phoneRow.append(codeBtn, phoneInp);
 
       const switchRow = el('div', 'nm-switch-row');
       switchRow.appendChild(el('span', null, 'Cambiar predeterminado'));
@@ -5296,12 +5823,12 @@
           return;
         }
         if (st.length < 4) {
-          addressScreenState.error = 'Introduce la calle y número de dirección.';
+          addressScreenState.error = 'Introduce el nombre de la calle y número de casa.';
           renderAddressScreen();
           return;
         }
-        if (ph.length < 9) {
-          addressScreenState.error = 'Ingresa un número de teléfono válido de 9 dígitos.';
+        if (ph.length < 7) {
+          addressScreenState.error = 'Ingresa un número de teléfono válido.';
           renderAddressScreen();
           return;
         }
@@ -5311,14 +5838,19 @@
           firstName: fn,
           lastName: ln,
           street: st,
-          city: String(addressScreenState.form.city || '17006, GIRONA').trim(),
+          apt: String(addressScreenState.form.apt || '').trim(),
+          postalCode: String(addressScreenState.form.postalCode || '').trim(),
+          province: String(addressScreenState.form.province || 'Girona').trim(),
+          city: String(addressScreenState.form.city || 'Girona').trim(),
+          phoneCode: addressScreenState.form.phoneCode || '+34',
+          phoneCountryCode: addressScreenState.form.phoneCountryCode || 'ES',
           phone: ph,
           isDefault: Boolean(addressScreenState.form.isDefault)
         };
 
         const existing = getSavedAddresses().filter(a => !newAddr.isDefault);
         saveAddresses([newAddr, ...existing]);
-        if (!checkoutState.bizumPhone) checkoutState.bizumPhone = ph;
+        if (!checkoutState.bizumPhone && ph.length === 9) checkoutState.bizumPhone = ph;
         addressScreenState.open = false;
         addressScreenState.error = '';
         checkoutState.checkoutError = '';
@@ -5331,7 +5863,7 @@
         countryLbl, countrySel,
         fnLbl, fnInp,
         lnLbl, lnInp,
-        searchTitle, searchHint, streetSearchInp,
+        searchTitle, searchHint, streetSearchInp, suggestBox,
         orDiv, manualBtn, manualBox,
         phoneLbl, phoneRow,
         switchRow,
@@ -5505,33 +6037,41 @@
         const check = validateStrictCardInput(cardScreenState.number, cardScreenState.exp, cardScreenState.cvv);
         if (!check.ok) {
           cardScreenState.error = check.error;
+          cardScreenState.info = '';
           renderCardScreen();
           return;
         }
 
-        const verifiedCard = {
+        const verifiedCardObj = {
           brand: check.brand,
           last4: check.last4,
           exp: check.exp,
           verified: true
         };
 
-        checkoutState.activeCard = verifiedCard;
-        checkoutState.paymentMethod = 'saved_card';
-        checkoutState.checkoutError = '';
-
         if (cardScreenState.saveCardSwitch) {
-          const prevList = getSavedCards().filter(c => c.last4 !== check.last4);
-          saveCards([verifiedCard, ...prevList].slice(0, 5));
+          const existingCards = getSavedCards().filter(c => c.last4 !== check.last4);
+          saveCards([verifiedCardObj, ...existingCards]);
         }
 
+        checkoutState.activeCard = verifiedCardObj;
+        checkoutState.paymentMethod = 'card';
+        checkoutState.checkoutError = '';
         cardScreenState.open = false;
         cardScreenState.error = '';
+        cardScreenState.info = '';
         renderCardScreen();
         renderCheckoutScreen();
       });
 
-      body.append(numLbl, numInp, twoCols, saveRow, infoBanner, errBanner, confirmCardBtn);
+      const secNote = el('div', null, '🔒 Todos los datos están protegidos · Validación de tarjeta en tiempo real.');
+      secNote.style.fontSize = '11px';
+      secNote.style.fontWeight = '600';
+      secNote.style.color = '#059669';
+      secNote.style.textAlign = 'center';
+      secNote.style.marginTop = '14px';
+
+      body.append(numLbl, numInp, twoCols, saveRow, infoBanner, errBanner, confirmCardBtn, secNote);
       screen.appendChild(body);
     }
 
@@ -5546,36 +6086,37 @@
         return;
       }
 
-      const cart = getCart();
-      if (!cart.length) {
-        checkoutState.open = false;
-        screen.classList.remove('open');
-        return;
-      }
-
       screen.classList.add('open');
       screen.setAttribute('aria-hidden', 'false');
 
-      const totalCount = cart.reduce((acc, item) => acc + Number(item.qty || 1), 0);
-      const subtotal = cart.reduce((acc, item) => acc + Number(item.price || 0) * Number(item.qty || 1), 0);
-      const shipObj = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
-      const grandTotal = subtotal + Number(shipObj.fee || 0);
+      const cart = getCart();
       const addr = getActiveAddress();
-      const savedCards = getSavedCards();
-      const activeCard = checkoutState.activeCard || (savedCards.length ? { ...savedCards[0], verified: true } : null);
+      const cli = getClient();
 
       const header = el('div', 'nm-chk-header');
       const backBtn = el('button', 'nm-chk-back', '‹');
       backBtn.type = 'button';
-      backBtn.setAttribute('aria-label', 'Volver');
+      backBtn.setAttribute('aria-label', 'Volver a la tienda');
       backBtn.addEventListener('click', closeCheckoutScreen);
-      header.append(backBtn, el('div', 'nm-chk-title', `Pagar (${totalCount})`), el('div', 'nm-chk-spacer'));
+
+      const titleWrap = el('div');
+      titleWrap.style.textAlign = 'center';
+      titleWrap.style.flex = '1';
+      titleWrap.append(
+        el('div', 'nm-chk-title', 'Resumen del pedido'),
+        el('div', null, '🔒 Todos los datos están protegidos')
+      );
+      titleWrap.lastChild.style.fontSize = '10.5px';
+      titleWrap.lastChild.style.fontWeight = '700';
+      titleWrap.lastChild.style.color = '#059669';
+
+      header.append(backBtn, titleWrap, el('div', 'nm-chk-spacer'));
       screen.appendChild(header);
 
       const trustStrip = el('div', 'nm-chk-trust-strip');
       trustStrip.append(
         el('span', null, '✓ Envío verificado NoorMery'),
-        el('span', null, '✓ Todos los datos están protegidos')
+        el('span', null, `✓ Entrega en 3 días (${getDeliveryDate(3)})`)
       );
       screen.appendChild(trustStrip);
 
@@ -5584,67 +6125,59 @@
       const addrBox = el('div', 'nm-addr-box');
       addrBox.addEventListener('click', openAddressScreen);
 
-      const dot = el('span', 'nm-addr-dot');
       const addrMain = el('div', 'nm-addr-main');
+      const fullName = `${addr.firstName || cli?.name || 'Cliente'} ${addr.lastName || ''}`.trim();
+      const phoneDisplay = addr.phone ? `${addr.phoneCode || '+34'} ${addr.phone}` : 'Añadir teléfono';
 
-      if (hasCompleteAddress(addr)) {
-        const fullName = `${addr.firstName} ${addr.lastName || ''}`.trim();
-        addrMain.append(
-          el('div', 'nm-addr-top-line', `${fullName}  +34 ${addr.phone}`),
-          el('div', 'nm-addr-street', addr.street),
-          el('div', 'nm-addr-city', `${addr.city || '17006, GIRONA'}, ${addr.country || 'España'}`)
-        );
-      } else {
-        addrMain.append(
-          el('div', 'nm-addr-street', '+ Añadir dirección de entrega'),
-          el('div', 'nm-addr-city', 'Completa nombre, calle y teléfono de 9 dígitos para recibir tu pedido')
-        );
-      }
+      const topLine = el('div', 'nm-addr-top-line', `${fullName} · ${phoneDisplay}`);
+      const streetLine = el('div', 'nm-addr-street', addr.street ? `${addr.street}${addr.apt ? ', ' + addr.apt : ''}` : 'Toca aquí para añadir tu dirección de envío');
+      const cityLine = el('div', 'nm-addr-city', formatAddressLine(addr));
 
-      const chev = el('span', 'tu-chevron', '›');
-      addrBox.append(dot, addrMain, chev);
+      addrMain.append(topLine, streetLine, cityLine);
+      addrBox.append(el('div', 'nm-addr-dot'), addrMain, el('span', 'tu-chevron', '›'));
       addrCard.appendChild(addrBox);
 
       const candy = el('div', 'nm-candy-bar');
-      candy.style.marginTop = '10px';
+      candy.style.margin = '10px -14px 8px -14px';
       addrCard.appendChild(candy);
-      screen.appendChild(addrCard);
 
-      const prodCard = el('div', 'nm-chk-card');
-      prodCard.appendChild(el('div', null, `Envío por NoorMery (${totalCount}) · Entrega en 3 días (${getDeliveryDate(3)})`));
-      prodCard.firstChild.style.fontSize = '12px';
-      prodCard.firstChild.style.fontWeight = '800';
+      const subtotalItems = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+      const selectedShip = SHIPPING_METHODS.find(m => m.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
+      const finalTotal = subtotalItems + Number(selectedShip.fee || 0);
+
+      const shipBanner = el('div', null, `${selectedShip.title} · ${selectedShip.sub}`);
+      shipBanner.style.fontSize = '11.5px';
+      shipBanner.style.fontWeight = '700';
+      shipBanner.style.color = '#059669';
+      shipBanner.style.marginBottom = '6px';
+      addrCard.appendChild(shipBanner);
 
       cart.forEach((item, idx) => {
-        const prodMaster = getProds().find(p => p.id === item.id);
-        const thumbSrc = item.img || (prodMaster ? ensureTwelvePhotos(prodMaster)[0] : renderJacketArt());
-        const itemRow = el('div', 'nm-item-row');
+        const row = el('div', 'nm-item-row');
         const thumb = el('img', 'nm-item-thumb');
-        thumb.src = thumbSrc;
-        thumb.alt = item.name;
+        thumb.src = item.img || '';
+        thumb.alt = item.name || 'Producto';
 
         const info = el('div', 'nm-item-info');
         info.append(
           el('div', 'nm-item-name', item.name),
-          el('div', 'nm-item-meta', `Color: ${item.color || 'Único'} · Talla: ${item.size || 'Única'}`)
+          el('div', 'nm-item-meta', `Color: ${item.color || 'Único'}, Talla: ${item.size || 'Única'}`)
         );
 
         const pqRow = el('div', 'nm-item-price-qty');
-        const unitTotal = Number(item.price || 0) * Number(item.qty || 1);
-        pqRow.appendChild(el('span', 'nm-item-price', formatPriceEu(unitTotal)));
+        const linePrice = Number(item.price || 0) * Number(item.qty || 1);
+        pqRow.appendChild(el('span', 'nm-item-price', formatPriceEu(linePrice)));
 
-        const controlsBox = el('div', 'nm-item-controls');
-
+        const controls = el('div', 'nm-item-controls');
         const qtySel = document.createElement('select');
         qtySel.className = 'nm-qty-select';
-        const maxQty = Math.max(10, Number(prodMaster?.stock || 10));
-        for (let q = 1; q <= maxQty; q++) {
+        [1, 2, 3, 4, 5, 6].forEach(qNum => {
           const opt = document.createElement('option');
-          opt.value = String(q);
-          opt.textContent = String(q);
-          if (Number(item.qty || 1) === q) opt.selected = true;
+          opt.value = String(qNum);
+          opt.textContent = `Cant.: ${qNum}`;
+          if (Number(item.qty || 1) === qNum) opt.selected = true;
           qtySel.appendChild(opt);
-        }
+        });
         qtySel.addEventListener('change', () => {
           const nextCart = getCart();
           if (nextCart[idx]) {
@@ -5657,187 +6190,143 @@
 
         const delBtn = el('button', 'nm-item-del-btn');
         delBtn.type = 'button';
+        delBtn.title = 'Eliminar producto';
         delBtn.setAttribute('aria-label', 'Eliminar producto');
-        delBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
-        delBtn.addEventListener('click', (ev) => {
-          ev.stopPropagation();
+        delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>`;
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
           removeCartItemAt(idx);
         });
 
-        controlsBox.append(qtySel, delBtn);
-        pqRow.appendChild(controlsBox);
+        controls.append(qtySel, delBtn);
+        pqRow.appendChild(controls);
         info.appendChild(pqRow);
-        itemRow.append(thumb, info);
-        prodCard.appendChild(itemRow);
+        row.append(thumb, info);
+        addrCard.appendChild(row);
       });
-      screen.appendChild(prodCard);
+
+      screen.appendChild(addrCard);
 
       const shipCard = el('div', 'nm-chk-card');
-      shipCard.appendChild(el('div', 'nm-sec-heading', 'Método de envío'));
-      SHIPPING_METHODS.forEach(sm => {
-        const isSel = checkoutState.shippingId === sm.id;
+      shipCard.appendChild(el('div', 'nm-sec-heading', 'Métodos de envío'));
+
+      SHIPPING_METHODS.forEach(method => {
+        const isChecked = checkoutState.shippingId === method.id;
         const optRow = el('div', 'nm-radio-option');
         optRow.addEventListener('click', () => {
-          checkoutState.shippingId = sm.id;
+          checkoutState.shippingId = method.id;
           renderCheckoutScreen();
         });
-        const radio = el('span', 'nm-radio-circle' + (isSel ? ' checked' : ''));
+
+        const circle = el('span', 'nm-radio-circle' + (isChecked ? ' checked' : ''));
         const textWrap = el('div');
         textWrap.append(
-          el('div', 'nm-ship-title ' + (sm.isFree ? 'free' : 'paid'), sm.title),
-          el('div', 'nm-ship-sub', sm.sub)
+          el('div', 'nm-ship-title ' + (method.isFree ? 'free' : 'paid'), method.title),
+          el('div', 'nm-ship-sub', method.sub)
         );
-        optRow.append(radio, textWrap);
+        optRow.append(circle, textWrap);
         shipCard.appendChild(optRow);
       });
+
       screen.appendChild(shipCard);
 
       const payCard = el('div', 'nm-chk-card');
       payCard.appendChild(el('div', 'nm-sec-heading', 'Métodos de pago'));
 
-      if (activeCard && activeCard.verified) {
-        const isSavedSel = checkoutState.paymentMethod === 'saved_card';
-        const savedRow = el('div', 'nm-pay-row');
-        savedRow.addEventListener('click', () => {
-          checkoutState.paymentMethod = 'saved_card';
-          checkoutState.checkoutError = '';
-          renderCheckoutScreen();
-        });
-        const left = el('div', 'nm-pay-left');
-        const badge = el('span', 'nm-pay-badge', activeCard.brand || 'VISA');
-        badge.style.background = '#1D4ED8';
-        badge.style.color = '#FFFFFF';
-        const labelWrap = el('div');
-        labelWrap.append(
-          el('div', 'nm-pay-label', `${activeCard.brand || 'Visa'} ...${activeCard.last4}`),
-          el('div', 'nm-pay-sub', `Dirección de facturación: ${addr.firstName || 'Cliente'} ${addr.lastName || ''}`)
-        );
-        left.append(badge, labelWrap);
-
-        const rightWrap = el('span');
-        rightWrap.style.display = 'inline-flex';
-        rightWrap.style.alignItems = 'center';
-        rightWrap.style.gap = '8px';
-
-        const editLink = el('span', null, 'Editar');
-        editLink.style.fontSize = '12px';
-        editLink.style.fontWeight = '700';
-        editLink.style.color = '#374151';
-        editLink.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          openNewCardScreen();
-        });
-
-        const radio = el('span', 'nm-radio-circle' + (isSavedSel ? ' checked' : ''));
-        rightWrap.append(editLink, radio);
-        savedRow.append(left, rightWrap);
-        payCard.appendChild(savedRow);
-      }
-
-      const addCardRow = el('div', 'nm-pay-row');
-      addCardRow.addEventListener('click', () => {
-        checkoutState.paymentMethod = 'new_card';
-        openNewCardScreen();
-      });
-      const addLeft = el('div', 'nm-pay-left');
-      const plusBox = el('span', 'nm-pay-badge', '+');
-      plusBox.style.background = '#FFFFFF';
-      plusBox.style.color = '#111827';
-      plusBox.style.border = '1px solid #D1D5DB';
-      plusBox.style.fontSize = '15px';
-      addLeft.append(plusBox, el('span', 'nm-pay-label', 'Añadir una tarjeta nueva'));
-      addCardRow.append(addLeft, el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'new_card' ? ' checked' : '')));
-      payCard.appendChild(addCardRow);
-
-      const isPaypalSel = checkoutState.paymentMethod === 'paypal';
-      const ppRow = el('div', 'nm-pay-row' + (isPaypalSel ? ' no-border' : ''));
+      const ppSelected = checkoutState.paymentMethod === 'paypal';
+      const ppRow = el('div', 'nm-pay-row' + (ppSelected ? ' no-border' : ''));
       ppRow.addEventListener('click', () => {
         checkoutState.paymentMethod = 'paypal';
         checkoutState.checkoutError = '';
         renderCheckoutScreen();
       });
+
       const ppLeft = el('div', 'nm-pay-left');
       const ppBadge = el('span', 'nm-pay-badge', 'PayPal');
-      ppBadge.style.background = '#38BDF8';
-      ppBadge.style.color = '#FFFFFF';
+      ppBadge.style.background = '#EEF2FF';
+      ppBadge.style.color = '#1D4ED8';
       ppLeft.append(ppBadge, el('span', 'nm-pay-label', 'PayPal'));
-      ppRow.append(ppLeft, el('span', 'nm-radio-circle' + (isPaypalSel ? ' checked' : '')));
+      ppRow.append(ppLeft, el('span', 'nm-radio-circle' + (ppSelected ? ' checked' : '')));
       payCard.appendChild(ppRow);
 
-      if (isPaypalSel) {
-        const ppSubList = el('div', 'nm-paypal-sub-list');
+      if (ppSelected) {
+        const subList = el('div', 'nm-paypal-sub-list');
 
-        const remItem = el('div', 'nm-paypal-sub-item');
-        remItem.addEventListener('click', () => {
+        const item1 = el('div', 'nm-paypal-sub-item');
+        item1.addEventListener('click', () => {
           checkoutState.paypalMode = 'remember';
           renderCheckoutScreen();
         });
-        remItem.append(
+        item1.append(
           el('span', 'nm-radio-circle' + (checkoutState.paypalMode === 'remember' ? ' checked' : '')),
-          el('span', null, 'Recuerda tu cuenta de PayPal')
+          el('span', null, 'Recuérdame para pagar más rápido')
         );
 
-        const forgItem = el('div', 'nm-paypal-sub-item');
-        forgItem.addEventListener('click', () => {
-          checkoutState.paypalMode = 'forgot';
+        const item2 = el('div', 'nm-paypal-sub-item');
+        item2.addEventListener('click', () => {
+          checkoutState.paypalMode = 'standard';
           renderCheckoutScreen();
         });
-        forgItem.append(
-          el('span', 'nm-radio-circle' + (checkoutState.paypalMode === 'forgot' ? ' checked' : '')),
-          el('span', null, 'No recuerdo mi cuenta de PayPal')
+        item2.append(
+          el('span', 'nm-radio-circle' + (checkoutState.paypalMode === 'standard' ? ' checked' : '')),
+          el('span', null, 'Pago estándar PayPal')
         );
 
-        ppSubList.append(remItem, forgItem);
-        payCard.appendChild(ppSubList);
+        subList.append(item1, item2);
+        payCard.appendChild(subList);
       }
 
-      const isBizumSel = checkoutState.paymentMethod === 'bizum';
-      const bzRow = el('div', 'nm-pay-row' + (isBizumSel ? ' no-border' : ''));
+      const bzSelected = checkoutState.paymentMethod === 'bizum';
+      const bzRow = el('div', 'nm-pay-row' + (bzSelected ? ' no-border' : ''));
       bzRow.addEventListener('click', () => {
         checkoutState.paymentMethod = 'bizum';
         checkoutState.checkoutError = '';
         renderCheckoutScreen();
       });
+
       const bzLeft = el('div', 'nm-pay-left');
-      const bzBadge = el('span', 'nm-pay-badge', 'bizum');
-      bzBadge.style.background = '#06B6D4';
-      bzBadge.style.color = '#FFFFFF';
-      bzLeft.append(bzBadge, el('span', 'nm-pay-label', 'Bizum ⓘ'));
-      bzRow.append(bzLeft, el('span', 'nm-radio-circle' + (isBizumSel ? ' checked' : '')));
+      const bzBadge = el('span', 'nm-pay-badge', 'Bizum');
+      bzBadge.style.background = '#E0F2FE';
+      bzBadge.style.color = '#0284C7';
+      bzLeft.append(bzBadge, el('span', 'nm-pay-label', 'Bizum'));
+      bzRow.append(bzLeft, el('span', 'nm-radio-circle' + (bzSelected ? ' checked' : '')));
       payCard.appendChild(bzRow);
 
-      if (isBizumSel) {
+      if (bzSelected) {
         const bzBox = el('div', 'nm-bizum-sub-box');
-        bzBox.appendChild(el('div', 'nm-bizum-helper', 'Ingresa tu número de teléfono y acepta la solicitud de Bizum enviada a tu teléfono'));
+        bzBox.appendChild(el('div', 'nm-bizum-helper', 'Introduce el número de teléfono vinculado a tu Bizum para recibir la solicitud de pago.'));
 
         const inputWrap = el('div', 'nm-bizum-input-wrap');
-        inputWrap.appendChild(el('span', 'nm-bizum-prefix', '+34'));
+        inputWrap.appendChild(el('span', 'nm-bizum-prefix', 'ES +34'));
 
-        const bzInp = el('input', 'nm-bizum-input');
+        const bzInp = document.createElement('input');
+        bzInp.className = 'nm-bizum-input';
         bzInp.type = 'tel';
         bzInp.inputMode = 'numeric';
-        bzInp.maxLength = 12;
-        bzInp.placeholder = '632 674 218';
-        const rawPhoneDigits = String(checkoutState.bizumPhone || '').replace(/\D/g, '').slice(0, 9);
-        bzInp.value = rawPhoneDigits.replace(/(\d{3})(\d{0,3})(\d{0,3})/, (_, a, b, c) =>
-          [a, b, c].filter(Boolean).join(' ')
-        );
-        bzInp.addEventListener('input', () => {
-          const d = bzInp.value.replace(/\D/g, '').slice(0, 9);
-          checkoutState.bizumPhone = d;
-          bzInp.value = d.replace(/(\d{3})(\d{0,3})(\d{0,3})/, (_, a, b, c) =>
-            [a, b, c].filter(Boolean).join(' ')
-          );
-          checkoutState.checkoutError = '';
-        });
+        bzInp.maxLength = 9;
+        bzInp.placeholder = 'Introduce tu número de teléfono';
+        bzInp.value = checkoutState.bizumPhone || '';
 
         const clearBzBtn = el('button', 'nm-bizum-clear', '×');
         clearBzBtn.type = 'button';
         clearBzBtn.setAttribute('aria-label', 'Borrar número Bizum');
-        clearBzBtn.addEventListener('click', (ev) => {
-          ev.stopPropagation();
+        clearBzBtn.addEventListener('click', () => {
           checkoutState.bizumPhone = '';
-          renderCheckoutScreen();
+          bzInp.value = '';
+          bzInp.focus();
+        });
+
+        bzInp.addEventListener('input', () => {
+          const digits = bzInp.value.replace(/\D/g, '').slice(0, 9);
+          bzInp.value = digits;
+          checkoutState.bizumPhone = digits;
+          checkoutState.checkoutError = '';
         });
 
         inputWrap.append(bzInp, clearBzBtn);
@@ -5845,157 +6334,166 @@
         payCard.appendChild(bzBox);
       }
 
-      const gpayRow = el('div', 'nm-pay-row');
-      gpayRow.addEventListener('click', () => {
-        checkoutState.paymentMethod = 'google_pay';
+      const cardSelected = checkoutState.paymentMethod === 'card';
+      const cardRow = el('div', 'nm-pay-row no-border');
+      cardRow.addEventListener('click', () => {
+        checkoutState.paymentMethod = 'card';
         checkoutState.checkoutError = '';
-        renderCheckoutScreen();
+        if (!checkoutState.activeCard || !checkoutState.activeCard.verified) {
+          openNewCardScreen();
+        } else {
+          renderCheckoutScreen();
+        }
       });
-      const gpLeft = el('div', 'nm-pay-left');
-      const gpBadge = el('span', 'nm-pay-badge', 'G Pay');
-      gpBadge.style.background = '#FFFFFF';
-      gpBadge.style.color = '#111827';
-      gpBadge.style.border = '1px solid #D1D5DB';
-      gpLeft.append(gpBadge, el('span', 'nm-pay-label', 'Google Pay'));
-      gpayRow.append(gpLeft, el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'google_pay' ? ' checked' : '')));
-      payCard.appendChild(gpayRow);
 
-      const klarnaRow = el('div', 'nm-pay-row');
-      klarnaRow.addEventListener('click', () => {
-        checkoutState.paymentMethod = 'klarna';
-        checkoutState.checkoutError = '';
-        renderCheckoutScreen();
-      });
-      const klLeft = el('div', 'nm-pay-left');
-      const klBadge = el('span', 'nm-pay-badge', 'Klarna');
-      klBadge.style.background = '#F472B6';
-      klBadge.style.color = '#FFFFFF';
-      const klText = el('div');
-      klText.append(
-        el('div', 'nm-pay-label', 'Paga en 3 plazos ⓘ'),
-        el('div', 'nm-pay-sub', `3 pagos sin intereses de ${formatPriceEu(grandTotal / 3)}`)
-      );
-      klLeft.append(klBadge, klText);
-      klarnaRow.append(klLeft, el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'klarna' ? ' checked' : '')));
-      payCard.appendChild(klarnaRow);
+      const cardLeft = el('div', 'nm-pay-left');
+      const cardBadge = el('span', 'nm-pay-badge', 'Tarjeta');
+      cardBadge.style.background = '#F3F4F6';
+      cardBadge.style.color = '#111827';
+
+      const cardTextCol = el('div');
+      if (checkoutState.activeCard && checkoutState.activeCard.verified) {
+        cardTextCol.append(
+          el('div', 'nm-pay-label', `${checkoutState.activeCard.brand || 'Tarjeta'} •••• ${checkoutState.activeCard.last4}`),
+          el('div', 'nm-pay-sub', `Caducidad ${checkoutState.activeCard.exp} · Toca para cambiar`)
+        );
+      } else {
+        cardTextCol.append(
+          el('div', 'nm-pay-label', 'Añadir una tarjeta nueva'),
+          el('div', 'nm-pay-sub', 'Crédito o débito · Validación instantánea')
+        );
+      }
+      cardLeft.append(cardBadge, cardTextCol);
+      cardRow.append(cardLeft, el('span', 'nm-radio-circle' + (cardSelected ? ' checked' : '')));
+      payCard.appendChild(cardRow);
 
       screen.appendChild(payCard);
 
-      if (checkoutState.checkoutError) {
-        const errBox = el('div', 'error-banner', checkoutState.checkoutError);
-        errBox.style.margin = '10px 12px 0 12px';
-        screen.appendChild(errBox);
-      }
+      const errBanner = el('div', 'error-banner');
+      errBanner.style.margin = '10px 12px 0 12px';
+      errBanner.style.display = checkoutState.checkoutError ? 'block' : 'none';
+      errBanner.textContent = checkoutState.checkoutError || '';
+      screen.appendChild(errBanner);
 
       const footer = el('div', 'nm-chk-footer');
       const totWrap = el('div', 'nm-footer-total-wrap');
       totWrap.append(
-        el('span', 'nm-footer-total', formatPriceEu(grandTotal)),
-        el('span', 'nm-footer-sub', shipObj.isFree ? '✓ Envío gratis aplicado' : `Envío ${shipObj.title}`)
+        el('div', 'nm-footer-total', `Total: ${formatPriceEu(finalTotal)}`),
+        el('div', 'nm-footer-sub', selectedShip.isFree ? 'Envío gratis aplicado' : `Incluye envío ${formatPriceEu(selectedShip.fee)}`)
       );
 
-      const ctaBtn = el('button', 'nm-footer-cta', `Tramitar pedido y pagar\n(${totalCount})`);
-      ctaBtn.addEventListener('click', () => {
-        if (!hasCompleteAddress(addr)) {
-          checkoutState.checkoutError = 'Primero añade tu dirección completa (nombre, calle y teléfono de 9 dígitos).';
+      const submitBtn = el('button', 'nm-footer-cta', 'Confirmar y pagar');
+      submitBtn.type = 'button';
+      submitBtn.addEventListener('click', handleCheckoutOrderSubmit);
+
+      footer.append(totWrap, submitBtn);
+      screen.appendChild(footer);
+    }
+
+    function handleCheckoutOrderSubmit() {
+      const cart = getCart();
+      if (!cart.length) {
+        checkoutState.checkoutError = 'Tu cesta está vacía.';
+        renderCheckoutScreen();
+        return;
+      }
+
+      const addr = getActiveAddress();
+      if (!hasCompleteAddress(addr)) {
+        checkoutState.checkoutError = '';
+        openAddressScreen();
+        return;
+      }
+
+      const cli = getClient();
+      const customerName = `${addr.firstName || cli?.name || 'Cliente'} ${addr.lastName || ''}`.trim();
+      const fullAddrText = `${addr.street}${addr.apt ? ', ' + addr.apt : ''}, ${formatAddressLine(addr)}`;
+
+      let paymentLabel = 'PayPal';
+      if (checkoutState.paymentMethod === 'bizum') {
+        const bzDigits = String(checkoutState.bizumPhone || '').replace(/\D/g, '');
+        if (bzDigits.length < 9) {
+          checkoutState.checkoutError = 'Introduce un número de teléfono de 9 dígitos válido para pagar con Bizum.';
           renderCheckoutScreen();
           return;
         }
-
-        const chosenPay = checkoutState.paymentMethod;
-        if (chosenPay === 'new_card') {
+        paymentLabel = `Bizum (+34 ${bzDigits})`;
+      } else if (checkoutState.paymentMethod === 'card') {
+        if (!checkoutState.activeCard || !checkoutState.activeCard.verified) {
           openNewCardScreen();
           return;
         }
+        paymentLabel = `${checkoutState.activeCard.brand || 'Tarjeta'} •••• ${checkoutState.activeCard.last4}`;
+      } else {
+        paymentLabel = checkoutState.paypalMode === 'remember' ? 'PayPal (Recuérdame)' : 'PayPal';
+      }
 
-        if (chosenPay === 'bizum') {
-          const bzDigits = String(checkoutState.bizumPhone || '').replace(/\D/g, '');
-          if (bzDigits.length < 9) {
-            checkoutState.checkoutError = 'Ingresa un número de teléfono válido de 9 dígitos para Bizum.';
-            renderCheckoutScreen();
-            return;
-          }
+      const selectedShip = SHIPPING_METHODS.find(m => m.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
+      const subtotalItems = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+      const finalTotalNum = subtotalItems + Number(selectedShip.fee || 0);
+
+      const prods = getProds();
+      cart.forEach(item => {
+        const prod = prods.find(p => p.id === item.id);
+        if (prod) {
+          prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 1));
         }
-
-        const code = 'NM-' + String(Math.floor(100000 + Math.random() * 900000));
-        const deliveryDate = getDeliveryFullDate(3);
-        const fullAddrText = `${addr.street}, ${addr.city || '17006, GIRONA'}, ${addr.country || 'España'}`;
-        const fullCustomerName = `${addr.firstName} ${addr.lastName || ''}`.trim();
-
-        const paySummary = chosenPay === 'saved_card' && activeCard
-          ? `${activeCard.brand || 'Tarjeta'} •••• ${activeCard.last4}`
-          : chosenPay === 'paypal'
-            ? (checkoutState.paypalMode === 'forgot' ? 'PayPal (sin cuenta recordada)' : 'PayPal (cuenta recordada)')
-            : chosenPay === 'bizum'
-              ? `Bizum (+34 ${String(checkoutState.bizumPhone).replace(/\D/g, '')})`
-              : chosenPay === 'google_pay'
-                ? 'Google Pay'
-                : 'Klarna (3 plazos)';
-
-        const newOrder = {
-          code,
-          customerName: fullCustomerName,
-          addr: fullAddrText,
-          shippingMethod: shipObj.title,
-          paymentMethod: paySummary,
-          total: grandTotal.toFixed(2),
-          deliveryDate,
-          status: 'Confirmado · Entrega en 3 días',
-          lastMessage: ''
-        };
-        newOrder.lastMessage = buildShippingMessage(newOrder);
-
-        saveOrders([newOrder, ...getOrders()]);
-        setUnreadCount(getUnreadCount() + 1);
-        saveCart([]);
-        updateCartBadge();
-        checkoutState.open = false;
-        checkoutState.checkoutError = '';
-        renderCheckoutScreen();
-        renderApp();
-
-        const w = el('div');
-        w.append(
-          el('div', 'success-banner', `¡Pedido ${code} tramitado con éxito!`),
-          el('div', 'msg-preview', newOrder.lastMessage),
-          el('div', 'info-card', `Método de pago: ${paySummary}\nEnvío: ${shipObj.title}`)
-        );
-        openModal('Pedido confirmado', w);
       });
+      saveProds(prods);
 
-      footer.append(totWrap, ctaBtn);
-      screen.appendChild(footer);
+      const newOrder = {
+        code: 'NM-' + Math.floor(100000 + Math.random() * 900000),
+        customerName,
+        addr: fullAddrText,
+        phone: addr.phone ? `${addr.phoneCode || '+34'} ${addr.phone}` : '',
+        total: finalTotalNum.toFixed(2).replace('.', ','),
+        shippingMethod: selectedShip.title,
+        paymentMethod: paymentLabel,
+        deliveryDate: getDeliveryFullDate(3),
+        status: 'Confirmado · En preparación',
+        items: cart
+      };
+      newOrder.lastMessage = buildShippingMessage(newOrder);
+
+      saveOrders([newOrder, ...getOrders()]);
+      setUnreadCount(getUnreadCount() + 1);
+      saveCart([]);
+      updateCartBadge();
+
+      checkoutState.open = false;
+      checkoutState.checkoutError = '';
+      renderCheckoutScreen();
+      renderProducts();
+
+      const w = el('div');
+      w.appendChild(el('div', 'success-banner', `Pedido ${newOrder.code} confirmado con ${paymentLabel}.`));
+      w.appendChild(el('div', 'info-card', `Entrega estimada: ${newOrder.deliveryDate}\nEnvío: ${newOrder.shippingMethod}\nDirección: ${newOrder.addr}`));
+      w.appendChild(el('div', 'msg-preview', newOrder.lastMessage));
+      openModal('Pedido confirmado', w);
     }
 
     function openModal(title, bodyNode) {
       const m = document.getElementById('modal');
-      if (!m) return;
-      m.classList.remove('closing');
-      const origin = getCestaCenterOrigin();
-      m.style.setProperty('--origin-x', origin.x);
-      m.style.setProperty('--origin-y', origin.y);
+      const box = m?.querySelector('.modal-box');
+      if (box) {
+        const origin = getCestaCenterOrigin();
+        box.style.setProperty('--origin-x', origin.x);
+        box.style.setProperty('--origin-y', origin.y);
+      }
       document.getElementById('modal-title').textContent = title;
-      const b = document.getElementById('modal-body');
-      b.replaceChildren(bodyNode);
+      const body = document.getElementById('modal-body');
+      body.replaceChildren();
+      body.appendChild(bodyNode);
+      m.classList.remove('closing');
       m.classList.add('open');
     }
 
     function closeModal() {
       const m = document.getElementById('modal');
       if (!m || !m.classList.contains('open')) return;
-      const origin = getCestaCenterOrigin();
-      m.style.setProperty('--origin-x', origin.x);
-      m.style.setProperty('--origin-y', origin.y);
       m.classList.add('closing');
-      setTimeout(() => {
-        m.classList.remove('open');
-        m.classList.remove('closing');
-      }, 210);
+      setTimeout(() => { m.classList.remove('open'); m.classList.remove('closing'); }, 190);
     }
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.search-box') && !e.target.closest('#search-suggest-panel')) closeSearchSuggestions();
-    });
 
     window.addEventListener('resize', () => {
       const btn = document.getElementById('floating-cesta-btn');
@@ -6005,9 +6503,23 @@
       }
     });
 
-    initDraggableCestaButton();
-    renderAuthGate();
-    renderApp();
+    function initStorefront() {
+      try {
+        if (!Array.isArray(load(DB.prods, null))) {
+          save(DB.prods, DEF_PRODS);
+        }
+      } catch (e) {}
+      rotatedProdsCache = shuffleArray(getProds());
+      initDraggableCestaButton();
+      renderAuthGate();
+      renderApp();
+      renderFullDetail();
+      renderLightbox();
+      syncFloatingCestaVisibilityAndPos();
+      updateCartBadge();
+    }
+
+    initStorefront();
   </script>
 </body>
 </html>
