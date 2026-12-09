@@ -5712,13 +5712,13 @@
         const passInp = el('input', 'field');
         passInp.type = showPasswordText ? 'text' : 'password';
         passInp.required = true;
-        passInp.placeholder = '••••••••';
+        passInp.placeholder = 'Contraseña';
 
         const toggleBtn = el('button', 'pw-toggle-btn', showPasswordText ? '●' : '○');
         toggleBtn.type = 'button';
         toggleBtn.addEventListener('click', () => { showPasswordText = !showPasswordText; renderAuthGate(); });
         pwWrap.append(passInp, toggleBtn);
-        form.appendChild(emailInp, pwWrap);
+        form.append(emailInp, pwWrap);
 
         if (authMode === 'register') {
           form.appendChild(buildPasswordMeterBox(passInp));
@@ -6143,73 +6143,64 @@
 
     function onSearchInputChange() {
       const val = document.getElementById('q-input')?.value || '';
-      renderProducts();
       renderSearchSuggestions(val);
+      renderProducts();
     }
 
     function closeSearchSuggestions() {
       const panel = document.getElementById('search-suggest-panel');
-      if (panel) {
-        panel.classList.remove('open');
-        panel.replaceChildren();
-      }
+      if (panel) panel.classList.remove('open');
     }
 
     function renderSearchSuggestions(rawQuery) {
       const panel = document.getElementById('search-suggest-panel');
       if (!panel) return;
-      const q = String(rawQuery || '').trim().toLowerCase();
       panel.replaceChildren();
+      const q = String(rawQuery || '').trim().toLowerCase();
+      if (!q) { panel.classList.remove('open'); return; }
 
-      if (!q) {
-        panel.classList.remove('open');
-        return;
-      }
-
-      const matches = getProds().filter(p => productMatchesQuery(p, q)).slice(0, 6);
-
-      if (!matches.length) {
-        panel.classList.remove('open');
-        return;
-      }
+      const matches = getRotatedProds(false).filter(p => productMatchesQuery(p, q)).slice(0, 6);
+      if (!matches.length) { panel.classList.remove('open'); return; }
 
       const lang = getSettings().language || 'Español';
       matches.forEach(p => {
         const loc = getLocalizedProductFields(p, lang);
-        const btn = el('button', 'search-suggest-item');
-        btn.type = 'button';
-        btn.append(
+        const itemBtn = el('button', 'search-suggest-item');
+        itemBtn.type = 'button';
+        itemBtn.append(
           el('span', 'search-suggest-name', loc.shortDesc || loc.name),
-          el('span', 'search-suggest-meta', formatPriceEu(p.price))
+          el('span', 'search-suggest-meta', `${formatPriceEu(p.price)} · ${translateCategoryName(p.category)}`)
         );
-        btn.addEventListener('click', () => {
+        itemBtn.addEventListener('click', () => {
           const inp = document.getElementById('q-input');
           if (inp) inp.value = loc.shortDesc || loc.name;
           closeSearchSuggestions();
           renderProducts();
-          openFullProductDetail(p.id, 0);
         });
-        panel.appendChild(btn);
+        panel.appendChild(itemBtn);
       });
-
       panel.classList.add('open');
     }
 
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-box') && !e.target.closest('#search-suggest-panel')) {
+        closeSearchSuggestions();
+      }
+    });
+
     function renderProducts() {
       const grid = document.getElementById('prod-grid');
+      const countEl = document.getElementById('prod-count');
       if (!grid) return;
+      grid.replaceChildren();
+
       const q = (document.getElementById('q-input')?.value || '').trim().toLowerCase();
       const list = getRotatedProds(false).filter(p => productMatchesQuery(p, q));
 
-      const titleEl = document.getElementById('prod-title');
-      if (titleEl) titleEl.textContent = q ? `"${document.getElementById('q-input').value.trim()}"` : t('products_title');
-
-      const countEl = document.getElementById('prod-count');
       if (countEl) {
-        countEl.textContent = `${list.length} ${list.length === 1 ? t('item_singular') : t('items_plural')}`;
+        const unit = list.length === 1 ? t('item_singular') : t('items_plural');
+        countEl.textContent = `${list.length} ${unit}`;
       }
-
-      grid.replaceChildren();
       list.forEach(p => grid.appendChild(createProductCard(p)));
     }
 
@@ -6223,8 +6214,8 @@
         open: true,
         prodId: p.id,
         imgIdx: safeIdx,
-        color: p.colors?.[0] || '',
-        size: p.sizes?.[0] || '',
+        color: (p.colors && p.colors[0]) || '',
+        size: (p.sizes && p.sizes[0]) || '',
         qty: 1
       };
       renderFullDetail();
@@ -6242,7 +6233,7 @@
       if (!screen) return;
       screen.replaceChildren();
 
-      if (!fullDetailState.open) {
+      if (!fullDetailState.open || !fullDetailState.prodId) {
         screen.classList.remove('open');
         screen.setAttribute('aria-hidden', 'true');
         return;
@@ -6250,7 +6241,6 @@
 
       const p = getProds().find(item => item.id === fullDetailState.prodId);
       if (!p) {
-        fullDetailState.open = false;
         screen.classList.remove('open');
         return;
       }
@@ -6258,48 +6248,32 @@
       const lang = getSettings().language || 'Español';
       const loc = getLocalizedProductFields(p, lang);
       const imgs = ensureTwelvePhotos(p);
-      const idx = Math.max(0, Math.min(fullDetailState.imgIdx || 0, imgs.length - 1));
-      fullDetailState.imgIdx = idx;
+      const curIdx = Math.max(0, Math.min(fullDetailState.imgIdx, imgs.length - 1));
+      fullDetailState.imgIdx = curIdx;
 
       screen.classList.add('open');
       screen.setAttribute('aria-hidden', 'false');
 
       const heroWrap = el('div', 'fd-hero-wrap');
-      heroWrap.id = 'fd-hero-wrap';
-
       const heroImg = el('img', 'fd-hero-img');
       heroImg.id = 'fd-hero-img';
-      heroImg.src = imgs[idx];
-      heroImg.alt = loc.name;
+      heroImg.src = imgs[curIdx];
+      heroImg.alt = loc.shortDesc || loc.name;
 
       const floatingTop = el('div', 'fd-floating-top');
       const backCircle = el('button', 'fd-float-circle', '‹');
       backCircle.type = 'button';
-      backCircle.setAttribute('aria-label', 'Volver');
-      backCircle.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        closeFullProductDetail();
-      });
+      backCircle.addEventListener('click', (e) => { e.stopPropagation(); closeFullProductDetail(); });
 
-      const shareCircle = el('button', 'fd-float-circle');
-      shareCircle.type = 'button';
-      shareCircle.setAttribute('aria-label', t('share_app'));
-      shareCircle.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
-      shareCircle.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        const url = `${window.location.origin}${window.location.pathname}?producto=${encodeURIComponent(p.id)}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).catch(() => {});
-        }
-        openInfoModal(t('share_app'), `${loc.shortDesc || loc.name}\n${url}`, shareCircle);
-      });
+      const closeCircle = el('button', 'fd-float-circle', '×');
+      closeCircle.type = 'button';
+      closeCircle.addEventListener('click', (e) => { e.stopPropagation(); closeFullProductDetail(); });
 
-      floatingTop.append(backCircle, shareCircle);
+      floatingTop.append(backCircle, closeCircle);
 
-      const counterEl = el('div', 'fd-counter', `${idx + 1}/${imgs.length}`);
-      counterEl.id = 'fd-counter';
-
-      heroWrap.append(heroImg, floatingTop, counterEl);
+      const counterBadge = el('div', 'fd-counter', `${curIdx + 1}/${imgs.length}`);
+      counterBadge.id = 'fd-counter';
+      heroWrap.append(heroImg, floatingTop, counterBadge);
 
       attachHorizontalSwipe(
         heroWrap,
@@ -6310,70 +6284,67 @@
         () => openLightbox(p.id, fullDetailState.imgIdx)
       );
 
+      screen.appendChild(heroWrap);
+
       const body = el('div', 'fd-body');
-
-      const priceRow = el('div');
-      priceRow.style.display = 'flex';
-      priceRow.style.alignItems = 'baseline';
-      priceRow.style.justifyContent = 'space-between';
-      priceRow.style.gap = '8px';
-      priceRow.append(
-        el('div', 'fd-price-now', formatPriceEu(p.price)),
-        el('div', 'sec-sub', `${p.salesCount || 120} ${t('sales_word')} · ${t('free_shipping')} · ${getDeliveryDate(3)}`)
+      const priceSalesRow = el('div', 'price-sales-inline');
+      priceSalesRow.append(
+        el('span', 'fd-price-now', formatPriceEu(p.price)),
+        el('span', 'p-sales-side', `${p.salesCount || 120} ${t('sales_word')}`)
       );
 
-      body.append(
-        priceRow,
-        el('div', 'fd-fast-title-line', loc.name),
-        el('div', 'fd-full-desc', loc.desc)
-      );
+      const fastTitleLine = el('div', 'fd-fast-title-line');
+      fastTitleLine.textContent = `${t('free_shipping')} · ${loc.name}`;
+      const fullDesc = el('div', 'fd-full-desc', loc.desc || loc.name);
+      body.append(priceSalesRow, fastTitleLine, fullDesc);
 
-      if (p.sizes?.length) {
+      if (p.sizes && p.sizes.length) {
         const sizeBox = el('div', 'fd-section-box');
-        sizeBox.appendChild(el('span', 'fd-sec-label', t('select_size')));
-        const sizeRow = el('div', 'variant-group');
-        p.sizes.forEach(sz => {
-          const btn = el('button', 'var-chip' + (fullDetailState.size === sz ? ' active' : ''), sz);
-          btn.type = 'button';
-          btn.addEventListener('click', () => { fullDetailState.size = sz; renderFullDetail(); });
-          sizeRow.appendChild(btn);
+        sizeBox.appendChild(el('span', 'fd-sec-label', `${t('select_size')}: ${fullDetailState.size}`));
+        const sizeGroup = el('div', 'variant-group');
+        p.sizes.forEach(s => {
+          const chip = el('button', 'var-chip' + (fullDetailState.size === s ? ' active' : ''), s);
+          chip.type = 'button';
+          chip.addEventListener('click', () => { fullDetailState.size = s; renderFullDetail(); });
+          sizeGroup.appendChild(chip);
         });
-        sizeBox.appendChild(sizeRow);
+        sizeBox.appendChild(sizeGroup);
         body.appendChild(sizeBox);
       }
 
-      if (p.colors?.length) {
+      if (p.colors && p.colors.length) {
         const colorBox = el('div', 'fd-section-box');
-        colorBox.appendChild(el('span', 'fd-sec-label', t('select_color')));
-        const colorRow = el('div', 'variant-group');
-        p.colors.forEach(col => {
-          const btn = el('button', 'var-chip' + (fullDetailState.color === col ? ' active' : ''), col);
-          btn.type = 'button';
-          btn.addEventListener('click', () => { fullDetailState.color = col; renderFullDetail(); });
-          colorRow.appendChild(btn);
+        colorBox.appendChild(el('span', 'fd-sec-label', `${t('select_color')}: ${fullDetailState.color}`));
+        const colorGroup = el('div', 'variant-group');
+        p.colors.forEach(c => {
+          const chip = el('button', 'var-chip' + (fullDetailState.color === c ? ' active' : ''), c);
+          chip.type = 'button';
+          chip.addEventListener('click', () => { fullDetailState.color = c; renderFullDetail(); });
+          colorGroup.appendChild(chip);
         });
-        colorBox.appendChild(colorRow);
+        colorBox.appendChild(colorGroup);
         body.appendChild(colorBox);
       }
+
+      screen.appendChild(body);
 
       const bottomBar = el('div', 'fd-bottom-bar');
       const addCartBtn = el('button', 'fd-btn-option', t('add_to_cart'));
       addCartBtn.type = 'button';
       addCartBtn.disabled = !(p.stock > 0);
-      addCartBtn.addEventListener('click', () => {
-        addProductToCartSilent(p.id, fullDetailState.color || null, fullDetailState.size || null, 1, addCartBtn);
-      });
+      addCartBtn.addEventListener('click', () => addProductToCartSilent(p.id, fullDetailState.color, fullDetailState.size, fullDetailState.qty, addCartBtn));
 
       const buyNowBtn = el('button', 'fd-btn-buy', t('buy_now'));
       buyNowBtn.type = 'button';
       buyNowBtn.disabled = !(p.stock > 0);
       buyNowBtn.addEventListener('click', () => {
-        buyNowSingleProduct(p.id, fullDetailState.color || null, fullDetailState.size || null, 1);
+        if (!addProductToCartSilent(p.id, fullDetailState.color, fullDetailState.size, fullDetailState.qty, buyNowBtn)) return;
+        closeFullProductDetail();
+        openCheckoutScreen();
       });
 
       bottomBar.append(addCartBtn, buyNowBtn);
-
-      screen.append(heroWrap, body, bottomBar);
+      screen.appendChild(bottomBar);
     }
 
     function openLightbox(prodId, startIdx = 0) {
@@ -6400,24 +6371,20 @@
       if (!modal) return;
       modal.replaceChildren();
 
-      if (!lightboxState.open) {
+      if (!lightboxState.open || !lightboxState.prodId) {
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
         return;
       }
 
       const p = getProds().find(item => item.id === lightboxState.prodId);
-      if (!p) {
-        lightboxState.open = false;
-        modal.classList.remove('open');
-        return;
-      }
+      if (!p) { modal.classList.remove('open'); return; }
 
       const lang = getSettings().language || 'Español';
       const loc = getLocalizedProductFields(p, lang);
       const imgs = ensureTwelvePhotos(p);
-      const idx = Math.max(0, Math.min(lightboxState.imgIdx || 0, imgs.length - 1));
-      lightboxState.imgIdx = idx;
+      const curIdx = Math.max(0, Math.min(lightboxState.imgIdx, imgs.length - 1));
+      lightboxState.imgIdx = curIdx;
 
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
@@ -6431,23 +6398,21 @@
         closeLightbox();
       });
 
-      const counterEl = el('div', 'lb-counter', `${idx + 1}/${imgs.length}`);
+      const counterEl = el('div', 'lb-counter', `${curIdx + 1}/${imgs.length}`);
       counterEl.id = 'lb-counter';
 
       const spacer = el('div', 'lb-top-spacer');
       topBar.append(closeBtn, counterEl, spacer);
+      modal.appendChild(topBar);
 
       const stage = el('div', 'lb-stage');
-      stage.id = 'lb-stage';
-
       const img = el('img', 'lb-img');
       img.id = 'lb-img';
-      img.src = imgs[idx];
+      img.src = imgs[curIdx];
       img.alt = loc.shortDesc || loc.name;
 
-      const variantPill = el('div', 'lb-variant-pill', `${loc.shortDesc || loc.name} · ${formatPriceEu(p.price)}`);
-
-      stage.append(img, variantPill);
+      const pill = el('div', 'lb-variant-pill', `${loc.shortDesc || loc.name} · ${formatPriceEu(p.price)}`);
+      stage.append(img, pill);
 
       attachHorizontalSwipe(
         stage,
@@ -6455,17 +6420,18 @@
         imgs.length,
         () => lightboxState.imgIdx,
         (nextIdx) => updateLightboxPhotoUI(imgs, nextIdx),
-        () => {}
+        () => stepLightboxPhoto(1)
       );
 
-      const bottomBar = el('div', 'lb-bottom-bar');
+      modal.appendChild(stage);
 
+      const bottomBar = el('div', 'lb-bottom-bar');
       const addCartBtn = el('button', 'lb-add-cart-btn', t('add_to_cart'));
       addCartBtn.type = 'button';
       addCartBtn.disabled = !(p.stock > 0);
       addCartBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        addProductToCartSilent(p.id, fullDetailState.color || null, fullDetailState.size || null, 1, addCartBtn);
+        addProductToCartSilent(p.id, null, null, 1, addCartBtn);
       });
 
       const buyNowBtn = el('button', 'lb-buy-now-btn');
@@ -6473,78 +6439,49 @@
       buyNowBtn.disabled = !(p.stock > 0);
       buyNowBtn.append(
         el('span', null, t('buy_now')),
-        el('span', 'lb-buy-sub', `${formatPriceEu(p.price)} · ${t('free_shipping')}`)
+        el('span', 'lb-buy-sub', `${t('free_shipping')} · ${getDeliveryDate(3)}`)
       );
       buyNowBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        buyNowSingleProduct(p.id, fullDetailState.color || null, fullDetailState.size || null, 1);
+        if (!addProductToCartSilent(p.id, null, null, 1, buyNowBtn)) return;
+        closeLightbox();
+        closeFullProductDetail();
+        openCheckoutScreen();
       });
 
       bottomBar.append(addCartBtn, buyNowBtn);
-
-      modal.append(topBar, stage, bottomBar);
+      modal.appendChild(bottomBar);
     }
 
-    function addProductToCartSilent(prodId, color = null, size = null, qty = 1, sourceEl = null) {
-      const list = getProds();
-      const p = list.find(item => item.id === prodId);
-      if (!p || p.stock <= 0) return;
+    function addProductToCartSilent(prodId, color, size, qty = 1, feedbackTargetEl = null) {
+      const prods = getProds();
+      const p = prods.find(item => item.id === prodId);
+      if (!p || !(p.stock > 0)) return false;
 
-      const chosenColor = color || p.colors?.[0] || 'Estándar';
-      const chosenSize = size || p.sizes?.[0] || 'Única';
+      const useColor = color || (p.colors && p.colors[0]) || 'Estándar';
+      const useSize = size || (p.sizes && p.sizes[0]) || 'Única';
       const addQty = Math.max(1, Number(qty || 1));
       const imgs = ensureTwelvePhotos(p);
 
       const cart = getCart();
-      const idx = cart.findIndex(item => item.id === p.id && item.color === chosenColor && item.size === chosenSize);
-      if (idx >= 0) {
-        cart[idx].qty = Number(cart[idx].qty || 1) + addQty;
-      } else {
-        cart.push({
-          id: p.id,
-          name: p.shortDesc || p.name,
-          category: p.category,
-          price: p.price,
-          color: chosenColor,
-          size: chosenSize,
-          qty: addQty,
-          img: imgs[0]
-        });
-      }
+      const found = cart.find(c => c.id === p.id && c.color === useColor && c.size === useSize);
+      if (found) found.qty += addQty;
+      else cart.push({ id: p.id, name: p.name, price: p.price, color: useColor, size: useSize, qty: addQty, img: imgs[0] || '' });
+
       saveCart(cart);
       updateCartBadge();
-      syncFloatingCestaVisibilityAndPos();
-      triggerSilentHapticFeedback(sourceEl);
+      triggerSilentHapticFeedback(feedbackTargetEl);
+      if (checkoutState.open) renderCheckoutScreen();
+      return true;
     }
 
-    function buyNowSingleProduct(prodId, color = null, size = null, qty = 1) {
-      const p = getProds().find(item => item.id === prodId);
-      if (!p || p.stock <= 0) return;
-      const chosenColor = color || p.colors?.[0] || 'Estándar';
-      const chosenSize = size || p.sizes?.[0] || 'Única';
-      const addQty = Math.max(1, Number(qty || 1));
-      const imgs = ensureTwelvePhotos(p);
-      saveCart([{
-        id: p.id,
-        name: p.shortDesc || p.name,
-        category: p.category,
-        price: p.price,
-        color: chosenColor,
-        size: chosenSize,
-        qty: addQty,
-        img: imgs[0]
-      }]);
-      updateCartBadge();
-      openCheckoutScreen();
-    }
-
-    function removeCartItem(index) {
+    function computeCheckoutTotals() {
       const cart = getCart();
-      if (index < 0 || index >= cart.length) return;
-      cart.splice(index, 1);
-      saveCart(cart);
-      updateCartBadge();
-      renderCheckoutScreen();
+      const subtotal = cart.reduce((acc, item) => acc + Number(item.price || 0) * Number(item.qty || 1), 0);
+      const shipObj = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
+      const shippingFee = shipObj.isFree ? 0 : Number(shipObj.fee || 0);
+      const total = subtotal + shippingFee;
+      return { cart, subtotal, shipObj, shippingFee, total };
     }
 
     function openCheckoutScreen() {
@@ -6552,6 +6489,7 @@
         renderAuthGate();
         return;
       }
+      closeSearchSuggestions();
       lightboxState.open = false;
       renderLightbox();
       fullDetailState.open = false;
@@ -6566,15 +6504,10 @@
     function closeCheckoutScreen() {
       checkoutState.open = false;
       renderCheckoutScreen();
-      syncFloatingCestaVisibilityAndPos();
-    }
-
-    function computeCheckoutTotals() {
-      const cart = getCart();
-      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
-      const ship = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
-      const total = subtotal + Number(ship.fee || 0);
-      return { cart, subtotal, ship, total };
+      if (activeView === 'inicio') setActiveNav('nav-home');
+      else if (activeView === 'categorias') setActiveNav('nav-search');
+      else if (activeView === 'local') setActiveNav('nav-settings');
+      else if (activeView === 'tu') setActiveNav('nav-tu');
     }
 
     function renderCheckoutScreen() {
@@ -6588,96 +6521,77 @@
         return;
       }
 
-      const lang = getSettings().language || 'Español';
       screen.classList.add('open');
       screen.setAttribute('aria-hidden', 'false');
+      setActiveNav('nav-cart');
 
-      const header = el('div', 'nm-chk-header');
+      const lang = getSettings().language || 'Español';
+      const { cart, subtotal, shipObj, shippingFee, total } = computeCheckoutTotals();
+      const addr = getActiveAddress();
+      const fullName = `${addr.firstName || ''} ${addr.lastName || ''}`.trim() || 'Añadir nombre y dirección';
+      const phoneDisplay = addr.phone ? `${addr.phoneCode || '+34'} ${addr.phone}` : 'Añadir teléfono';
+
+      const header = el('header', 'nm-chk-header');
       const backBtn = el('button', 'nm-chk-back', '‹');
       backBtn.type = 'button';
-      backBtn.setAttribute('aria-label', 'Volver');
       backBtn.addEventListener('click', closeCheckoutScreen);
-
-      const title = el('div', 'nm-chk-title', t('order_summary'));
-      const spacer = el('div', 'nm-chk-spacer');
-      header.append(backBtn, title, spacer);
+      header.append(backBtn, el('div', 'nm-chk-title', t('order_summary')), el('div', 'nm-chk-spacer'));
       screen.appendChild(header);
 
       const trustStrip = el('div', 'nm-chk-trust-strip');
       trustStrip.append(
-        el('span', null, `✓ ${t('free_shipping')}`),
-        el('span', null, `✓ ${t('delivery_3d')}`)
+        el('span', null, `${t('free_shipping')} · ${getDeliveryDate(3)}`),
+        el('span', null, 'SSL · PayPal / Card')
       );
       screen.appendChild(trustStrip);
 
-      const addr = getActiveAddress();
-      const cli = getClient();
       const addrCard = el('div', 'nm-chk-card');
-      addrCard.style.paddingBottom = '0';
-      addrCard.style.paddingLeft = '0';
-      addrCard.style.paddingRight = '0';
-
-      const addrPad = el('div');
-      addrPad.style.padding = '0 14px 12px 14px';
-
       const addrBox = el('div', 'nm-addr-box');
       addrBox.addEventListener('click', openAddressScreen);
 
       const dot = el('span', 'nm-addr-dot');
       const addrMain = el('div', 'nm-addr-main');
-
-      const fullName = `${addr.firstName || ''} ${addr.lastName || ''}`.trim();
-      const topLineText = fullName
-        ? `${fullName}${addr.phone ? ` · ${addr.phoneCode || '+34'} ${addr.phone}` : ''}`
-        : `${t('add_address')} (${cli?.email || ''})`;
-
-      addrMain.appendChild(el('div', 'nm-addr-top-line', topLineText));
+      addrMain.appendChild(el('div', 'nm-addr-top-line', `${fullName} · ${phoneDisplay}`));
       if (addr.street) {
-        addrMain.appendChild(el('div', 'nm-addr-street', `${addr.street}${addr.apt ? `, ${addr.apt}` : ''}`));
-      }
-      const locLine = formatAddressLine(addr);
-      if (locLine) {
-        addrMain.appendChild(el('div', 'nm-addr-city', locLine));
+        addrMain.appendChild(el('div', 'nm-addr-street', addr.apt ? `${addr.street}, ${addr.apt}` : addr.street));
+        addrMain.appendChild(el('div', 'nm-addr-city', formatAddressLine(addr)));
+      } else {
+        addrMain.appendChild(el('div', 'nm-addr-street', t('add_address')));
       }
 
       const chev = el('span', 'tu-chevron', '›');
       addrBox.append(dot, addrMain, chev);
-      addrPad.appendChild(addrBox);
-      addrCard.append(addrPad, el('div', 'nm-candy-bar'));
+      addrCard.appendChild(addrBox);
       screen.appendChild(addrCard);
 
-      const { cart, subtotal, ship, total } = computeCheckoutTotals();
+      const itemsCard = el('div', 'nm-chk-card');
+      itemsCard.style.marginTop = '0';
+      itemsCard.style.paddingTop = '0';
+      itemsCard.appendChild(el('div', 'nm-candy-bar'));
 
       if (!cart.length) {
-        const emptyCard = el('div', 'nm-chk-card');
-        emptyCard.appendChild(el('div', 'info-card', t('empty_cart')));
-        screen.appendChild(emptyCard);
+        const emptyMsg = el('div', 'info-card', t('empty_cart'));
+        emptyMsg.style.marginTop = '10px';
+        itemsCard.appendChild(emptyMsg);
       } else {
-        const itemsCard = el('div', 'nm-chk-card');
-        const allProds = getProds();
-
         cart.forEach((item, idx) => {
-          const matchedProd = allProds.find(pr => pr.id === item.id);
-          const locProd = matchedProd ? getLocalizedProductFields(matchedProd, lang) : { name: item.name, shortDesc: item.name };
-          const displayTitle = locProd.shortDesc || locProd.name || item.name;
-
+          const prodMatch = getProds().find(p => p.id === item.id);
+          const loc = prodMatch ? getLocalizedProductFields(prodMatch, lang) : { shortDesc: item.name };
           const row = el('div', 'nm-item-row');
-          if (idx > 0) row.style.borderTop = '1px solid #F3F4F6';
-
           const thumb = el('img', 'nm-item-thumb');
-          thumb.src = item.img || '';
-          thumb.alt = displayTitle;
+          thumb.src = item.img || ensureTwelvePhotos(prodMatch || {})[0];
+          thumb.alt = loc.shortDesc || item.name;
 
           const info = el('div', 'nm-item-info');
           info.append(
-            el('div', 'nm-item-name', displayTitle),
-            el('div', 'nm-item-meta', `${item.color || 'Estándar'} · ${item.size || 'Única'}`)
+            el('div', 'nm-item-name', loc.shortDesc || item.name),
+            el('div', 'nm-item-meta', `${item.color} · ${item.size}`)
           );
 
           const pqRow = el('div', 'nm-item-price-qty');
-          pqRow.appendChild(el('span', 'nm-item-price', formatPriceEu(Number(item.price || 0) * Number(item.qty || 1))));
+          pqRow.appendChild(el('span', 'nm-item-price', formatPriceEu(item.price)));
 
-          const controlsWrap = el('div', 'nm-item-controls');
+          const controls = el('div', 'nm-item-controls');
 
           const qtySel = document.createElement('select');
           qtySel.className = 'nm-qty-select';
@@ -6689,90 +6603,86 @@
             qtySel.appendChild(opt);
           }
           qtySel.addEventListener('change', () => {
-            const cList = getCart();
-            if (cList[idx]) {
-              cList[idx].qty = Number(qtySel.value || 1);
-              saveCart(cList);
+            const nextCart = getCart();
+            if (nextCart[idx]) {
+              nextCart[idx].qty = Number(qtySel.value);
+              saveCart(nextCart);
               updateCartBadge();
               renderCheckoutScreen();
             }
           });
 
-          const delBtn = el('button', 'nm-item-del-btn');
+          const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.setAttribute('aria-label', `${t('remove_card_btn')} ${displayTitle}`);
+          delBtn.className = 'nm-item-del-btn';
+          delBtn.setAttribute('aria-label', t('remove_card_btn'));
           delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
-          delBtn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            removeCartItem(idx);
+          delBtn.addEventListener('click', () => {
+            const nextCart = getCart().filter((_, i) => i !== idx);
+            saveCart(nextCart);
+            updateCartBadge();
+            renderCheckoutScreen();
           });
 
-          controlsWrap.append(qtySel, delBtn);
-          pqRow.appendChild(controlsWrap);
+          controls.append(qtySel, delBtn);
+          pqRow.appendChild(controls);
           info.appendChild(pqRow);
-
           row.append(thumb, info);
           itemsCard.appendChild(row);
         });
-
-        screen.appendChild(itemsCard);
       }
+      screen.appendChild(itemsCard);
 
       const shipCard = el('div', 'nm-chk-card');
       shipCard.appendChild(el('div', 'nm-sec-heading', t('shipping_method')));
       SHIPPING_METHODS.forEach(sm => {
-        const optRow = el('div', 'nm-radio-option');
-        optRow.addEventListener('click', () => {
+        const isSel = checkoutState.shippingId === sm.id;
+        const opt = el('div', 'nm-radio-option');
+        opt.addEventListener('click', () => {
           checkoutState.shippingId = sm.id;
-          checkoutState.checkoutError = '';
           renderCheckoutScreen();
         });
-
-        const radio = el('span', 'nm-radio-circle' + (checkoutState.shippingId === sm.id ? ' checked' : ''));
-        const textWrap = el('div');
-        textWrap.append(
+        const radio = el('span', 'nm-radio-circle' + (isSel ? ' checked' : ''));
+        const txt = el('div');
+        txt.append(
           el('div', 'nm-ship-title ' + (sm.isFree ? 'free' : 'paid'), sm.title),
           el('div', 'nm-ship-sub', sm.sub)
         );
-        optRow.append(radio, textWrap);
-        shipCard.appendChild(optRow);
+        opt.append(radio, txt);
+        shipCard.appendChild(opt);
       });
       screen.appendChild(shipCard);
 
       const payCard = el('div', 'nm-chk-card');
       payCard.appendChild(el('div', 'nm-sec-heading', t('payment_methods')));
 
-      const ppRow = el('div', 'nm-pay-row');
-      ppRow.addEventListener('click', () => {
+      const payRow = el('div', 'nm-pay-row');
+      payRow.addEventListener('click', () => {
         checkoutState.paymentMethod = 'paypal';
-        checkoutState.checkoutError = '';
         renderCheckoutScreen();
       });
 
-      const ppLeft = el('div', 'nm-pay-left');
-      const ppBadge = el('span', 'nm-pay-badge', 'PayPal');
-      ppBadge.style.background = '#EFF6FF';
-      ppBadge.style.color = '#1D4ED8';
-      ppBadge.style.border = '1px solid #BFDBFE';
-
-      const ppText = el('div');
-      ppText.append(
-        el('div', 'nm-pay-label', t('verified_payment')),
-        el('div', 'nm-pay-sub', 'PayPal · Debit or Credit Card')
+      const pLeft = el('div', 'nm-pay-left');
+      const pBadge = el('span', 'nm-pay-badge', 'PayPal');
+      pBadge.style.background = '#EEF2FF';
+      pBadge.style.color = '#1D4ED8';
+      const pLabels = el('div');
+      pLabels.append(
+        el('div', 'nm-pay-label', 'PayPal / Card'),
+        el('div', 'nm-pay-sub', t('verified_payment'))
       );
-      ppLeft.append(ppBadge, ppText);
-      const ppRadio = el('span', 'nm-radio-circle' + (checkoutState.paymentMethod === 'paypal' ? ' checked' : ''));
-      ppRow.append(ppLeft, ppRadio);
-      payCard.appendChild(ppRow);
+      pLeft.append(pBadge, pLabels);
+      payRow.append(pLeft, el('span', 'nm-radio-circle checked'));
+      payCard.appendChild(payRow);
 
-      if (checkoutState.paymentMethod === 'paypal') {
-        const liveBox = el('div', 'paypal-live-box');
-        liveBox.appendChild(el('div', 'paypal-live-note', `✓ ${formatPriceEu(total)}`));
-        const buttonsContainer = el('div');
-        buttonsContainer.id = 'paypal-live-buttons-container';
-        liveBox.appendChild(buttonsContainer);
-        payCard.appendChild(liveBox);
-        setTimeout(() => mountPayPalRealButtons(buttonsContainer), 0);
+      if (cart.length > 0) {
+        const paypalBox = el('div', 'paypal-live-box');
+        paypalBox.appendChild(el('div', 'paypal-live-note', `PayPal · ${formatPriceEu(total)}`));
+        const buttonsMount = document.createElement('div');
+        buttonsMount.id = 'paypal-buttons-container';
+        paypalBox.appendChild(buttonsMount);
+        payCard.appendChild(paypalBox);
+        setTimeout(() => mountPayPalRealButtons(buttonsMount), 0);
       }
 
       if (checkoutState.checkoutError) {
@@ -6785,48 +6695,20 @@
 
       const sumCard = el('div', 'nm-chk-card');
       sumCard.appendChild(el('div', 'nm-sec-heading', t('amount_summary')));
-
-      const addLine = (lbl, val, bold = false, green = false) => {
-        const r = el('div');
-        r.style.display = 'flex';
-        r.style.justifyContent = 'space-between';
-        r.style.alignItems = 'center';
-        r.style.padding = '5px 0';
-        r.style.fontSize = bold ? '14px' : '12.5px';
-        r.style.fontWeight = bold ? '800' : '600';
-        r.style.color = green ? '#059669' : '#111827';
-        r.append(el('span', null, lbl), el('span', null, val));
-        sumCard.appendChild(r);
-      };
-
-      addLine(t('products_title'), formatPriceEu(subtotal));
-      addLine(t('shipping_method'), ship.isFree ? t('free_shipping') : formatPriceEu(ship.fee), false, ship.isFree);
-      addLine(t('order_summary'), formatPriceEu(total), true);
+      sumCard.appendChild(el('div', 'info-card', `${t('order_summary')}: ${formatPriceEu(subtotal)}\n${t('shipping_method')}: ${shippingFee > 0 ? formatPriceEu(shippingFee) : t('free_shipping')}\nTotal: ${formatPriceEu(total)}`));
       screen.appendChild(sumCard);
 
       const footer = el('div', 'nm-chk-footer');
-      const totWrap = el('div', 'nm-footer-total-wrap');
-      totWrap.append(
-        el('div', 'nm-footer-total', formatPriceEu(total)),
-        el('div', 'nm-footer-sub', `${t('free_shipping')} · ${getDeliveryDate(3)}`)
+      const fTotal = el('div', 'nm-footer-total-wrap');
+      fTotal.append(
+        el('span', 'nm-footer-total', formatPriceEu(total)),
+        el('span', 'nm-footer-sub', `${t('free_shipping')} · ${getDeliveryDate(3)}`)
       );
-
-      const payAnchorBtn = el('button', 'nm-orange-full-btn', 'PayPal / Card');
-      payAnchorBtn.type = 'button';
-      payAnchorBtn.style.width = 'auto';
-      payAnchorBtn.style.padding = '12px 22px';
-      payAnchorBtn.addEventListener('click', () => {
-        checkoutState.paymentMethod = 'paypal';
-        renderCheckoutScreen();
-        const box = document.getElementById('paypal-live-buttons-container');
-        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-
-      footer.append(totWrap, payAnchorBtn);
+      footer.appendChild(fTotal);
       screen.appendChild(footer);
     }
 
-    async function completeVerifiedPaidOrder(paymentLabel, transactionId = '') {
+    async function completeVerifiedPaidOrder(paymentMethodLabel, transactionId) {
       const validCheck = validateStrictBuyerData();
       if (!validCheck.ok) {
         checkoutState.checkoutError = validCheck.error;
@@ -6841,66 +6723,79 @@
         return;
       }
 
-      const addr = validCheck.addr;
-      const cli = validCheck.cli;
-      const now = new Date();
-      const orderCode = `NM-${String(Math.floor(100000 + Math.random() * 900000))}`;
-      const orderObj = {
+      const { addr } = validCheck;
+      const nowDate = new Date();
+      const nowIso = nowDate.toISOString();
+      const nowLabel = formatDateTimeEs(nowDate);
+      const orderCode = 'NM-' + Math.floor(100000 + Math.random() * 900000);
+      const shipObj = SHIPPING_METHODS.find(s => s.id === checkoutState.shippingId) || SHIPPING_METHODS[0];
+      const estDate = getDeliveryFullDate(3);
+
+      const newOrder = {
+        id: String(Date.now()),
         code: orderCode,
         status: 'Preparando',
-        createdAt: now.toISOString(),
-        createdAtLabel: formatDateTimeEs(now),
-        deliveryDate: getDeliveryFullDate(3),
+        createdAt: nowIso,
+        createdAtLabel: nowLabel,
+        deliveryDate: estDate,
+        shippingMethod: shipObj.title,
+        paymentMethod: paymentMethodLabel,
+        transactionId: transactionId || ('TX-' + Math.floor(100000 + Math.random() * 900000)),
+        verifiedPayment: true,
+        addressSnapshot: {
+          fullName: `${addr.firstName} ${addr.lastName}`.trim(),
+          street: addr.apt ? `${addr.street}, ${addr.apt}` : addr.street,
+          cityLine: formatAddressLine(addr),
+          phone: `${addr.phoneCode || '+34'} ${addr.phone}`
+        },
+        items: cart.map(c => ({ ...c })),
         total,
-        paymentMethod: paymentLabel,
-        transactionId,
-        buyerEmail: cli.email,
-        address: addr,
-        items: cart.map(it => ({ ...it }))
+        trackingUrl: getTrackingUrl(orderCode),
+        timeline: buildOrderTimeline(nowIso, 'Preparando'),
+        messageBody: ''
       };
+      newOrder.messageBody = buildShippingMessage(newOrder);
 
       const orders = getOrders();
-      orders.unshift(orderObj);
+      orders.unshift(newOrder);
       saveOrders(orders);
 
-      const list = getProds();
-      cart.forEach(item => {
-        const prod = list.find(pr => pr.id === item.id);
-        if (prod) {
-          prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 1));
-          prod.salesCount = Number(prod.salesCount || 0) + Number(item.qty || 1);
+      const prods = getProds();
+      cart.forEach(c => {
+        const target = prods.find(p => p.id === c.id);
+        if (target && typeof target.stock === 'number') {
+          target.stock = Math.max(0, target.stock - Number(c.qty || 1));
         }
       });
-      saveProds(list);
+      saveProds(prods);
+
+      saveCart([]);
+      updateCartBadge();
+      setUnreadCount(getUnreadCount() + 1);
 
       if (typeof window.noorMerySaveOrderToFirestore === 'function') {
         try {
-          await window.noorMerySaveOrderToFirestore(orderObj);
+          await window.noorMerySaveOrderToFirestore(newOrder);
         } catch (e) {}
       }
-
-      saveCart([]);
-      setUnreadCount(getUnreadCount() + 1);
-      updateCartBadge();
 
       checkoutState.open = false;
       checkoutState.checkoutError = '';
       renderCheckoutScreen();
 
       activeView = 'tu';
-      tuScreenMode = 'orders';
-      activeOrderTab = 'Todos';
+      tuScreenMode = 'messages';
       setActiveNav('nav-tu');
       renderApp();
     }
 
     function openAddressScreen() {
-      const current = getActiveAddress();
+      const cur = getActiveAddress();
       addressScreenState = {
         open: true,
         manualMode: true,
         searchQuery: '',
-        form: { ...DEF_ADDRESS, ...current },
+        form: { ...DEF_ADDRESS, ...cur },
         error: ''
       };
       renderAddressScreen();
@@ -6925,128 +6820,168 @@
       screen.classList.add('open');
       screen.setAttribute('aria-hidden', 'false');
 
-      const header = el('div', 'tu-sub-header');
-      const backBtn = el('button', 'tu-sub-back', '‹');
+      const f = addressScreenState.form;
+      const header = el('header', 'nm-chk-header');
+      const backBtn = el('button', 'nm-chk-back', '‹');
       backBtn.type = 'button';
       backBtn.addEventListener('click', closeAddressScreen);
-
-      const title = el('div', 'tu-sub-title', t('add_address'));
-      const spacer = el('div');
-      spacer.style.width = '34px';
-      header.append(backBtn, title, spacer);
+      header.append(backBtn, el('div', 'nm-chk-title', t('add_address')), el('div', 'nm-chk-spacer'));
       screen.appendChild(header);
 
-      const body = el('div', 'tu-sub-content');
-      body.style.background = '#FFFFFF';
-      body.style.flex = '1';
+      const body = el('div');
+      body.style.padding = '12px 16px 24px 16px';
 
-      const form = addressScreenState.form;
+      const manualCard = el('div', 'nm-manual-fields-card');
 
-      const addField = (labelText, value, placeholder, onChange, type = 'text', required = true) => {
+      function addLabeledInput(labelText, keyName, placeholderText, type = 'text') {
         const lbl = el('label', 'nm-field-label', labelText);
-        if (required) lbl.appendChild(el('span', 'nm-field-req', '*'));
+        lbl.appendChild(el('span', 'nm-field-req', '*'));
         const inp = document.createElement('input');
         inp.className = 'nm-input-box';
         inp.type = type;
-        inp.value = value || '';
-        inp.placeholder = placeholder;
+        inp.placeholder = placeholderText;
+        inp.value = f[keyName] || '';
         inp.addEventListener('input', () => {
-          onChange(inp.value);
+          addressScreenState.form[keyName] = inp.value;
           addressScreenState.error = '';
         });
-        body.append(lbl, inp);
-        return inp;
-      };
+        manualCard.append(lbl, inp);
+      }
 
-      const fnInp = addField(t('first_name'), form.firstName, t('first_name'), v => { form.firstName = v; });
-      const lnInp = addField(t('last_name'), form.lastName, t('last_name'), v => { form.lastName = v; });
-      const stInp = addField(t('street_num'), form.street, t('street_num'), v => { form.street = v; });
-      const aptInp = addField(t('apt_floor'), form.apt, t('apt_floor'), v => { form.apt = v; }, 'text', false);
-      const pcInp = addField(t('postal_code'), form.postalCode, t('postal_code'), v => { form.postalCode = v; });
-      const provInp = addField(t('province'), form.province, t('province'), v => { form.province = v; });
-      const cityInp = addField(t('city'), form.city, t('city'), v => { form.city = v; });
+      addLabeledInput(t('first_name'), 'firstName', t('first_name'));
+      addLabeledInput(t('last_name'), 'lastName', t('last_name'));
+      addLabeledInput(t('street_num'), 'street', t('street_num'));
+
+      const aptLbl = el('label', 'nm-field-label', t('apt_floor'));
+      const aptInp = document.createElement('input');
+      aptInp.className = 'nm-input-box';
+      aptInp.type = 'text';
+      aptInp.placeholder = t('apt_floor');
+      aptInp.value = f.apt || '';
+      aptInp.addEventListener('input', () => { addressScreenState.form.apt = aptInp.value; });
+      manualCard.append(aptLbl, aptInp);
+
+      addLabeledInput(t('postal_code'), 'postalCode', '17001', 'text');
+
+      const provLbl = el('label', 'nm-field-label', t('province'));
+      provLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const provSel = document.createElement('select');
+      provSel.className = 'nm-input-box';
+      Object.keys(PROVINCES_CITIES).forEach(provName => {
+        const opt = document.createElement('option');
+        opt.value = provName;
+        opt.textContent = provName;
+        if (f.province === provName) opt.selected = true;
+        provSel.appendChild(opt);
+      });
+      provSel.addEventListener('change', () => {
+        addressScreenState.form.province = provSel.value;
+        const cities = PROVINCES_CITIES[provSel.value] || [];
+        addressScreenState.form.city = cities[0] || '';
+        renderAddressScreen();
+      });
+      manualCard.append(provLbl, provSel);
+
+      const cityLbl = el('label', 'nm-field-label', t('city'));
+      cityLbl.appendChild(el('span', 'nm-field-req', '*'));
+      const citySel = document.createElement('select');
+      citySel.className = 'nm-input-box';
+      const availableCities = PROVINCES_CITIES[f.province] || [];
+      availableCities.forEach(cName => {
+        const opt = document.createElement('option');
+        opt.value = cName;
+        opt.textContent = cName;
+        if (f.city === cName) opt.selected = true;
+        citySel.appendChild(opt);
+      });
+      citySel.addEventListener('change', () => { addressScreenState.form.city = citySel.value; });
+      manualCard.append(cityLbl, citySel);
 
       const phoneLbl = el('label', 'nm-field-label', t('mobile_phone'));
       phoneLbl.appendChild(el('span', 'nm-field-req', '*'));
       const phoneRow = el('div', 'nm-phone-row');
-
-      const prefixBtn = el('button', 'nm-phone-prefix-btn');
+      const prefixBtn = el('button', 'nm-phone-prefix-btn', `${f.phoneCode || '+34'} ⌄`);
       prefixBtn.type = 'button';
-      prefixBtn.textContent = `${form.phoneCode || '+34'} ▾`;
       prefixBtn.addEventListener('click', openDialCodeSheet);
 
       const phoneInp = document.createElement('input');
       phoneInp.className = 'nm-phone-input';
       phoneInp.type = 'tel';
-      phoneInp.value = form.phone || '';
       phoneInp.placeholder = '600 123 456';
+      phoneInp.value = f.phone || '';
       phoneInp.addEventListener('input', () => {
-        form.phone = phoneInp.value;
+        addressScreenState.form.phone = phoneInp.value;
         addressScreenState.error = '';
       });
-
       phoneRow.append(prefixBtn, phoneInp);
-      body.append(phoneLbl, phoneRow);
+      manualCard.append(phoneLbl, phoneRow);
 
-      const swRow = el('div', 'nm-switch-row');
-      swRow.appendChild(el('span', 'nm-pay-label', t('set_default')));
+      body.appendChild(manualCard);
+
+      const defRow = el('div', 'nm-switch-row');
+      defRow.appendChild(el('span', 'nm-field-label', t('set_default')));
       const swLabel = el('label', 'nm-round-switch');
       const swInput = document.createElement('input');
       swInput.type = 'checkbox';
-      swInput.checked = Boolean(form.isDefault);
-      swInput.addEventListener('change', () => { form.isDefault = swInput.checked; });
+      swInput.checked = Boolean(f.isDefault);
+      swInput.addEventListener('change', () => { addressScreenState.form.isDefault = swInput.checked; });
       const swSlider = el('span', 'nm-round-slider');
       swLabel.append(swInput, swSlider);
-      swRow.appendChild(swLabel);
-      body.appendChild(swRow);
+      defRow.appendChild(swLabel);
+      body.appendChild(defRow);
 
       if (addressScreenState.error) {
-        const errBox = el('div', 'error-banner', addressScreenState.error);
-        body.appendChild(errBox);
+        body.appendChild(el('div', 'error-banner', addressScreenState.error));
       }
 
       const saveBtn = el('button', 'nm-orange-full-btn', t('save'));
       saveBtn.type = 'button';
-      saveBtn.style.marginTop = '14px';
+      saveBtn.style.marginTop = '12px';
       saveBtn.addEventListener('click', () => {
-        form.firstName = fnInp.value.trim();
-        form.lastName = lnInp.value.trim();
-        form.street = stInp.value.trim();
-        form.apt = aptInp.value.trim();
-        form.postalCode = pcInp.value.trim();
-        form.province = provInp.value.trim();
-        form.city = cityInp.value.trim();
-        form.phone = phoneInp.value.trim();
-
-        const missing = [];
-        if (form.firstName.length < 2) missing.push(t('first_name'));
-        if (form.lastName.length < 2) missing.push(t('last_name'));
-        if (form.street.length < 4) missing.push(t('street_num'));
-        if (form.postalCode.length < 4) missing.push(t('postal_code'));
-        if (form.city.length < 2) missing.push(t('city'));
-        if (form.phone.replace(/\D/g, '').length < 9) missing.push(t('mobile_phone'));
-
-        if (missing.length) {
-          addressScreenState.error = `Completa: ${missing.join(', ')}.`;
+        const curForm = addressScreenState.form;
+        if (!String(curForm.firstName || '').trim() || !String(curForm.lastName || '').trim()) {
+          addressScreenState.error = `${t('first_name')} & ${t('last_name')}`;
+          renderAddressScreen();
+          return;
+        }
+        if (!String(curForm.street || '').trim()) {
+          addressScreenState.error = t('street_num');
+          renderAddressScreen();
+          return;
+        }
+        if (!String(curForm.postalCode || '').trim()) {
+          addressScreenState.error = t('postal_code');
+          renderAddressScreen();
+          return;
+        }
+        if (String(curForm.phone || '').replace(/\D/g, '').length < 9) {
+          addressScreenState.error = t('mobile_phone');
           renderAddressScreen();
           return;
         }
 
-        const list = getSavedAddresses();
-        const savedObj = { ...form, isDefault: true };
-        const nextList = [savedObj, ...list.filter(a => a.street !== savedObj.street || a.postalCode !== savedObj.postalCode)];
-        saveAddresses(nextList);
+        const savedList = getSavedAddresses();
+        const entry = {
+          ...curForm,
+          firstName: curForm.firstName.trim(),
+          lastName: curForm.lastName.trim(),
+          street: curForm.street.trim(),
+          apt: (curForm.apt || '').trim(),
+          postalCode: curForm.postalCode.trim(),
+          phone: curForm.phone.trim(),
+          isDefault: Boolean(curForm.isDefault)
+        };
+        if (entry.isDefault) savedList.forEach(a => { a.isDefault = false; });
+        savedList.unshift(entry);
+        saveAddresses(savedList);
 
         addressScreenState.open = false;
-        addressScreenState.error = '';
         renderAddressScreen();
         if (checkoutState.open) {
           checkoutState.checkoutError = '';
           renderCheckoutScreen();
         }
-        if (tuScreenMode === 'addresses') {
-          renderTuSubscreen();
-        }
+        if (tuScreenMode === 'addresses') renderTuSubscreen();
       });
 
       body.appendChild(saveBtn);
@@ -7054,8 +6989,7 @@
     }
 
     function openDialCodeSheet() {
-      dialSheetState.open = true;
-      dialSheetState.query = '';
+      dialSheetState = { open: true, query: '', activeLetter: 'E' };
       renderDialCodeSheet();
     }
 
@@ -7065,69 +6999,75 @@
     }
 
     function renderDialCodeSheet() {
-      const sheet = document.getElementById('nm-dial-sheet');
-      if (!sheet) return;
-      sheet.replaceChildren();
+      const backdrop = document.getElementById('nm-dial-sheet');
+      if (!backdrop) return;
+      backdrop.replaceChildren();
 
       if (!dialSheetState.open) {
-        sheet.classList.remove('open');
-        sheet.setAttribute('aria-hidden', 'true');
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
         return;
       }
 
-      sheet.classList.add('open');
-      sheet.setAttribute('aria-hidden', 'false');
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
 
       const box = el('div', 'dial-sheet-box');
       const head = el('div', 'dial-sheet-head');
-      head.appendChild(el('div', 'dial-sheet-title', t('country_region')));
       const closeBtn = el('button', 'dial-sheet-close', '×');
       closeBtn.type = 'button';
       closeBtn.addEventListener('click', closeDialCodeSheet);
-      head.appendChild(closeBtn);
+      head.append(el('div', 'dial-sheet-title', t('country_region')), closeBtn);
       box.appendChild(head);
 
-      const sWrap = el('div', 'dial-search-wrap');
-      const sPill = el('div', 'dial-search-pill');
-      const sInp = el('input', 'dial-search-input');
+      const searchWrap = el('div', 'dial-search-wrap');
+      const searchPill = el('div', 'dial-search-pill');
+      const sInp = document.createElement('input');
+      sInp.className = 'dial-search-input';
       sInp.type = 'text';
       sInp.value = dialSheetState.query;
-      sInp.placeholder = t('country_region');
+      sInp.placeholder = t('search_ph');
       sInp.addEventListener('input', () => {
         dialSheetState.query = sInp.value;
         renderDialCodeSheet();
       });
-      sPill.appendChild(sInp);
-      sWrap.appendChild(sPill);
-      box.appendChild(sWrap);
+      searchPill.appendChild(sInp);
+      searchWrap.appendChild(searchPill);
+      box.appendChild(searchWrap);
 
-      const split = el('div', 'dial-body-split');
+      const bodySplit = el('div', 'dial-body-split');
       const listScroll = el('div', 'dial-list-scroll');
 
       const q = dialSheetState.query.trim().toLowerCase();
-      const filtered = CALLING_CODES.filter(c => !q || c.name.toLowerCase().includes(q) || c.dial.includes(q));
-      const grouped = {};
-      filtered.forEach(c => {
-        const letter = c.name.charAt(0).toUpperCase();
-        if (!grouped[letter]) grouped[letter] = [];
-        grouped[letter].push(c);
+      const filtered = CALLING_CODES.filter(item =>
+        !q || item.name.toLowerCase().includes(q) || item.dial.toLowerCase().includes(q)
+      );
+
+      const grouped = new Map();
+      filtered.forEach(item => {
+        const letter = item.name.charAt(0).toUpperCase();
+        if (!grouped.has(letter)) grouped.set(letter, []);
+        grouped.get(letter).push(item);
       });
 
-      const letters = Object.keys(grouped).sort();
+      const currentDial = addressScreenState.form.phoneCode || '+34';
+      const letters = Array.from(grouped.keys());
+
       letters.forEach(letter => {
-        listScroll.appendChild(el('div', 'dial-letter-head', letter));
-        grouped[letter].forEach(c => {
+        const lHead = el('div', 'dial-letter-head', letter);
+        lHead.id = `dial-letter-${letter}`;
+        listScroll.appendChild(lHead);
+
+        grouped.get(letter).forEach(item => {
           const row = el('button', 'dial-country-row');
           row.type = 'button';
-          const isSel = addressScreenState.form.phoneCode === c.dial;
-          row.append(
-            el('span', null, `${c.name} (${c.dial})`),
-            el('span', 'dial-country-check', isSel ? '✓' : '')
-          );
+          const isSelected = currentDial === item.dial && addressScreenState.form.phoneCountryCode === item.code;
+          row.appendChild(el('span', null, `${item.name} (${item.dial})`));
+          if (isSelected) row.appendChild(el('span', 'dial-country-check', '✓'));
+
           row.addEventListener('click', () => {
-            addressScreenState.form.phoneCode = c.dial;
-            addressScreenState.form.phoneCountryCode = c.code;
-            addressScreenState.form.country = c.name;
+            addressScreenState.form.phoneCode = item.dial;
+            addressScreenState.form.phoneCountryCode = item.code;
             closeDialCodeSheet();
             renderAddressScreen();
           });
@@ -7135,147 +7075,54 @@
         });
       });
 
-      split.appendChild(listScroll);
-      box.appendChild(split);
-      sheet.appendChild(box);
-    }
-
-    function openInfoModal(title, text, triggerEl = null) {
-      const mTitle = document.getElementById('modal-title');
-      const mBody = document.getElementById('modal-body');
-      if (mTitle) mTitle.textContent = title;
-      if (mBody) {
-        mBody.replaceChildren();
-        const card = el('div', 'info-card');
-        card.textContent = text;
-        mBody.appendChild(card);
-      }
-      openModalWithOrigin(triggerEl);
-    }
-
-    function openModalWithOrigin(triggerEl = null) {
-      const modal = document.getElementById('modal');
-      if (!modal) return;
-      modal.classList.remove('closing');
-
-      let ox = '85%';
-      let oy = '60%';
-      if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
-        const r = triggerEl.getBoundingClientRect();
-        if (r.width > 0 || r.height > 0) {
-          ox = `${Math.round(r.left + r.width / 2)}px`;
-          oy = `${Math.round(r.top + r.height / 2)}px`;
-        }
-      } else {
-        const cPos = getCestaCenterOrigin();
-        ox = cPos.x;
-        oy = cPos.y;
-      }
-
-      modal.style.setProperty('--origin-x', ox);
-      modal.style.setProperty('--origin-y', oy);
-      modal.classList.add('open');
-    }
-
-    let modalCloseTimer = null;
-    function closeModal() {
-      const modal = document.getElementById('modal');
-      if (!modal || !modal.classList.contains('open')) return;
-      if (modalCloseTimer) clearTimeout(modalCloseTimer);
-
-      const cPos = getCestaCenterOrigin();
-      modal.style.setProperty('--origin-x', cPos.x);
-      modal.style.setProperty('--origin-y', cPos.y);
-      modal.classList.add('closing');
-
-      modalCloseTimer = setTimeout(() => {
-        modal.classList.remove('open');
-        modal.classList.remove('closing');
-        modalCloseTimer = null;
-      }, 210);
-    }
-
-    function openTrackingDetailModal(orderCode, triggerEl = null) {
-      const orders = getOrders();
-      const ord = orders.find(o => o.code === orderCode);
-      if (!ord) return;
-
-      const mTitle = document.getElementById('modal-title');
-      const mBody = document.getElementById('modal-body');
-      if (mTitle) mTitle.textContent = `${t('track_order')} · ${ord.code}`;
-      if (!mBody) return;
-      mBody.replaceChildren();
-
-      const sumCard = el('div', 'info-card');
-      const addrText = ord.address
-        ? `${ord.address.firstName || ''} ${ord.address.lastName || ''} · ${ord.address.street || ''}, ${ord.address.postalCode || ''} ${ord.address.city || ''}`
-        : '';
-      sumCard.textContent = `${t('current_status')}: ${translateStatusLabel(ord.status)}\n${t('order_datetime')}: ${ord.createdAtLabel || formatDateTimeEs(ord.createdAt)}\n${t('est_delivery')}: ${ord.deliveryDate}${addrText ? `\n${t('shipping_addr')}: ${addrText}` : ''}\n${t('order_summary')}: ${formatPriceEu(ord.total)} (${ord.paymentMethod || 'PayPal'})`;
-      mBody.appendChild(sumCard);
-
-      const linkCard = el('div', 'info-card');
-      const trackUrl = getTrackingUrl(ord.code);
-      linkCard.textContent = `${t('real_track_link')}:\n${trackUrl}`;
-      mBody.appendChild(linkCard);
-
-      const openLinkBtn = el('button', 'primary-btn', t('open_tracking'));
-      openLinkBtn.type = 'button';
-      openLinkBtn.addEventListener('click', () => {
-        window.open(trackUrl, '_blank', 'noopener,noreferrer');
+      const alphaRail = el('div', 'dial-alpha-rail');
+      letters.forEach(letter => {
+        const lBtn = el('button', 'dial-alpha-btn' + (dialSheetState.activeLetter === letter ? ' active' : ''), letter);
+        lBtn.type = 'button';
+        lBtn.addEventListener('click', () => {
+          dialSheetState.activeLetter = letter;
+          document.getElementById(`dial-letter-${letter}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        alphaRail.appendChild(lBtn);
       });
-      mBody.appendChild(openLinkBtn);
 
-      openModalWithOrigin(triggerEl);
+      bodySplit.append(listScroll, alphaRail);
+      box.appendChild(bodySplit);
+      backdrop.appendChild(box);
     }
 
     function openTuSubscreen(mode) {
       tuScreenMode = mode;
-      if (mode === 'orders') {
-        activeOrderTab = 'Todos';
-        if (typeof window.noorMerySyncFirestoreOrders === 'function') {
-          window.noorMerySyncFirestoreOrders();
-        }
-      }
-      if (mode === 'messages') {
-        setUnreadCount(0);
-        if (typeof window.noorMerySyncFirestoreOrders === 'function') {
-          window.noorMerySyncFirestoreOrders();
-        }
-      }
       renderTuSubscreen();
-      renderTuSection();
+      if (mode === 'orders' || mode === 'messages') {
+        if (typeof window.noorMerySyncFirestoreOrders === 'function') {
+          window.noorMerySyncFirestoreOrders();
+        }
+      }
     }
 
     function closeTuSubscreen() {
       tuScreenMode = '';
       renderTuSubscreen();
-      renderTuSection();
-    }
-
-    function orderMatchesFilterTab(ord, tab) {
-      if (!tab || tab === 'Todos') return true;
-      const st = String(ord.status || '').toLowerCase();
-      if (tab === 'Preparando') return st.includes('preparando') || st.includes('confirmado') || st.includes('procesando');
-      if (tab === 'Enviado') return st.includes('enviado');
-      if (tab === 'En camino') return st.includes('camino');
-      if (tab === 'Entregado') return st.includes('entregado');
-      return true;
+      if (activeView === 'tu') renderTuSection();
     }
 
     function renderTuSubscreen() {
-      const sub = document.getElementById('tu-subscreen');
-      if (!sub) return;
-      sub.replaceChildren();
+      const screen = document.getElementById('tu-subscreen');
+      if (!screen) return;
+      screen.replaceChildren();
 
       if (!tuScreenMode) {
-        sub.classList.remove('open');
-        sub.setAttribute('aria-hidden', 'true');
+        screen.classList.remove('open');
+        screen.setAttribute('aria-hidden', 'true');
         return;
       }
 
+      screen.classList.add('open');
+      screen.setAttribute('aria-hidden', 'false');
+
       const lang = getSettings().language || 'Español';
-      sub.classList.add('open');
-      sub.setAttribute('aria-hidden', 'false');
+      const cli = getClient() || { name: 'Cliente NoorMery', email: 'cliente@noormery.com' };
 
       const titleMap = {
         orders: t('your_orders'),
@@ -7288,74 +7135,177 @@
         delivery3d: t('delivery_3d'),
         settings: t('settings'),
         region: t('country_region'),
-        language: t('select_language'),
+        language: t('language'),
         currency: t('currency')
       };
 
       const header = el('div', 'tu-sub-header');
       const backBtn = el('button', 'tu-sub-back', '‹');
       backBtn.type = 'button';
-      backBtn.addEventListener('click', () => {
-        if (tuScreenMode === 'region' || tuScreenMode === 'language' || tuScreenMode === 'currency') {
-          tuScreenMode = 'settings';
-          renderTuSubscreen();
-          return;
+      backBtn.addEventListener('click', closeTuSubscreen);
+
+      header.append(backBtn, el('div', 'tu-sub-title', titleMap[tuScreenMode] || 'NoorMery'), el('span', null, ''));
+      screen.appendChild(header);
+
+      const body = el('div', 'tu-sub-content');
+
+      if (tuScreenMode === 'settings') {
+        const shieldCard = el('div', 'cfg-shield-card');
+        shieldCard.append(
+          el('div', 'cfg-shield-title', t('shield_title')),
+          el('div', 'cfg-shield-sub', t('shield_sub'))
+        );
+        const shieldGrid = el('div', 'cfg-shield-grid');
+        [
+          { icon: '✓', label: t('acc_security') },
+          { icon: '🛡', label: t('privacy') },
+          { icon: '⚙', label: t('permissions') },
+          { icon: '◎', label: t('security_center') }
+        ].forEach(item => {
+          const b = el('button', 'cfg-shield-btn');
+          b.type = 'button';
+          const left = el('div', 'cfg-shield-btn-left');
+          left.append(el('span', 'cfg-shield-icon', item.icon), el('span', 'cfg-shield-label', item.label));
+          b.append(left, el('span', 'tu-chevron', '›'));
+          shieldGrid.appendChild(b);
+        });
+        shieldCard.appendChild(shieldGrid);
+        body.appendChild(shieldCard);
+
+        const cfg = getSettings();
+        const grp1 = el('div', 'cfg-list-group');
+        [
+          { label: t('country_region'), val: cfg.region, action: () => openTuSubscreen('region') },
+          { label: t('language'), val: cfg.language, action: () => openTuSubscreen('language') },
+          { label: t('currency'), val: cfg.currency, action: () => openTuSubscreen('currency') }
+        ].forEach(r => {
+          const row = el('button', 'cfg-list-row');
+          row.type = 'button';
+          row.appendChild(el('span', null, r.label));
+          const right = el('span', 'cfg-row-right');
+          right.append(el('span', 'cfg-val', r.val), el('span', 'tu-chevron', '›'));
+          row.appendChild(right);
+          row.addEventListener('click', r.action);
+          grp1.appendChild(row);
+        });
+        body.appendChild(grp1);
+
+        const grp2 = el('div', 'cfg-list-group');
+        [
+          { label: t('switch_account'), action: reopenAuthGateFromLogout },
+          { label: t('sign_out'), action: reopenAuthGateFromLogout }
+        ].forEach(r => {
+          const row = el('button', 'cfg-list-row');
+          row.type = 'button';
+          row.appendChild(el('span', null, r.label));
+          row.addEventListener('click', r.action);
+          grp2.appendChild(row);
+        });
+        body.appendChild(grp2);
+      } else if (tuScreenMode === 'language') {
+        const curLang = getSettings().language;
+        body.appendChild(el('div', 'cfg-region-group-title', t('select_language')));
+        LANGUAGE_OPTIONS.forEach(lOpt => {
+          const card = el('button', 'cfg-option-card' + (curLang === lOpt.id ? ' selected' : ''));
+          card.type = 'button';
+          const left = el('div');
+          left.append(el('div', null, lOpt.label), el('div', 'cfg-option-sub', lOpt.native));
+          card.append(left, el('span', 'cfg-val', curLang === lOpt.id ? '✓' : ''));
+          card.addEventListener('click', () => {
+            updateSetting('language', lOpt.id);
+            renderTuSubscreen();
+          });
+          body.appendChild(card);
+        });
+      } else if (tuScreenMode === 'region') {
+        const curRegion = getSettings().region;
+        REGION_GROUPS.forEach(grp => {
+          body.appendChild(el('div', 'cfg-region-group-title', grp.continent));
+          grp.countries.forEach(c => {
+            const card = el('button', 'cfg-option-card' + (curRegion === c.code ? ' selected' : ''));
+            card.type = 'button';
+            const left = el('div');
+            left.append(el('div', null, `${c.name} (${c.code})`), el('div', 'cfg-option-sub', c.currency));
+            card.append(left, el('span', 'cfg-val', curRegion === c.code ? '✓' : ''));
+            card.addEventListener('click', () => {
+              updateSetting('region', c.code);
+              renderTuSubscreen();
+            });
+            body.appendChild(card);
+          });
+        });
+      } else if (tuScreenMode === 'currency') {
+        const curCurr = getSettings().currency;
+        ['EUR', 'USD', 'GBP', 'MAD', 'AED', 'SAR'].forEach(code => {
+          const card = el('button', 'cfg-option-card' + (curCurr === code ? ' selected' : ''));
+          card.type = 'button';
+          card.append(el('span', null, code), el('span', 'cfg-val', curCurr === code ? '✓' : ''));
+          card.addEventListener('click', () => {
+            updateSetting('currency', code);
+            renderTuSubscreen();
+          });
+          body.appendChild(card);
+        });
+      } else if (tuScreenMode === 'payments') {
+        renderPaymentMethodsSection(body);
+      } else if (tuScreenMode === 'messages') {
+        const orders = getOrders();
+        if (!orders.length) {
+          body.appendChild(el('div', 'info-card', t('no_messages')));
+        } else {
+          orders.forEach(ord => {
+            const msgBox = el('div', 'msg-preview');
+            msgBox.appendChild(document.createTextNode(ord.messageBody || buildShippingMessage(ord)));
+            const trackBtn = el('button', 'msg-track-link', t('open_tracking'));
+            trackBtn.type = 'button';
+            trackBtn.addEventListener('click', () => openTrackingDetailModal(ord.code));
+            msgBox.appendChild(trackBtn);
+            body.appendChild(msgBox);
+          });
         }
-        closeTuSubscreen();
-      });
-
-      const titleEl = el('div', 'tu-sub-title', titleMap[tuScreenMode] || t('settings'));
-      const spacer = el('div');
-      spacer.style.width = '34px';
-      header.append(backBtn, titleEl, spacer);
-      sub.appendChild(header);
-
-      if (tuScreenMode === 'orders') {
+      } else if (tuScreenMode === 'orders') {
         const tabsBar = el('div', 'ord-tabs-bar');
         ORDER_FILTER_TABS.forEach(tabObj => {
-          const btn = el('button', 'ord-tab-btn' + (activeOrderTab === tabObj.id ? ' active' : ''), t(tabObj.key));
-          btn.type = 'button';
-          btn.addEventListener('click', () => {
+          const tBtn = el('button', 'ord-tab-btn' + (activeOrderTab === tabObj.id ? ' active' : ''), t(tabObj.key));
+          tBtn.type = 'button';
+          tBtn.addEventListener('click', () => {
             activeOrderTab = tabObj.id;
             renderTuSubscreen();
           });
-          tabsBar.appendChild(btn);
+          tabsBar.appendChild(tBtn);
         });
-        sub.appendChild(tabsBar);
-      }
+        screen.insertBefore(tabsBar, body);
 
-      const content = el('div', 'tu-sub-content');
-      const settings = getSettings();
-
-      if (tuScreenMode === 'orders') {
         const allOrders = getOrders();
-        const filteredOrders = allOrders.filter(o => orderMatchesFilterTab(o, activeOrderTab));
+        const filteredOrders = activeOrderTab === 'Todos'
+          ? allOrders
+          : allOrders.filter(o => (o.status || 'Preparando') === activeOrderTab);
 
         if (!filteredOrders.length) {
-          content.appendChild(el('div', 'info-card', t('no_orders_all')));
+          body.appendChild(el('div', 'info-card', t('no_orders_all')));
         } else {
-          filteredOrders.forEach(o => {
+          filteredOrders.forEach(ord => {
             const card = el('div', 'ord-card');
-            card.appendChild(el('div', 'ord-card-status', translateStatusLabel(o.status)));
+            card.appendChild(el('div', 'ord-card-status', translateStatusLabel(ord.status)));
 
-            const subLink = el('div', 'ord-card-sublink', `${o.createdAtLabel || formatDateTimeEs(o.createdAt)} · ${t('est_delivery')}: ${o.deliveryDate} ›`);
-            subLink.addEventListener('click', (ev) => openTrackingDetailModal(o.code, ev.currentTarget));
+            const subLink = el('div', 'ord-card-sublink', `${ord.code} · ${t('track_order')} ›`);
+            subLink.addEventListener('click', () => openTrackingDetailModal(ord.code));
             card.appendChild(subLink);
 
-            (o.items || []).forEach(it => {
+            (ord.items || []).forEach(it => {
+              const prodMatch = getProds().find(p => p.id === it.id);
+              const loc = prodMatch ? getLocalizedProductFields(prodMatch, lang) : { shortDesc: it.name };
               const row = el('div', 'ord-item-row');
-              const matchedProd = getProds().find(pr => pr.id === it.id);
-              const locProd = matchedProd ? getLocalizedProductFields(matchedProd, lang) : { name: it.name, shortDesc: it.name };
-              const displayTitle = locProd.shortDesc || locProd.name || it.name;
+              row.addEventListener('click', () => openTrackingDetailModal(ord.code));
 
               const thumb = el('img', 'ord-item-thumb');
-              thumb.src = it.img || '';
-              thumb.alt = displayTitle;
+              thumb.src = it.img || ensureTwelvePhotos(prodMatch || {})[0];
+              thumb.alt = loc.shortDesc || it.name;
 
               const mid = el('div', 'ord-item-mid');
               mid.append(
-                el('div', 'ord-item-title', displayTitle),
-                el('div', 'ord-item-var', `${it.color || 'Estándar'} · ${it.size || 'Única'}`)
+                el('div', 'ord-item-title', loc.shortDesc || it.name),
+                el('div', 'ord-item-var', `${it.color} · ${it.size}`)
               );
 
               const right = el('div', 'ord-item-right');
@@ -7365,170 +7315,80 @@
               );
 
               row.append(thumb, mid, right);
-              row.addEventListener('click', (ev) => openTrackingDetailModal(o.code, ev.currentTarget));
               card.appendChild(row);
             });
 
-            const actions = el('div', 'ord-actions-row');
-            const retBtn = el('button', 'ord-btn-outline', t('return_refund'));
-            retBtn.type = 'button';
-            retBtn.addEventListener('click', (ev) => {
-              openInfoModal(t('return_refund'), `${o.code}\n${t('contact_us')}`, ev.currentTarget);
-            });
-
+            const actRow = el('div', 'ord-actions-row');
             const trackBtn = el('button', 'ord-btn-track', t('track_order'));
             trackBtn.type = 'button';
-            trackBtn.addEventListener('click', (ev) => openTrackingDetailModal(o.code, ev.currentTarget));
-
-            actions.append(retBtn, trackBtn);
-            card.appendChild(actions);
-            content.appendChild(card);
+            trackBtn.addEventListener('click', () => openTrackingDetailModal(ord.code));
+            actRow.appendChild(trackBtn);
+            card.appendChild(actRow);
+            body.appendChild(card);
           });
         }
-      } else if (tuScreenMode === 'messages') {
-        const orders = getOrders();
-        if (!orders.length) {
-          content.appendChild(el('div', 'info-card', t('no_messages')));
-        } else {
-          orders.forEach(o => {
-            const box = el('div', 'msg-preview');
-            box.appendChild(document.createTextNode(buildShippingMessage(o)));
-            const trBtn = el('button', 'msg-track-link', t('track_order'));
-            trBtn.type = 'button';
-            trBtn.addEventListener('click', (ev) => openTrackingDetailModal(o.code, ev.currentTarget));
-            box.appendChild(document.createElement('br'));
-            box.appendChild(trBtn);
-            content.appendChild(box);
-          });
-        }
-      } else if (tuScreenMode === 'payments') {
-        renderPaymentMethodsSection(content);
       } else if (tuScreenMode === 'addresses') {
         const addr = getActiveAddress();
-        const card = el('div', 'info-card');
-        card.textContent = `${addr.firstName || ''} ${addr.lastName || ''}\n${addr.street || ''}${addr.apt ? `, ${addr.apt}` : ''}\n${formatAddressLine(addr)}\n${addr.phoneCode || '+34'} ${addr.phone || ''}`;
-        const addBtn = el('button', 'primary-btn', t('add_address'));
+        const addBtn = el('button', 'nm-orange-full-btn', t('add_address'));
         addBtn.type = 'button';
+        addBtn.style.marginBottom = '10px';
         addBtn.addEventListener('click', openAddressScreen);
-        content.append(card, addBtn);
-      } else if (tuScreenMode === 'reviews' || tuScreenMode === 'history' || tuScreenMode === 'following' || tuScreenMode === 'delivery3d') {
-        const grid = el('div', 'grid-2');
-        getRotatedProds(false).forEach(p => grid.appendChild(createProductCard(p)));
-        content.appendChild(grid);
-      } else if (tuScreenMode === 'settings') {
-        const shieldCard = el('div', 'cfg-shield-card');
-        shieldCard.append(
-          el('div', 'cfg-shield-title', t('shield_title')),
-          el('div', 'cfg-shield-sub', t('shield_sub'))
-        );
+        body.appendChild(addBtn);
 
-        const shieldGrid = el('div', 'cfg-shield-grid');
-        [
-          { label: t('acc_security'), icon: '✓' },
-          { label: t('privacy'), icon: '✓' },
-          { label: t('permissions'), icon: '✓' },
-          { label: t('security_center'), icon: '✓' }
-        ].forEach(item => {
-          const b = el('button', 'cfg-shield-btn');
-          b.type = 'button';
-          const left = el('div', 'cfg-shield-btn-left');
-          left.append(el('span', 'cfg-shield-icon', item.icon), el('span', 'cfg-shield-label', item.label));
-          b.append(left, el('span', 'tu-chevron', '›'));
-          b.addEventListener('click', (ev) => openInfoModal(item.label, `${t('shield_title')}\n${t('shield_sub')}`, ev.currentTarget));
-          shieldGrid.appendChild(b);
-        });
-        shieldCard.appendChild(shieldGrid);
-        content.appendChild(shieldCard);
-
-        const prefGroup = el('div', 'cfg-list-group');
-        const addCfgRow = (parent, label, valText, onClick) => {
-          const r = el('button', 'cfg-list-row');
-          r.type = 'button';
-          const right = el('div', 'cfg-row-right');
-          if (valText) right.appendChild(el('span', 'cfg-val', valText));
-          right.appendChild(el('span', 'tu-chevron', '›'));
-          r.append(el('span', null, label), right);
-          r.addEventListener('click', onClick);
-          parent.appendChild(r);
-        };
-
-        const currentCountry = REGION_GROUPS.flatMap(g => g.countries).find(c => c.code === settings.region);
-        addCfgRow(prefGroup, t('country_region'), currentCountry ? `${currentCountry.name} (${currentCountry.code})` : settings.region, () => {
-          tuScreenMode = 'region';
-          renderTuSubscreen();
-        });
-        addCfgRow(prefGroup, t('language'), settings.language, () => {
-          tuScreenMode = 'language';
-          renderTuSubscreen();
-        });
-        addCfgRow(prefGroup, t('currency'), settings.currency, () => {
-          tuScreenMode = 'currency';
-          renderTuSubscreen();
-        });
-        addCfgRow(prefGroup, t('notifications'), '', (ev) => openInfoModal(t('notifications'), t('notifications'), ev.currentTarget));
-        addCfgRow(prefGroup, t('accessibility'), '', (ev) => openInfoModal(t('accessibility'), t('accessibility'), ev.currentTarget));
-        content.appendChild(prefGroup);
-
-        const legalGroup = el('div', 'cfg-list-group');
-        addCfgRow(legalGroup, t('about_app'), 'NoorMery v44', (ev) => openInfoModal(t('about_app'), 'NoorMery', ev.currentTarget));
-        addCfgRow(legalGroup, t('contact_us'), '', (ev) => openInfoModal(t('contact_us'), 'NoorMery', ev.currentTarget));
-        addCfgRow(legalGroup, t('company_info'), '', (ev) => openInfoModal(t('company_info'), 'NoorMery', ev.currentTarget));
-        addCfgRow(legalGroup, t('terms_policies'), '', (ev) => openInfoModal(t('terms_policies'), 'NoorMery', ev.currentTarget));
-        addCfgRow(legalGroup, t('share_app'), '', (ev) => openInfoModal(t('share_app'), window.location.href, ev.currentTarget));
-        content.appendChild(legalGroup);
-
-        const accGroup = el('div', 'cfg-list-group');
-        addCfgRow(accGroup, t('switch_account'), '', () => reopenAuthGateFromLogout());
-        addCfgRow(accGroup, t('sign_out'), '', () => reopenAuthGateFromLogout());
-        content.appendChild(accGroup);
-      } else if (tuScreenMode === 'region') {
-        REGION_GROUPS.forEach(grp => {
-          content.appendChild(el('div', 'cfg-region-group-title', grp.continent));
-          grp.countries.forEach(c => {
-            const isSel = settings.region === c.code;
-            const card = el('button', 'cfg-option-card' + (isSel ? ' selected' : ''));
-            card.type = 'button';
-            const left = el('div');
-            left.append(el('div', null, `${c.name} (${c.code})`), el('div', 'cfg-option-sub', c.currency));
-            card.append(left, el('span', null, isSel ? '✓' : ''));
-            card.addEventListener('click', () => {
-              updateSetting('region', c.code);
-              tuScreenMode = 'settings';
-              renderTuSubscreen();
-            });
-            content.appendChild(card);
-          });
-        });
-      } else if (tuScreenMode === 'language') {
-        LANGUAGE_OPTIONS.forEach(l => {
-          const isSel = settings.language === l.id;
-          const card = el('button', 'cfg-option-card' + (isSel ? ' selected' : ''));
-          card.type = 'button';
-          card.append(el('span', null, l.native), el('span', null, isSel ? '✓' : ''));
-          card.addEventListener('click', () => {
-            updateSetting('language', l.id);
-            tuScreenMode = 'settings';
-            renderTuSubscreen();
-            renderApp();
-          });
-          content.appendChild(card);
-        });
-      } else if (tuScreenMode === 'currency') {
-        ['EUR', 'GBP', 'MAD', 'AED', 'SAR'].forEach(cur => {
-          const isSel = settings.currency === cur;
-          const card = el('button', 'cfg-option-card' + (isSel ? ' selected' : ''));
-          card.type = 'button';
-          card.append(el('span', null, cur), el('span', null, isSel ? '✓' : ''));
-          card.addEventListener('click', () => {
-            updateSetting('currency', cur);
-            tuScreenMode = 'settings';
-            renderTuSubscreen();
-          });
-          content.appendChild(card);
-        });
+        const card = el('div', 'info-card');
+        card.textContent = addr.street
+          ? `${addr.firstName} ${addr.lastName}\n${addr.apt ? `${addr.street}, ${addr.apt}` : addr.street}\n${formatAddressLine(addr)}\n${addr.phoneCode} ${addr.phone}`
+          : t('add_address');
+        body.appendChild(card);
+      } else {
+        body.appendChild(el('div', 'info-card', `${cli.name}\n${cli.email}`));
       }
 
-      sub.appendChild(content);
+      screen.appendChild(body);
+    }
+
+    function openTrackingDetailModal(orderCode) {
+      const ord = getOrders().find(o => o.code === orderCode);
+      if (!ord) return;
+      const trackUrl = getTrackingUrl(ord.code);
+      const timeline = Array.isArray(ord.timeline) && ord.timeline.length
+        ? ord.timeline
+        : buildOrderTimeline(ord.createdAt, ord.status);
+
+      const lines = [
+        `${t('current_status')}: ${translateStatusLabel(ord.status)}`,
+        `${t('order_datetime')}: ${ord.createdAtLabel || formatDateTimeEs(ord.createdAt || new Date())}`,
+        `${t('est_delivery')}: ${ord.deliveryDate}`,
+        `${t('shipping_method')}: ${ord.shippingMethod || 'Estándar: GRATIS'}`,
+        ord.transactionId ? `${t('verified_payment')} · Ref: ${ord.transactionId}` : '',
+        `${t('shipping_addr')}: ${ord.addressSnapshot?.fullName || ''} · ${ord.addressSnapshot?.street || ''}, ${ord.addressSnapshot?.cityLine || ''}`,
+        `${t('real_track_link')}: ${trackUrl}`
+      ].filter(Boolean).join('\n');
+
+      const wrap = el('div');
+      wrap.appendChild(el('div', 'info-card', lines));
+
+      const tlCard = el('div', 'info-card');
+      tlCard.textContent = timeline.map(stepObj => `${translateStatusLabel(stepObj.step)} · ${stepObj.dateTime}`).join('\n');
+      wrap.appendChild(tlCard);
+
+      const openLinkBtn = el('button', 'primary-btn', t('open_tracking'));
+      openLinkBtn.type = 'button';
+      openLinkBtn.addEventListener('click', () => window.open(trackUrl, '_blank', 'noopener'));
+      wrap.appendChild(openLinkBtn);
+
+      openModal(`${ord.code}`, wrap);
+    }
+
+    function checkOrderQueryLinkOnLoad() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const codeParam = params.get('pedido');
+        if (codeParam) {
+          const found = getOrders().find(o => o.code === codeParam);
+          if (found) setTimeout(() => openTrackingDetailModal(found.code), 220);
+        }
+      } catch (e) {}
     }
 
     function renderTuSection() {
@@ -7536,24 +7396,19 @@
       if (!sec) return;
       sec.replaceChildren();
 
-      const cli = getClient();
+      const cli = getClient() || { name: 'Cliente NoorMery', email: 'cliente@noormery.com' };
       const orders = getOrders();
       const unread = getUnreadCount();
+      const cfg = getSettings();
 
-      const card = el('div', 'tu-profile-card');
-
+      const profileCard = el('div', 'tu-profile-card');
       const headerTop = el('div', 'tu-header-top');
+
       const userRow = el('div', 'tu-user-row');
-
-      const initials = (cli?.name || cli?.email || 'NM').trim().slice(0, 2).toUpperCase();
-      const avatar = el('div', 'tu-avatar', initials);
-
-      const userInfo = el('div');
-      userInfo.append(
-        el('div', 'tu-name', cli?.name || 'Cliente NoorMery'),
-        el('div', 'tu-email', cli?.email || '')
-      );
-      userRow.append(avatar, userInfo);
+      const initials = (cli.name || 'NM').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const infoCol = el('div');
+      infoCol.append(el('div', 'tu-name', cli.name), el('div', 'tu-email', cli.email));
+      userRow.append(el('div', 'tu-avatar', initials), infoCol);
 
       const topActions = el('div', 'tu-top-actions');
       const cfgBtn = el('button', 'tu-icon-btn', t('cfg_btn'));
@@ -7566,142 +7421,101 @@
 
       topActions.append(cfgBtn, logoutBtn);
       headerTop.append(userRow, topActions);
-      card.appendChild(headerTop);
+      profileCard.appendChild(headerTop);
+
+      const perkBar = el('div', 'tu-perk-bar');
+      const perkLeft = el('div');
+      perkLeft.append(el('span', 'tu-perk-check', '✓'), el('span', null, `${t('free_shipping')} · ${getDeliveryDate(3)}`));
+      perkBar.append(perkLeft, el('span', null, `${cfg.region} · ${cfg.currency}`));
+      profileCard.appendChild(perkBar);
 
       const statsRow = el('div', 'tu-stats-row');
-      const box1 = el('div', 'tu-stat-box');
-      box1.append(el('div', 'tu-stat-num', '0,00€'), el('div', 'tu-stat-lbl', t('credit_balance')));
-      box1.addEventListener('click', (ev) => openInfoModal(t('credit_balance'), '0,00€', ev.currentTarget));
+      const b1 = el('div', 'tu-stat-box');
+      b1.append(el('div', 'tu-stat-num', '0,00€'), el('div', 'tu-stat-lbl', t('credit_balance')));
+      b1.addEventListener('click', () => openTuSubscreen('payments'));
 
-      const box2 = el('div', 'tu-stat-box');
-      box2.append(el('div', 'tu-stat-num', '0'), el('div', 'tu-stat-lbl', t('coupons_offers')));
-      box2.addEventListener('click', (ev) => openInfoModal(t('coupons_offers'), '0', ev.currentTarget));
+      const b2 = el('div', 'tu-stat-box');
+      b2.append(el('div', 'tu-stat-num', '0'), el('div', 'tu-stat-lbl', t('coupons_offers')));
+      b2.addEventListener('click', () => openTuSubscreen('messages'));
 
-      statsRow.append(box1, box2);
-      card.appendChild(statsRow);
+      statsRow.append(b1, b2);
+      profileCard.appendChild(statsRow);
 
       const menuList = el('div', 'tu-menu-list');
-      const addMenuRow = (label, badgeText, onClick) => {
+      [
+        { label: t('your_orders'), badge: orders.length ? String(orders.length) : '', mode: 'orders' },
+        { label: t('messages'), badge: unread ? String(unread) : '', mode: 'messages' },
+        { label: t('reviews'), badge: '', mode: 'reviews' },
+        { label: t('payment_methods'), badge: '', mode: 'payments' },
+        { label: t('history'), badge: '', mode: 'history' },
+        { label: t('addresses'), badge: '', mode: 'addresses' }
+      ].forEach(item => {
         const row = el('button', 'tu-menu-row');
         row.type = 'button';
-        const right = el('div', 'tu-menu-right');
-        if (badgeText) right.appendChild(el('span', 'tu-badge-live', badgeText));
+        row.appendChild(el('span', 'tu-menu-left', item.label));
+        const right = el('span', 'tu-menu-right');
+        if (item.badge) right.appendChild(el('span', 'tu-badge-live', item.badge));
         right.appendChild(el('span', 'tu-chevron', '›'));
-        row.append(el('span', null, label), right);
-        row.addEventListener('click', onClick);
+        row.appendChild(right);
+        row.addEventListener('click', () => {
+          if (item.mode === 'messages') { setUnreadCount(0); updateCartBadge(); }
+          openTuSubscreen(item.mode);
+        });
         menuList.appendChild(row);
-      };
+      });
 
-      addMenuRow(t('your_orders'), orders.length ? String(orders.length) : '', () => openTuSubscreen('orders'));
-      addMenuRow(t('messages'), unread > 0 ? String(unread) : '', () => openTuSubscreen('messages'));
-      addMenuRow(t('reviews'), '', () => openTuSubscreen('reviews'));
-      addMenuRow(t('payment_methods'), '', () => openTuSubscreen('payments'));
-      card.appendChild(menuList);
+      profileCard.appendChild(menuList);
 
       const quickStrip = el('div', 'tu-quick-strip');
       [
-        { label: t('history'), mode: 'history' },
-        { label: t('addresses'), mode: 'addresses' },
-        { label: t('following'), mode: 'following' }
-      ].forEach(q => {
-        const qb = el('button', 'tu-quick-btn', q.label);
-        qb.type = 'button';
-        qb.addEventListener('click', () => openTuSubscreen(q.mode));
-        quickStrip.appendChild(qb);
+        { label: t('delivery_3d'), mode: 'delivery3d' },
+        { label: t('recommended_for_you'), mode: 'history' },
+        { label: t('settings'), mode: 'settings' }
+      ].forEach(qItem => {
+        const qBtn = el('button', 'tu-quick-btn', qItem.label);
+        qBtn.type = 'button';
+        qBtn.addEventListener('click', () => openTuSubscreen(qItem.mode));
+        quickStrip.appendChild(qBtn);
       });
-      card.appendChild(quickStrip);
+      profileCard.appendChild(quickStrip);
 
-      const perkBar = el('div', 'tu-perk-bar');
-      perkBar.style.cursor = 'pointer';
-      perkBar.addEventListener('click', () => openTuSubscreen('delivery3d'));
-      const perkLeft = el('span');
-      perkLeft.append(el('span', 'tu-perk-check', '✓'), document.createTextNode(`${t('free_shipping')} · ${t('delivery_3d')}`));
-      perkBar.append(perkLeft, el('span', 'tu-chevron', '›'));
-      card.appendChild(perkBar);
-
-      sec.appendChild(card);
-
-      const recHead = el('div', 'sec-head');
-      recHead.style.marginTop = '16px';
-      recHead.appendChild(el('div', 'sec-title', t('recommended_for_you')));
-      sec.appendChild(recHead);
-
-      const recGrid = el('div', 'grid-2');
-      getRotatedProds(false).forEach(p => recGrid.appendChild(createProductCard(p)));
-      sec.appendChild(recGrid);
+      sec.appendChild(profileCard);
     }
 
-    function checkOrderQueryLinkOnLoad() {
-      try {
-        const params = new URLSearchParams(window.location.search || '');
-        const pedidoParam = params.get('pedido');
-        if (pedidoParam && !shouldShowAuthGate()) {
-          const found = getOrders().find(o => o.code === pedidoParam);
-          if (found) {
-            activeView = 'tu';
-            tuScreenMode = 'orders';
-            setActiveNav('nav-tu');
-            renderApp();
-            openTrackingDetailModal(found.code);
-          }
-        }
-      } catch (e) {}
+    let modalCloseTimer = null;
+
+    function openModal(title, bodyNode) {
+      const m = document.getElementById('modal');
+      const box = m?.querySelector('.modal-box');
+      if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+      const origin = getCestaCenterOrigin();
+      if (box) { box.style.setProperty('--origin-x', origin.x); box.style.setProperty('--origin-y', origin.y); }
+      document.getElementById('modal-title').textContent = title;
+      const body = document.getElementById('modal-body');
+      body.replaceChildren();
+      body.appendChild(bodyNode);
+      m.classList.remove('closing');
+      m.classList.add('open');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('modal');
+      if (!m || !m.classList.contains('open')) return;
+      const origin = getCestaCenterOrigin();
+      const box = m.querySelector('.modal-box');
+      if (box) { box.style.setProperty('--origin-x', origin.x); box.style.setProperty('--origin-y', origin.y); }
+      m.classList.add('closing');
+      modalCloseTimer = setTimeout(() => { m.classList.remove('open', 'closing'); modalCloseTimer = null; }, 210);
     }
 
     window.addEventListener('resize', () => {
-      syncFloatingCestaVisibilityAndPos();
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.search-box') && !e.target.closest('#search-suggest-panel')) {
-        closeSearchSuggestions();
+      const btn = document.getElementById('floating-cesta-btn');
+      if (btn && btn.classList.contains('visible')) {
+        const r = btn.getBoundingClientRect();
+        snapToSideAndSave(r.left, r.top);
       }
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeSearchSuggestions();
-        if (dialSheetState.open) {
-          closeDialCodeSheet();
-          return;
-        }
-        if (addressScreenState.open) {
-          closeAddressScreen();
-          return;
-        }
-        if (checkoutState.open) {
-          closeCheckoutScreen();
-          return;
-        }
-        if (lightboxState.open) {
-          closeLightbox();
-          return;
-        }
-        if (fullDetailState.open) {
-          closeFullProductDetail();
-          return;
-        }
-        if (tuScreenMode) {
-          closeTuSubscreen();
-          return;
-        }
-        closeModal();
-        return;
-      }
-
-      if (lightboxState.open) {
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          stepLightboxPhoto(1);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          stepLightboxPhoto(-1);
-        }
-      }
-    });
-
-    getProds();
-    rotatedProdsCache = shuffleArray(getProds());
     initDraggableCestaButton();
     applyLanguageDirectionAndChrome();
     renderAuthGate();
@@ -7713,17 +7527,19 @@
   </script>
 
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      sendPasswordResetEmail,
-      signOut,
       updateProfile,
-      GoogleAuthProvider,
-      signInWithPopup
+      sendPasswordResetEmail,
+      signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
@@ -7731,113 +7547,73 @@
       setDoc,
       getDoc,
       collection,
-      query,
-      where,
-      getDocs,
-      serverTimestamp
+      getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAkW8s3Q5_o9v8x1Z2c3V4b5N6m7L8k9J0h1G2f",
-      authDomain: "noormery-tienda-online.firebaseapp.com",
-      projectId: "noormery-tienda-online",
-      storageBucket: "noormery-tienda-online.appspot.com",
-      messagingSenderId: "987654321098",
-      appId: "1:987654321098:web:11223344556677889900aa"
+      apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
+      authDomain: "noormery-a86b2.firebaseapp.com",
+      projectId: "noormery-a86b2",
+      storageBucket: "noormery-a86b2.firebasestorage.app",
+      messagingSenderId: "93504193725",
+      appId: "1:93504193725:web:822ee25c0e5b75bd9363d4",
+      measurementId: "G-FQZ8RD78GJ"
     };
 
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-    async function ensureClientProfile(user) {
-      if (!user || !user.email) return;
+    window.noorMeryFirebaseReady = true;
+
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res && res.user && typeof window.enterStorefrontAfterAuth === 'function') {
+          window.enterStorefrontAfterAuth(res.user);
+        }
+      })
+      .catch(() => {});
+
+    window.noorMeryGoogleSignIn = async function () {
       try {
-        const ref = doc(db, "clients", user.uid);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) {
-          await setDoc(ref, {
-            uid: user.uid,
-            name: user.displayName || user.email.split("@")[0],
-            email: user.email,
-            provider: user.providerData?.[0]?.providerId || "password",
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          });
-        } else {
-          await setDoc(ref, {
-            updatedAt: serverTimestamp()
+        const result = await signInWithPopup(auth, googleProvider);
+        if (result && result.user) {
+          await setDoc(doc(db, 'users', result.user.uid), {
+            name: result.user.displayName || result.user.email.split('@')[0],
+            email: result.user.email,
+            provider: 'google',
+            updatedAt: new Date().toISOString()
           }, { merge: true });
         }
-      } catch (e) {}
-    }
-
-    async function syncFirestoreOrdersForUser(user) {
-      if (!user || !user.email) return;
-      try {
-        const qByUid = query(collection(db, "orders"), where("uid", "==", user.uid));
-        const snap = await getDocs(qByUid);
-        const remoteOrders = [];
-        snap.forEach((d) => {
-          const data = d.data() || {};
-          if (data.code) {
-            remoteOrders.push({
-              code: data.code,
-              status: data.status || "Preparando",
-              createdAt: data.createdAtIso || new Date().toISOString(),
-              createdAtLabel: data.createdAtLabel || "",
-              deliveryDate: data.deliveryDate || "",
-              total: Number(data.total || 0),
-              paymentMethod: data.paymentMethod || "PayPal",
-              transactionId: data.transactionId || "",
-              buyerEmail: data.buyerEmail || user.email,
-              address: data.address || {},
-              items: Array.isArray(data.items) ? data.items : []
-            });
-          }
-        });
-
-        if (remoteOrders.length && typeof window.getOrders === "function" && typeof window.saveOrders === "function") {
-          const localOrders = window.getOrders();
-          const map = new Map();
-          [...remoteOrders, ...localOrders].forEach((ord) => {
-            if (ord && ord.code && !map.has(ord.code)) {
-              map.set(ord.code, ord);
-            }
-          });
-          const merged = Array.from(map.values());
-          window.saveOrders(merged);
-          if (typeof renderTuSubscreen === "function") renderTuSubscreen();
-          if (typeof renderTuSection === "function") renderTuSection();
+        return result.user;
+      } catch (err) {
+        const code = String(err?.code || '');
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(auth, googleProvider);
+          return null;
         }
-      } catch (e) {}
-    }
+        throw err;
+      }
+    };
 
     window.noorMeryEmailLogin = async function (email, password) {
       const cred = await signInWithEmailAndPassword(auth, email, password);
-      await ensureClientProfile(cred.user);
       return cred.user;
     };
 
-    window.noorMeryEmailRegister = async function (email, password, name) {
+    window.noorMeryEmailRegister = async function (email, password, displayName) {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
-      if (name && cred.user) {
-        try {
-          await updateProfile(cred.user, { displayName: name });
-        } catch (e) {}
+      if (displayName) {
+        await updateProfile(cred.user, { displayName });
       }
-      await ensureClientProfile(cred.user);
-      return cred.user;
-    };
-
-    window.noorMeryGoogleSignIn = async function () {
-      const cred = await signInWithPopup(auth, googleProvider);
-      await ensureClientProfile(cred.user);
-      if (typeof window.enterStorefrontAfterAuth === "function") {
-        window.enterStorefrontAfterAuth(cred.user);
-      }
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        name: displayName || email.split('@')[0],
+        email,
+        provider: 'password',
+        createdAt: new Date().toISOString()
+      }, { merge: true });
       return cred.user;
     };
 
@@ -7850,33 +7626,51 @@
     };
 
     window.noorMerySaveOrderToFirestore = async function (orderObj) {
-      const user = auth.currentUser;
-      if (!user || !orderObj || !orderObj.code) return;
-      await setDoc(doc(db, "orders", orderObj.code), {
-        ...orderObj,
-        uid: user.uid,
-        createdAtIso: orderObj.createdAt || new Date().toISOString(),
-        serverSavedAt: serverTimestamp()
-      }, { merge: true });
+      const uid = auth.currentUser?.uid || window.getClient?.()?.uid;
+      if (!uid || !orderObj || !orderObj.code) return;
+      await setDoc(doc(db, 'users', uid, 'orders', orderObj.code), orderObj, { merge: true });
     };
 
     window.noorMerySyncFirestoreOrders = async function () {
-      if (auth.currentUser) {
-        await syncFirestoreOrdersForUser(auth.currentUser);
-      }
+      const uid = auth.currentUser?.uid || window.getClient?.()?.uid;
+      if (!uid || typeof window.getOrders !== 'function' || typeof window.saveOrders !== 'function') return;
+      try {
+        const snap = await getDocs(collection(db, 'users', uid, 'orders'));
+        const remoteOrders = [];
+        snap.forEach((d) => {
+          if (d.exists()) remoteOrders.push(d.data());
+        });
+        if (!remoteOrders.length) return;
+        const localOrders = window.getOrders();
+        const mapByCode = new Map();
+        localOrders.forEach((o) => { if (o && o.code) mapByCode.set(o.code, o); });
+        remoteOrders.forEach((o) => { if (o && o.code) mapByCode.set(o.code, { ...mapByCode.get(o.code), ...o }); });
+        const merged = Array.from(mapByCode.values()).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        window.saveOrders(merged);
+        if (typeof window.getActiveView === 'function' && window.getActiveView() === 'tu' && typeof renderTuSection === 'function') {
+          renderTuSection();
+        }
+        if (typeof window.getTuScreenMode === 'function' && (window.getTuScreenMode() === 'orders' || window.getTuScreenMode() === 'messages') && typeof renderTuSubscreen === 'function') {
+          renderTuSubscreen();
+        }
+      } catch (e) {}
     };
 
     onAuthStateChanged(auth, async (user) => {
-      window.noorMeryFirebaseReady = true;
       if (user && user.email) {
-        await ensureClientProfile(user);
-        const currentCli = typeof window.getClient === "function" ? window.getClient() : null;
-        if (!currentCli || currentCli.email !== user.email) {
-          if (typeof window.enterStorefrontAfterAuth === "function") {
-            window.enterStorefrontAfterAuth(user);
+        let profileName = user.displayName || '';
+        if (!profileName) {
+          try {
+            const uSnap = await getDoc(doc(db, 'users', user.uid));
+            if (uSnap.exists() && uSnap.data()?.name) profileName = uSnap.data().name;
+          } catch (e) {}
+        }
+        const curClient = typeof window.getClient === 'function' ? window.getClient() : null;
+        if (!curClient || curClient.email !== user.email || curClient.uid !== user.uid) {
+          if (typeof window.enterStorefrontAfterAuth === 'function') {
+            window.enterStorefrontAfterAuth(user, profileName);
           }
         }
-        await syncFirestoreOrdersForUser(user);
       }
     });
   </script>
