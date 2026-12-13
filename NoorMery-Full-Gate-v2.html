@@ -4492,6 +4492,52 @@
      btn.addEventListener('click', () => onTrackClick(order));
    }
     }
+        const NM_ORDERS_FEED_KEY = "noormery_online_store_orders_v1";
+
+    function getSyncedStoreOrders() {
+      if (window.NoorMeryStoreOrdersFeed && Array.isArray(window.NoorMeryStoreOrdersFeed.orders)) {
+        return window.NoorMeryStoreOrdersFeed.orders;
+      }
+      try {
+        const raw = localStorage.getItem(NM_ORDERS_FEED_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function syncOrderWithFeed(order = {}) {
+      const feed = getSyncedStoreOrders();
+      if (!feed.length) return order;
+      const match = feed.find(
+        (item) =>
+          (order.id && item.id === order.id) ||
+          (order.orderNumber && item.orderNumber === order.orderNumber) ||
+          (order.code && item.orderNumber === order.code)
+      );
+      if (!match) return order;
+      return {
+        ...order,
+        ...match,
+        status: match.status || order.status || "Preparando"
+      };
+    }
+
+    function registerStoreOrdersSync(onOrdersUpdated) {
+      const handleUpdate = () => {
+        if (typeof onOrdersUpdated === "function") {
+          onOrdersUpdated(getSyncedStoreOrders());
+        }
+      };
+      window.addEventListener("noormery:store-orders-updated", handleUpdate);
+      window.addEventListener("storage", (ev) => {
+        if (!ev.key || ev.key === NM_ORDERS_FEED_KEY) {
+          handleUpdate();
+        }
+      });
+    }
+
     const REGION_GROUPS = [
       {
         continent: 'Europa (10 países)',
@@ -5333,10 +5379,16 @@
       error: ''
     };
 
-    const getOrders = () => {
-      const list = load(DB.orders, []);
-      if (!Array.isArray(list)) return [];
-      return list.map(normalizeOrderRecord).filter(Boolean);
+     const getOrders = () => {
+       const list = load(DB.orders, []);
+       if (!Array.isArray(list)) return [];
+       return list
+        .map(normalizeOrderRecord)
+        .filter(Boolean)
+        .map((ord) => {
+          const synced = typeof syncOrderWithFeed === "function" ? syncOrderWithFeed(ord) : ord;
+          return normalizeOrderRecord(synced) || synced;
+        });
     };
 
     const saveOrders = (list) => {
