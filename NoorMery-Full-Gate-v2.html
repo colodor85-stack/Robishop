@@ -6755,10 +6755,10 @@
         orders.unshift(newOrder);
         saveOrders(orders);
       if (window.nmFirebase && typeof window.nmFirebase.saveOrder === 'function') {
-  window.nmFirebase.saveOrder(newOrder).catch(() => {});
+        window.nmFirebase.saveOrder(newOrder).catch(() => {});
       }
       if (typeof window.nmSaveSellerOrders === 'function') {
-  window.nmSaveSellerOrders(newOrder, addr, addrText, estDel);
+        window.nmSaveSellerOrders(newOrder, addr, addrText, estDel);
       }
 
         const shipments = getShipmentsMap();
