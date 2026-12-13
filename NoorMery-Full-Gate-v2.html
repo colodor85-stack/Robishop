@@ -5189,7 +5189,8 @@
       if (!opts.skipCloud && window.nmFirebase && typeof window.nmFirebase.saveProduct === 'function') {
         window.nmFirebase.saveProduct(adaptedProduct).catch(() => {});
       }
-
+      adaptedProduct.sellerId = sellerProd.sellerId || adaptedProduct.sellerId || '';
+      adaptedProduct.storeName = sellerProd.storeName || adaptedProduct.storeName || '';
       if (!opts.silent) {
         renderApp();
         if (fullDetailState.open && String(fullDetailState.prodId) === String(adaptedProduct.id)) {
@@ -6733,14 +6734,19 @@
           createdAtLabel: formatDateTimeEs(nowIso),
           deliveryDate: estDel,
           addressText: addrText,
-          items: checkoutState.items.map(it => ({
+          items: checkoutState.items.map(it => {
+          const matchedProd = getProds().find(p => String(p.id) === String(it.prodId));
+          return {
             prodId: it.prodId || '',
+            sellerId: it.sellerId || matchedProd?.sellerId || '',
+            storeName: it.storeName || matchedProd?.storeName || '',
             name: it.name || 'Producto',
             color: it.color || '',
             size: it.size || '',
             qty: Number(it.qty) || 1,
             price: Number(it.price) || 0,
             img: resolveOrderItemImage(it)
+          };
           })),
           timeline: buildInitialOrderTimeline(nowIso)
         });
@@ -6748,6 +6754,12 @@
         const orders = getOrders();
         orders.unshift(newOrder);
         saveOrders(orders);
+      if (window.nmFirebase && typeof window.nmFirebase.saveOrder === 'function') {
+  window.nmFirebase.saveOrder(newOrder).catch(() => {});
+      }
+      if (typeof window.nmSaveSellerOrders === 'function') {
+  window.nmSaveSellerOrders(newOrder, addr, addrText, estDel);
+      }
 
         const shipments = getShipmentsMap();
         shipments[newOrder.code] = {
@@ -8674,6 +8686,36 @@
         if (firebaseReady && db && ord && ord.code) {
           await setDoc(doc(db, 'orders', String(ord.code)), ord, { merge: true });
         }
+          },
+    saveSellerOrders: async (ord, addr, addrText, estDel) => {
+      if (!firebaseReady || !db || !ord) return;
+      const bySeller = new Map();
+      (ord.items || []).forEach(it => {
+        const sid = it.sellerId || '';
+        if (!sid) return;
+        if (!bySeller.has(sid)) bySeller.set(sid, []);
+        bySeller.get(sid).push(it);
+      });
+          for (const [sid, sellerItems] of bySeller.entries()) {
+        const sellerTotal = sellerItems.reduce(
+          (acc, it) => acc + (Number(it.price) || 0) * (Number(it.qty) || 1),
+          0
+          );
+        const docId = `${String(ord.code || Date.now())}_${sid}`;
+        await setDoc(doc(db, 'orders', docId), {
+          orderNumber: ord.code,
+          code: ord.code,
+          sellerId: sid,
+          status: ord.status || 'Preparando',
+          customerName: `${addr?.firstName || ''} ${addr?.lastName || ''}`.trim() || 'Cliente online',
+          addressText: addrText || '',
+          deliveryDate: estDel || '',
+          items: sellerItems,
+          total: Number(sellerTotal.toFixed(2)),
+          createdAtIso: ord.createdAt || new Date().toISOString()
+        }, { merge: true });
+      }
+    },
       },
       saveCart: async (cart) => persistUserPatch({ cart }),
       saveSettings: async (settings) => persistUserPatch({ settings }),
@@ -8690,7 +8732,8 @@
         await setDoc(doc(db, 'reviews', String(revObj.id)), revObj, { merge: true });
       }
     };
-
+    window.nmSaveSellerOrders = (ord, addr, addrText, estDel) =>
+      window.nmFirebase?.saveSellerOrders?.(ord, addr, addrText, estDel)?.catch?.(() => {});
     if (firebaseReady && auth) {
       loadSharedProductsFromCloud();
       onAuthStateChanged(auth, async (user) => {
