@@ -4539,7 +4539,7 @@ function getOrderStepIndex(status = '') {
         }
       });
     }
-    function setSellerOrderStatus(orderId, nextStatus) {
+    async function setSellerOrderStatus(orderId, nextStatus) {
   if (!orderId || !nextStatus) return;
 
   const currentFeed = JSON.parse(localStorage.getItem(NM_ORDERS_FEED_KEY) || '{}');
@@ -4554,7 +4554,19 @@ function getOrderStepIndex(status = '') {
   window.dispatchEvent(new CustomEvent('noormery:store-orders-updated', {
     detail: { orderId, status: nextStatus }
   }));
+
+  try {
+    if (typeof db !== 'undefined' && typeof updateDoc === 'function' && typeof doc === 'function') {
+      await updateDoc(doc(db, 'orders', orderId), {
+        status: nextStatus,
+        updatedAt: typeof serverTimestamp === 'function' ? serverTimestamp() : new Date().toISOString()
+      });
+    }
+  } catch (err) {
+    // Si el pedido solo existe en localStorage o feed local, mantiene la sincronización local
+  }
 }
+
 
     
     const REGION_GROUPS = [
