@@ -4542,32 +4542,48 @@ function getOrderStepIndex(status = '') {
     async function setSellerOrderStatus(orderId, nextStatus) {
   if (!orderId || !nextStatus) return;
 
-  const currentFeed = JSON.parse(localStorage.getItem(NM_ORDERS_FEED_KEY) || '{}');
-  currentFeed[orderId] = {
-    ...(currentFeed[orderId] || {}),
-    id: orderId,
+  const matchedOrder =
+    (typeof mergedOrders !== "undefined" && Array.isArray(mergedOrders)
+      ? mergedOrders.find((o) => o.id === orderId || o.orderNumber === orderId || o.code === orderId)
+      : null) ||
+    (typeof sellerOrders !== "undefined" && Array.isArray(sellerOrders)
+      ? sellerOrders.find((o) => o.id === orderId || o.orderNumber === orderId || o.code === orderId)
+      : null);
+
+  const orderNumber = matchedOrder?.orderNumber || matchedOrder?.code || orderId;
+  const docId = matchedOrder?.id || orderId;
+
+  const currentFeed = JSON.parse(localStorage.getItem(NM_ORDERS_FEED_KEY) || "{}");
+  const updatedEntry = {
+    ...(currentFeed[docId] || {}),
+    ...(currentFeed[orderNumber] || {}),
+    id: docId,
+    orderNumber,
     status: nextStatus,
     updatedAt: new Date().toISOString()
   };
 
+  currentFeed[docId] = updatedEntry;
+  currentFeed[orderNumber] = updatedEntry;
+
   localStorage.setItem(NM_ORDERS_FEED_KEY, JSON.stringify(currentFeed));
-  window.dispatchEvent(new CustomEvent('noormery:store-orders-updated', {
-    detail: { orderId, status: nextStatus }
-  }));
+  window.dispatchEvent(
+    new CustomEvent("noormery:store-orders-updated", {
+      detail: { orderId: docId, orderNumber, status: nextStatus }
+    })
+  );
 
   try {
-    if (typeof db !== 'undefined' && typeof updateDoc === 'function' && typeof doc === 'function') {
-      await updateDoc(doc(db, 'orders', orderId), {
+    if (typeof db !== "undefined" && typeof updateDoc === "function" && typeof doc === "function" && docId) {
+      await updateDoc(doc(db, "orders", docId), {
         status: nextStatus,
-        updatedAt: typeof serverTimestamp === 'function' ? serverTimestamp() : new Date().toISOString()
+        updatedAt: typeof serverTimestamp === "function" ? serverTimestamp() : new Date().toISOString()
       });
     }
   } catch (err) {
-    // Si el pedido solo existe en localStorage o feed local, mantiene la sincronización local
+    // Mantiene la sincronización local si el documento no existe en Firestore o no hay permiso en ese entorno
   }
 }
-
-
     
     const REGION_GROUPS = [
       {
