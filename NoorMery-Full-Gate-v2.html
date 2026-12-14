@@ -4445,18 +4445,20 @@
       { id: 'Entregado', key: 'tab_delivered' }
     ];
     const ORDER_STEPS = [
-      { key: 'procesando', label: 'Procesando' },
-      { key: 'preparando', label: 'Preparando el envío' },
+      { key: 'preparando', label: 'Preparando' },
       { key: 'enviado', label: 'Enviado' },
+      { key: 'en_camino', label: 'En camino / Reparto' },
       { key: 'entregado', label: 'Entregado' }
     ];
-   function getOrderStepIndex(status = '') {
-   const s = String(status).toLowerCase().trim();
-   if (s.includes('entregad')) return 3;
-   if (s.includes('enviad') || s.includes('camino') || s.includes('reparto')) return 2;
-   if (s.includes('prepar')) return 1;
-   return 0;
- }
+
+function getOrderStepIndex(status = '') {
+  const s = String(status).toLowerCase().trim();
+  if (s.includes('entregad')) return 3;
+  if (s.includes('camino') || s.includes('reparto')) return 2;
+  if (s.includes('enviad')) return 1;
+  return 0; // 'preparando' o 'procesando'
+}
+
     function renderOrderTrackingCard(order = {}, onTrackClick) {
    const stepIdx = getOrderStepIndex(order.status);
    const progressPct = (stepIdx / (ORDER_STEPS.length - 1)) * 100;
@@ -4537,7 +4539,24 @@
         }
       });
     }
+    function setSellerOrderStatus(orderId, nextStatus) {
+  if (!orderId || !nextStatus) return;
 
+  const currentFeed = JSON.parse(localStorage.getItem(NM_ORDERS_FEED_KEY) || '{}');
+  currentFeed[orderId] = {
+    ...(currentFeed[orderId] || {}),
+    id: orderId,
+    status: nextStatus,
+    updatedAt: new Date().toISOString()
+  };
+
+  localStorage.setItem(NM_ORDERS_FEED_KEY, JSON.stringify(currentFeed));
+  window.dispatchEvent(new CustomEvent('noormery:store-orders-updated', {
+    detail: { orderId, status: nextStatus }
+  }));
+}
+
+    
     const REGION_GROUPS = [
       {
         continent: 'Europa (10 países)',
