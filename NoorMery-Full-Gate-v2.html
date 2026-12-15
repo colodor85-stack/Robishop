@@ -4526,52 +4526,117 @@ function getOrderStepIndex(status = '') {
       };
     }
 
+        function getNormalizedFeedList() {
+      const feedObj = window.NoorMeryStoreOrdersFeed;
+      if (feedObj && Array.isArray(feedObj.orders)) return feedObj.orders;
+
+      const synced = typeof getSyncedStoreOrders === "function" ? getSyncedStoreOrders() : null;
+      if (Array.isArray(synced)) return synced;
+
+      try {
+        const raw = JSON.parse(localStorage.getItem(NM_ORDERS_FEED_KEY) || "null");
+        if (Array.isArray(raw)) return raw;
+        if (raw && typeof raw === "object") return Object.values(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function syncOrderWithFeed(order = {}) {
+      const feed = getNormalizedFeedList();
+      if (!feed.length) return order;
+
+      const orderCode = String(order.orderNumber || order.code || order.id || "").trim();
+      const match = feed.find((item) => {
+        if (!item) return false;
+        const itemCode = String(item.orderNumber || item.code || "").trim();
+        return (
+          (order.id && item.id && String(item.id) === String(order.id)) ||
+          (orderCode && itemCode && itemCode === orderCode) ||
+          (orderCode && item.id && String(item.id) === orderCode)
+        );
+      });
+
+      if (!match) return order;
+
+      const rawStatus = match.status || match.orderStatus || order.status || order.orderStatus || "Preparando";
+      const nextStatus = typeof normalizeOrderStatus === "function" ? normalizeOrderStatus(rawStatus) : rawStatus;
+
+      return {
+        ...order,
+        ...match,
+        status: nextStatus,
+        orderStatus: nextStatus
+      };
+    }
+
     function registerStoreOrdersSync(onOrdersUpdated) {
       const handleUpdate = () => {
         if (typeof onOrdersUpdated === "function") {
-          onOrdersUpdated(getSyncedStoreOrders());
+          onOrdersUpdated(getNormalizedFeedList());
         }
       };
       window.addEventListener("noormery:store-orders-updated", handleUpdate);
       window.addEventListener("storage", (ev) => {
-        if (!ev.key || ev.key === NM_ORDERS_FEED_KEY) {
+        if (!ev.key || ev.key === NM_ORDERS_FEED_KEY || ev.key === "noormery_online_store_orders_v1") {
           handleUpdate();
         }
       });
     }
+
     async function setSellerOrderStatus(orderId, nextStatus) {
-  if (!orderId || !nextStatus) return;
+      if (!orderId || !nextStatus) return;
 
-  const matchedOrder =
-    (typeof mergedOrders !== "undefined" && Array.isArray(mergedOrders)
-      ? mergedOrders.find((o) => o.id === orderId || o.orderNumber === orderId || o.code === orderId)
-      : null) ||
-    (typeof sellerOrders !== "undefined" && Array.isArray(sellerOrders)
-      ? sellerOrders.find((o) => o.id === orderId || o.orderNumber === orderId || o.code === orderId)
-      : null);
+      const cleanStatus = typeof normalizeOrderStatus === "function" ? normalizeOrderStatus(nextStatus) : nextStatus;
+      const matchedOrder =
+        (typeof mergedOrders !== "undefined" && Array.isArray(mergedOrders)
+          ? mergedOrders.find((o) => o.id === orderId || o.orderNumber === orderId || o.code === orderId)
+          : null) ||
+        (typeof sellerOrders !== "undefined" && Array.isArray(sellerOrders)
+          ? sellerOrders.find((o) => o.id === orderId || o.orderNumber === orderId || o.code === orderId)
+          : null);
 
-  const orderNumber = matchedOrder?.orderNumber || matchedOrder?.code || orderId;
-  const docId = matchedOrder?.id || orderId;
+      const orderNumber = matchedOrder?.orderNumber || matchedOrder?.code || orderId;
+      const docId = matchedOrder?.id || orderId;
 
-  const currentFeed = JSON.parse(localStorage.getItem(NM_ORDERS_FEED_KEY) || "{}");
-  const updatedEntry = {
-    ...(currentFeed[docId] || {}),
-    ...(currentFeed[orderNumber] || {}),
-    id: docId,
-    orderNumber,
-    status: nextStatus,
-    updatedAt: new Date().toISOString()
-  };
+      if (typeof setOrderStatusDirect === "function") {
+        await setOrderStatusDirect(docId, cleanStatus);
+      }
 
-  currentFeed[docId] = updatedEntry;
-  currentFeed[orderNumber] = updatedEntry;
+      const currentList = getNormalizedFeedList();
+      const idx = currentList.findIndex(
+        (o) => o && ((o.id && o.id === docId) || (o.orderNumber && o.orderNumber === orderNumber))
+      );
+      const updatedEntry = {
+        ...(idx >= 0 ? currentList[idx] : {}),
+        id: docId,
+        orderNumber,
+        code: orderNumber,
+        status: cleanStatus,
+        orderStatus: cleanStatus,
+        updatedAt: new Date().toISOString()
+      };
 
-  localStorage.setItem(NM_ORDERS_FEED_KEY, JSON.stringify(currentFeed));
-  window.dispatchEvent(
-    new CustomEvent("noormery:store-orders-updated", {
-      detail: { orderId: docId, orderNumber, status: nextStatus }
-    })
-  );
+      const nextList = idx >= 0
+        ? currentList.map((o, i) => (i === idx ? updatedEntry : o))
+        : [...currentList, updatedEntry];
+
+      try {
+        localStorage.setItem(NM_ORDERS_FEED_KEY, JSON.stringify(nextList));
+      } catch (e) {}
+
+      window.NoorMeryStoreOrdersFeed = {
+        orders: nextList,
+        byId(id) {
+          return nextList.find((o) => o.id === id || o.orderNumber === id || o.code === id) || null;
+        },
+        bySellerId(sellerId) {
+          return nextList.filter((o) => o.sellerId === sellerId);
+        }
+      };
+
+      window.dispatchEvent(new CustomEvent("noormery:store-orders-updated", { detail: { orders: nextList } }));
+    }
+
 
   try {
     if (typeof db !== "undefined" && typeof updateDoc === "function" && typeof doc === "function" && docId) {
