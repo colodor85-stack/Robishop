@@ -4525,6 +4525,20 @@ function getOrderStepIndex(status = '') {
         status: match.status || order.status || "Preparando"
       };
     }
+          function sortOrdersNewestFirst(list = []) {
+      return [...list].sort((a, b) => {
+        const getTime = (item) => {
+          const raw = item?.createdAt || item?.updatedAt || item?.date || item?.timestamp || 0;
+          if (typeof raw === "number") return raw;
+          if (raw && typeof raw.toMillis === "function") return raw.toMillis();
+          if (raw && typeof raw.seconds === "number") return raw.seconds * 1000;
+          const parsed = Date.parse(String(raw || ""));
+          return Number.isNaN(parsed) ? 0 : parsed;
+        };
+        return getTime(b) - getTime(a);
+      });
+    }
+    window.sortOrdersNewestFirst = sortOrdersNewestFirst;
 
         function getNormalizedFeedList() {
       const feedObj = window.NoorMeryStoreOrdersFeed;
@@ -8843,6 +8857,10 @@ function getOrderStepIndex(status = '') {
                 orderStatus: normStatus
               });
             });
+            const sortedOrders =
+  typeof window.sortOrdersNewestFirst === "function"
+    ? window.sortOrdersNewestFirst(remoteOrders)
+    : remoteOrders;
 
             const feedKey =
               typeof window.NM_ORDERS_FEED_KEY === "string" && window.NM_ORDERS_FEED_KEY
@@ -8850,15 +8868,15 @@ function getOrderStepIndex(status = '') {
                 : "noormery_online_store_orders_v1";
 
             try {
-              localStorage.setItem(feedKey, JSON.stringify(remoteOrders));
+              localStorage.setItem(feedKey, JSON.stringify(sortedOrders));
             } catch (e) {}
 
             window.NoorMeryStoreOrdersFeed = {
-              orders: remoteOrders,
+              orders: sortedOrders,
               byId(id) {
                 const target = String(id || "").replace(/^#/, "").trim();
                 return (
-                  remoteOrders.find(
+                  sortedOrders.find(
                     (o) =>
                       String(o.id || "").replace(/^#/, "").trim() === target ||
                       String(o.orderNumber || "").replace(/^#/, "").trim() === target ||
@@ -8867,13 +8885,13 @@ function getOrderStepIndex(status = '') {
                 );
               },
               bySellerId(sellerId) {
-                return remoteOrders.filter((o) => String(o.sellerId || "") === String(sellerId || ""));
+                return sortedOrders.filter((o) => String(o.sellerId || "") === String(sellerId || ""));
               }
             };
 
             window.dispatchEvent(
               new CustomEvent("noormery:store-orders-updated", {
-                detail: { orders: remoteOrders }
+                detail: { orders: sortedOrders }
               })
             );
 
