@@ -8756,6 +8756,7 @@ function getOrderStepIndex(status = '') {
       setDoc,
       collection,
       getDocs
+      onSnapshot
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
     let auth = null;
@@ -8768,6 +8769,7 @@ function getOrderStepIndex(status = '') {
       auth = getAuth(app);
       db = getFirestore(app);
       firebaseReady = true;
+      subscribeOrdersFeedFromCloud();
     } catch (e) {
       firebaseReady = false;
     }
@@ -8809,6 +8811,83 @@ function getOrderStepIndex(status = '') {
         }
       } catch (e) {}
     }
+        let unsubscribeStoreOrders = null;
+
+    function subscribeOrdersFeedFromCloud() {
+      if (!firebaseReady || !db || typeof onSnapshot !== "function") return;
+      if (typeof unsubscribeStoreOrders === "function") {
+        unsubscribeStoreOrders();
+        unsubscribeStoreOrders = null;
+      }
+
+      try {
+        unsubscribeStoreOrders = onSnapshot(
+          collection(db, "orders"),
+          (snap) => {
+            const remoteOrders = [];
+            snap.forEach((d) => {
+              const data = d.data() || {};
+              const rawStatus = data.status || data.orderStatus || "Preparando";
+              const normStatus =
+                typeof window.normalizeOrderStatus === "function"
+                  ? window.normalizeOrderStatus(rawStatus)
+                  : rawStatus;
+              const code = String(data.orderNumber || data.code || d.id || "").trim();
+
+              remoteOrders.push({
+                ...data,
+                id: data.id || d.id,
+                orderNumber: code,
+                code,
+                status: normStatus,
+                orderStatus: normStatus
+              });
+            });
+
+            const feedKey =
+              typeof window.NM_ORDERS_FEED_KEY === "string" && window.NM_ORDERS_FEED_KEY
+                ? window.NM_ORDERS_FEED_KEY
+                : "noormery_online_store_orders_v1";
+
+            try {
+              localStorage.setItem(feedKey, JSON.stringify(remoteOrders));
+            } catch (e) {}
+
+            window.NoorMeryStoreOrdersFeed = {
+              orders: remoteOrders,
+              byId(id) {
+                const target = String(id || "").replace(/^#/, "").trim();
+                return (
+                  remoteOrders.find(
+                    (o) =>
+                      String(o.id || "").replace(/^#/, "").trim() === target ||
+                      String(o.orderNumber || "").replace(/^#/, "").trim() === target ||
+                      String(o.code || "").replace(/^#/, "").trim() === target
+                  ) || null
+                );
+              },
+              bySellerId(sellerId) {
+                return remoteOrders.filter((o) => String(o.sellerId || "") === String(sellerId || ""));
+              }
+            };
+
+            window.dispatchEvent(
+              new CustomEvent("noormery:store-orders-updated", {
+                detail: { orders: remoteOrders }
+              })
+            );
+
+            if (typeof window.renderApp === "function") {
+              window.renderApp();
+            }
+          },
+          (err) => {
+            console.warn("Orders onSnapshot error:", err);
+          }
+        );
+      } catch (e) {}
+    }
+
 
     async function syncUserDataFromCloud(user) {
       if (!firebaseReady || !db || !user) return;
