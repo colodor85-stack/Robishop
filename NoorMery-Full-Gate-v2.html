@@ -4498,11 +4498,11 @@ function getOrderStepIndex(status = '') {
 
     function getSyncedStoreOrders() {
       if (window.NoorMeryStoreOrdersFeed && Array.isArray(window.NoorMeryStoreOrdersFeed.orders)) {
-        return window.NoorMeryStoreOrdersFeed.orders;
+        return sortOrdersNewestFirst(window.NoorMeryStoreOrdersFeed.orders);
       }
       try {
         const raw = localStorage.getItem(NM_ORDERS_FEED_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? sortOrdersNewestFirst(parsed) : [];
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
@@ -4629,28 +4629,33 @@ function getOrderStepIndex(status = '') {
         orderStatus: cleanStatus,
         updatedAt: new Date().toISOString()
       };
+         
+                 const nextList = idx >= 0
+            ? currentList.map((o, i) => (i === idx ? updatedEntry : o))
+            : (typeof sortOrdersNewestFirst === "function"
+                ? sortOrdersNewestFirst([...currentList, updatedEntry])
+                : [...currentList, updatedEntry]);
 
-      const nextList = idx >= 0
-        ? currentList.map((o, i) => (i === idx ? updatedEntry : o))
-        : [...currentList, updatedEntry];
+          const sortedNextList =
+            typeof sortOrdersNewestFirst === "function"
+              ? sortOrdersNewestFirst(nextList)
+              : nextList;
 
-      try {
-        localStorage.setItem(NM_ORDERS_FEED_KEY, JSON.stringify(nextList));
-      } catch (e) {}
+          try {
+            localStorage.setItem(NM_ORDERS_FEED_KEY, JSON.stringify(sortedNextList));
+          } catch (e) {}
 
-      window.NoorMeryStoreOrdersFeed = {
-        orders: nextList,
-        byId(id) {
-          return nextList.find((o) => o.id === id || o.orderNumber === id || o.code === id) || null;
-        },
-        bySellerId(sellerId) {
-          return nextList.filter((o) => o.sellerId === sellerId);
-        }
-      };
+          window.NoorMeryStoreOrdersFeed = {
+            orders: sortedNextList,
+            byId(id) {
+              return sortedNextList.find((o) => o.id === id || o.orderNumber === id || o.code === id) || null;
+            },
+            bySellerId(sellerId) {
+              return sortedNextList.filter((o) => o.sellerId === sellerId);
+            }
+          };
 
-      window.dispatchEvent(new CustomEvent("noormery:store-orders-updated", { detail: { orders: nextList } }));
-    
-
+          window.dispatchEvent(new CustomEvent("noormery:store-orders-updated", { detail: { orders: sortedNextList } }));
 
   try {
     if (typeof db !== "undefined" && typeof updateDoc === "function" && typeof doc === "function" && docId) {
