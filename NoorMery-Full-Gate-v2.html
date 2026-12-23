@@ -4502,12 +4502,14 @@ function getOrderStepIndex(status = '') {
       }
       try {
         const raw = localStorage.getItem(NM_ORDERS_FEED_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? sortOrdersNewestFirst(parsed) : [];
-        return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
       }
     }
+    window.normalizeOrderStatus = normalizeOrderStatus;
+    window.NM_ORDERS_FEED_KEY = NM_ORDERS_FEED_KEY;
 
     function syncOrderWithFeed(order = {}) {
       const feed = getSyncedStoreOrders();
