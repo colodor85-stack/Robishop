@@ -3906,7 +3906,6 @@
          existing.qty = (Number(existing.qty) || 1) + (Number(itemToAdd.qty) || 1);
       if (!existing.sellerId && itemToAdd.sellerId) existing.sellerId = itemToAdd.sellerId;
       if (!existing.storeName && itemToAdd.storeName) existing.storeName = itemToAdd.storeName;
-    }
 
       } else {
         cart.push({ ...itemToAdd, img: resolveOrderItemImage(itemToAdd) });
