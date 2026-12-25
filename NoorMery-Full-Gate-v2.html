@@ -3903,7 +3903,11 @@
       const cart = getCart();
       const existing = cart.find(i => i.prodId === itemToAdd.prodId && i.color === itemToAdd.color && i.size === itemToAdd.size);
       if (existing) {
-        existing.qty = (Number(existing.qty) || 1) + (Number(itemToAdd.qty) || 1);
+         existing.qty = (Number(existing.qty) || 1) + (Number(itemToAdd.qty) || 1);
+      if (!existing.sellerId && itemToAdd.sellerId) existing.sellerId = itemToAdd.sellerId;
+      if (!existing.storeName && itemToAdd.storeName) existing.storeName = itemToAdd.storeName;
+    }
+
       } else {
         cart.push({ ...itemToAdd, img: resolveOrderItemImage(itemToAdd) });
       }
@@ -9006,10 +9010,10 @@ function getOrderStepIndex(status = '') {
       if (!firebaseReady || !db || !ord) return;
       const bySeller = new Map();
       (ord.items || []).forEach(it => {
-        const sid = it.sellerId || '';
-        if (!sid) return;
-        if (!bySeller.has(sid)) bySeller.set(sid, []);
-        bySeller.get(sid).push(it);
+       const sid = it.sellerId || it.sellerUid || it.ownerId || 'Colmor';
+      if (!bySeller.has(sid)) bySeller.set(sid, []);
+      bySeller.get(sid).push(it);
+
       });
           for (const [sid, sellerItems] of bySeller.entries()) {
         const sellerTotal = sellerItems.reduce(
