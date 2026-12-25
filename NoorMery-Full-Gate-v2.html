@@ -9008,11 +9008,11 @@ function getOrderStepIndex(status = '') {
           },
     saveSellerOrders: async (ord, addr, addrText, estDel) => {
       if (!firebaseReady || !db || !ord) return;
-      const bySeller = new Map();
-      (ord.items || []).forEach(it => {
-       const sid = it.sellerId || it.sellerUid || it.ownerId || 'Colmor';
+         const bySeller = new Map();
+         (ord.items || []).forEach(it => {
+         const sid = it.sellerId || it.sellerUid || it.ownerId || 'Colmor';
       if (!bySeller.has(sid)) bySeller.set(sid, []);
-      bySeller.get(sid).push(it);
+          bySeller.get(sid).push(it);
 
       });
           for (const [sid, sellerItems] of bySeller.entries()) {
