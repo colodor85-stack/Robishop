@@ -5377,7 +5377,7 @@ function getOrderStepIndex(status = '') {
         colors,
         sizes,
         imgs: cleanImgs,
-        sellerId: sellerProd.sellerId || sellerProd.uid || sellerProd.ownerId || '',
+        sellerId: sellerProd.sellerId || sellerProd.uid || sellerProd.ownerId || 'Colmor',
         sellerName: sellerProd.sellerName || sellerProd.shopName || 'NoorMery',
         updatedAt: sellerProd.updatedAt || new Date().toISOString()
       };
@@ -5414,12 +5414,13 @@ function getOrderStepIndex(status = '') {
 
       save(DB.prods, nextProds);
       rotatedProdsCache = null;
+      adaptedProduct.sellerId = adaptedProduct.sellerId || 'Colmor';
+      adaptedProduct.storeName = sellerProd.storeName || adaptedProduct.sellerName || 'NoorMery';
 
       if (!opts.skipCloud && window.nmFirebase && typeof window.nmFirebase.saveProduct === 'function') {
         window.nmFirebase.saveProduct(adaptedProduct).catch(() => {});
       }
-      adaptedProduct.sellerId = sellerProd.sellerId || adaptedProduct.sellerId || '';
-      adaptedProduct.storeName = sellerProd.storeName || adaptedProduct.storeName || '';
+      
       if (!opts.silent) {
         renderApp();
         if (fullDetailState.open && String(fullDetailState.prodId) === String(adaptedProduct.id)) {
