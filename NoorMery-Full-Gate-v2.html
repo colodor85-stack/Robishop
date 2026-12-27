@@ -6971,18 +6971,18 @@ function getOrderStepIndex(status = '') {
           deliveryDate: estDel,
           addressText: addrText,
           items: checkoutState.items.map(it => {
-          const matchedProd = getProds().find(p => String(p.id) === String(it.prodId));
-          return {
-            prodId: it.prodId || '',
-            sellerId: it.sellerId || matchedProd?.sellerId || '',
-            storeName: it.storeName || matchedProd?.storeName || '',
-            name: it.name || 'Producto',
-            color: it.color || '',
-            size: it.size || '',
-            qty: Number(it.qty) || 1,
-            price: Number(it.price) || 0,
-            img: resolveOrderItemImage(it)
-          };
+            const matchedProd = getProds().find(p => String(p.id) === String(it.prodId));
+            return {
+              prodId: it.prodId || '',
+              sellerId: it.sellerId || matchedProd?.sellerId || matchedProd?.uid || matchedProd?.ownerId || 'Colmor',
+              storeName: it.storeName || matchedProd?.storeName || matchedProd?.sellerName || 'NoorMery',
+              name: it.name || 'Producto',
+              color: it.color || '',
+              size: it.size || '',
+              qty: Number(it.qty) || 1,
+              price: Number(it.price) || 0,
+              img: resolveOrderItemImage(it)
+            };
           }),
           timeline: buildInitialOrderTimeline(nowIso)
         });
@@ -6990,12 +6990,6 @@ function getOrderStepIndex(status = '') {
         const orders = getOrders();
         orders.unshift(newOrder);
         saveOrders(orders);
-      if (window.nmFirebase && typeof window.nmFirebase.saveOrder === 'function') {
-        window.nmFirebase.saveOrder(newOrder).catch(() => {});
-      }
-      if (typeof window.nmSaveSellerOrders === 'function') {
-        window.nmSaveSellerOrders(newOrder, addr, addrText, estDel);
-      }
 
         const shipments = getShipmentsMap();
         shipments[newOrder.code] = {
@@ -7010,11 +7004,15 @@ function getOrderStepIndex(status = '') {
 
         setUnreadCount(getUnreadCount() + 1);
         saveCart([], true);
+
         if (window.nmFirebase && typeof window.nmFirebase.saveCart === 'function') {
           try { await window.nmFirebase.saveCart([]); } catch (e) {}
         }
         if (window.nmFirebase && typeof window.nmFirebase.saveOrder === 'function') {
-          try { await window.nmFirebase.saveOrder(newOrder); } catch (e) {}
+          try { await window.nmFirebase.saveOrder(newOrder); } catch (e) { console.error('Error saveOrder:', e); }
+        }
+        if (typeof window.nmSaveSellerOrders === 'function') {
+          try { await window.nmSaveSellerOrders(newOrder, addr, addrText, estDel); } catch (e) { console.error('Error nmSaveSellerOrders:', e); }
         }
 
         checkoutState.submitting = false;
@@ -7589,38 +7587,51 @@ function getOrderStepIndex(status = '') {
 
       screen.appendChild(body);
 
-      const bottomBar = el('div', 'fd-bottom-bar');
-      const addCartBtn = el('button', 'fd-btn-option', t('add_to_cart'));
+      const bottomBar = el('div', 'lb-bottom-bar');
+      const addCartBtn = el('button', 'lb-add-cart-btn', t('add_to_cart'));
       addCartBtn.type = 'button';
       addCartBtn.addEventListener('click', () => {
         addItemToCartOnly({
           prodId: prod.id,
+          sellerId: prod.sellerId || prod.uid || prod.ownerId || 'Colmor',
+          storeName: prod.storeName || prod.sellerName || 'NoorMery',
           name: loc.shortDesc || loc.name,
           price: Number(prod.price) || 0,
-          color: fullDetailState.selectedColor || ((prod.colors && prod.colors[0]) || 'Estándar'),
-          size: fullDetailState.selectedSize || ((prod.sizes && prod.sizes[0]) || 'Única'),
+          color: (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedColor) || ((prod.colors && prod.colors[0]) || 'Estándar'),
+          size: (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedSize) || ((prod.sizes && prod.sizes[0]) || 'Única'),
           qty: 1,
           img: photos[0]
         }, addCartBtn);
       });
 
-      const buyNowBtn = el('button', 'fd-btn-buy', t('buy_now'));
+      const buyNowBtn = document.createElement('button');
       buyNowBtn.type = 'button';
+      buyNowBtn.className = 'lb-buy-now-btn';
+      buyNowBtn.append(
+        document.createTextNode(t('buy_now')),
+        el('span', 'lb-buy-sub', formatPrice(prod.price))
+      );
       buyNowBtn.addEventListener('click', () => {
+        const selColor = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedColor) || ((prod.colors && prod.colors[0]) || 'Estándar');
+        const selSize = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedSize) || ((prod.sizes && prod.sizes[0]) || 'Única');
+        closeLightbox();
         openCheckoutScreen({
           prodId: prod.id,
+          sellerId: prod.sellerId || prod.uid || prod.ownerId || 'Colmor',
+          storeName: prod.storeName || prod.sellerName || 'NoorMery',
           name: loc.shortDesc || loc.name,
           price: Number(prod.price) || 0,
-          color: fullDetailState.selectedColor || ((prod.colors && prod.colors[0]) || 'Estándar'),
-          size: fullDetailState.selectedSize || ((prod.sizes && prod.sizes[0]) || 'Única'),
+          color: selColor,
+          size: selSize,
           qty: 1,
           img: photos[0]
         });
       });
 
       bottomBar.append(addCartBtn, buyNowBtn);
-      screen.appendChild(bottomBar);
-    }
+      modal.appendChild(bottomBar);
+
+
 
     function openLightbox(prodId, startIndex = 0) {
       const prod = getProds().find(p => p.id === prodId);
@@ -9006,52 +9017,42 @@ function getOrderStepIndex(status = '') {
           await setDoc(doc(db, 'orders', String(ord.code)), ord, { merge: true });
         }
           },
-    saveSellerOrders: async (ord, addr, addrText, estDel) => {
-      if (!firebaseReady || !db || !ord) return;
-         const bySeller = new Map();
-         (ord.items || []).forEach(it => {
-         const sid = it.sellerId || it.sellerUid || it.ownerId || 'Colmor';
-      if (!bySeller.has(sid)) bySeller.set(sid, []);
+          saveSellerOrders: async (ord, addr, addrText, estDel) => {
+        if (!firebaseReady || !db || !ord) return;
+        const bySeller = new Map();
+        (ord.items || []).forEach(it => {
+          const sid = it.sellerId || it.sellerUid || it.ownerId || 'Colmor';
+          if (!bySeller.has(sid)) bySeller.set(sid, []);
           bySeller.get(sid).push(it);
-
-      });
-          for (const [sid, sellerItems] of bySeller.entries()) {
-        const sellerTotal = sellerItems.reduce(
-          (acc, it) => acc + (Number(it.price) || 0) * (Number(it.qty) || 1),
-          0
+        });
+        const nowIso = ord.createdAt || new Date().toISOString();
+        for (const [sid, sellerItems] of bySeller.entries()) {
+          const sellerTotal = sellerItems.reduce(
+            (acc, it) => acc + (Number(it.price) || 0) * (Number(it.qty) || 1),
+            0
           );
-        const docId = `${String(ord.code || Date.now())}_${sid}`;
-        await setDoc(doc(db, 'orders', docId), {
-          orderNumber: ord.code,
-          code: ord.code,
-          sellerId: sid,
-          status: ord.status || 'Preparando',
-          customerName: `${addr?.firstName || ''} ${addr?.lastName || ''}`.trim() || 'Cliente online',
-          addressText: addrText || '',
-          deliveryDate: estDel || '',
-          items: sellerItems,
-          total: Number(sellerTotal.toFixed(2)),
-          createdAtIso: ord.createdAt || new Date().toISOString()
-        }, { merge: true });
-      }
-    },
-      saveCart: async (cart) => persistUserPatch({ cart }),
-      saveSettings: async (settings) => persistUserPatch({ settings }),
-      saveCards: async (cards) => persistUserPatch({ cards }),
-      saveReturn: async (retObj) => {
-        const map = typeof window.getReturnsMap === 'function' ? window.getReturnsMap() : {};
-        await persistUserPatch({ returns: map });
-        if (firebaseReady && db && retObj && retObj.orderCode) {
-          await setDoc(doc(db, 'returns', String(retObj.orderCode)), retObj, { merge: true });
+          const docId = `${String(ord.code || Date.now())}_${sid}`;
+          await setDoc(doc(db, 'orders', docId), {
+            orderNumber: ord.code,
+            code: ord.code,
+            sellerId: sid,
+            status: ord.status || 'Preparando',
+            customerName: `${addr?.firstName || ''} ${addr?.lastName || ''}`.trim() || 'Cliente online',
+            addressText: addrText || '',
+            deliveryDate: estDel || '',
+            items: sellerItems,
+            total: Number(sellerTotal.toFixed(2)),
+            createdAt: nowIso,
+            createdAtIso: nowIso
+          }, { merge: true });
         }
       },
-      saveReview: async (revObj) => {
-        if (!firebaseReady || !db || !revObj || !revObj.id) return;
-        await setDoc(doc(db, 'reviews', String(revObj.id)), revObj, { merge: true });
-      }
-    };
-    window.nmSaveSellerOrders = (ord, addr, addrText, estDel) =>
-      window.nmFirebase?.saveSellerOrders?.(ord, addr, addrText, estDel)?.catch?.(() => {});
+
+        window.nmSaveSellerOrders = (ord, addr, addrText, estDel) =>
+      window.nmFirebase?.saveSellerOrders?.(ord, addr, addrText, estDel)?.catch?.((err) => {
+        console.error('Error guardando pedido de vendedor:', err);
+      });
+
     if (firebaseReady && auth) {
       loadSharedProductsFromCloud();
       onAuthStateChanged(auth, async (user) => {
