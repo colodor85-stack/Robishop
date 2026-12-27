@@ -7630,9 +7630,7 @@ function getOrderStepIndex(status = '') {
 
       bottomBar.append(addCartBtn, buyNowBtn);
       modal.appendChild(bottomBar);
-
-
-
+     }
     function openLightbox(prodId, startIndex = 0) {
       const prod = getProds().find(p => p.id === prodId);
       if (!prod) return;
@@ -9046,7 +9044,8 @@ function getOrderStepIndex(status = '') {
             createdAtIso: nowIso
           }, { merge: true });
         }
-      },
+      }
+      };
 
         window.nmSaveSellerOrders = (ord, addr, addrText, estDel) =>
       window.nmFirebase?.saveSellerOrders?.(ord, addr, addrText, estDel)?.catch?.((err) => {
