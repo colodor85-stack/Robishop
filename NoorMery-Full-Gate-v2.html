@@ -8784,14 +8784,17 @@ function getOrderStepIndex(status = '') {
       updateProfile
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      collection,
-      getDocs,
-      onSnapshot
-    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  collection,
+  getDocs,
+  onSnapshot,
+  query,
+  where,
+  orderBy
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
     let auth = null;
     let db = null;
@@ -9051,6 +9054,27 @@ function getOrderStepIndex(status = '') {
       window.nmFirebase?.saveSellerOrders?.(ord, addr, addrText, estDel)?.catch?.((err) => {
         console.error('Error guardando pedido de vendedor:', err);
       });
+        window.nmWatchSellerOrders = (sellerId, onUpdate) => {
+      if (!firebaseReady || !db) return () => {};
+
+      const colRef = collection(db, 'orders');
+      const q = sellerId
+        ? query(colRef, where('sellerId', '==', sellerId))
+        : query(colRef, orderBy('createdAtIso', 'desc'));
+
+      return onSnapshot(q, (snap) => {
+        const orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        orders.sort((a, b) =>
+          String(b.createdAtIso || b.createdAt || '').localeCompare(
+            String(a.createdAtIso || a.createdAt || '')
+          )
+        );
+        onUpdate(orders);
+      }, (err) => {
+        console.error('Error escuchando pedidos en tiempo real:', err);
+      });
+    };
+
 
     if (firebaseReady && auth) {
       loadSharedProductsFromCloud();
