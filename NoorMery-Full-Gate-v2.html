@@ -7629,7 +7629,7 @@ function getOrderStepIndex(status = '') {
       });
 
       bottomBar.append(addCartBtn, buyNowBtn);
-      modal.appendChild(bottomBar);
+      screen.appendChild(bottomBar);
      }
     function openLightbox(prodId, startIndex = 0) {
       const prod = getProds().find(p => p.id === prodId);
@@ -9022,7 +9022,7 @@ function getOrderStepIndex(status = '') {
         if (!firebaseReady || !db || !ord) return;
         const bySeller = new Map();
         (ord.items || []).forEach(it => {
-          const sid = it.sellerId || it.sellerUid || it.ownerId || 'Colmor';
+          const sid = it.sellerId || it.sellerUid || it.uid || it.ownerId || 'Colmor';
           if (!bySeller.has(sid)) bySeller.set(sid, []);
           bySeller.get(sid).push(it);
         });
