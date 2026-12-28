@@ -7751,42 +7751,49 @@ function getOrderStepIndex(status = '') {
       stage.append(img, pill);
       modal.appendChild(stage);
 
-      const bottomBar = el('div', 'lb-bottom-bar');
-      const addCartBtn = el('button', 'lb-add-cart-btn', t('add_to_cart'));
-      addCartBtn.type = 'button';
-      addCartBtn.addEventListener('click', () => {
-        addItemToCartOnly({
-          prodId: prod.id,
-          name: loc.shortDesc || loc.name,
-          price: Number(prod.price) || 0,
-          color: (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedColor) || ((prod.colors && prod.colors[0]) || 'Estándar'),
-          size: (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedSize) || ((prod.sizes && prod.sizes[0]) || 'Única'),
-          qty: 1,
-          img: photos[0]
-        }, addCartBtn);
-      });
+          const bottomBar = el('div', 'lb-bottom-bar');
+    const addCartBtn = el('button', 'lb-add-cart-btn', t('add_to_cart'));
+    addCartBtn.type = 'button';
+    addCartBtn.addEventListener('click', () => {
+      const selColor = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedColor) || '';
+      const selSize = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedSize) || '';
+      addItemToCartOnly({
+        prodId: prod.id,
+        name: loc.shortDesc || loc.name,
+        price: Number(prod.price) || 0,
+        color: selColor,
+        size: selSize,
+        qty: 1,
+        img: photos[0],
+        sellerId: prod.sellerId || prod.ownerId || 'admin',
+        storeName: prod.storeName || prod.sellerName || 'NoorMery'
+      }, addCartBtn);
+    });
 
-      const buyNowBtn = document.createElement('button');
-      buyNowBtn.type = 'button';
-      buyNowBtn.className = 'lb-buy-now-btn';
-      buyNowBtn.append(
-        document.createTextNode(t('buy_now')),
-        el('span', 'lb-buy-sub', formatPrice(prod.price))
-      );
-      buyNowBtn.addEventListener('click', () => {
-        const selColor = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedColor) || ((prod.colors && prod.colors[0]) || 'Estándar');
-        const selSize = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedSize) || ((prod.sizes && prod.sizes[0]) || 'Única');
-        closeLightbox();
-        openCheckoutScreen({
-          prodId: prod.id,
-          name: loc.shortDesc || loc.name,
-          price: Number(prod.price) || 0,
-          color: selColor,
-          size: selSize,
-          qty: 1,
-          img: photos[0]
-        });
+    const buyNowBtn = document.createElement('button');
+    buyNowBtn.type = 'button';
+    buyNowBtn.className = 'lb-buy-now-btn';
+    buyNowBtn.append(
+      document.createTextNode(t('buy_now')),
+      el('span', 'lb-buy-sub', formatPrice(prod.price))
+    );
+    buyNowBtn.addEventListener('click', () => {
+      const selColor = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedColor) || '';
+      const selSize = (fullDetailState.open && fullDetailState.prodId === prod.id && fullDetailState.selectedSize) || '';
+      closeLightbox();
+      openCheckoutScreen({
+        prodId: prod.id,
+        name: loc.shortDesc || loc.name,
+        price: Number(prod.price) || 0,
+        color: selColor,
+        size: selSize,
+        qty: 1,
+        img: photos[0],
+        sellerId: prod.sellerId || prod.ownerId || 'admin',
+        storeName: prod.storeName || prod.sellerName || 'NoorMery'
       });
+    });
+
 
       bottomBar.append(addCartBtn, buyNowBtn);
       modal.appendChild(bottomBar);
