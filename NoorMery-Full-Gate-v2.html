@@ -7011,6 +7011,19 @@ function getOrderStepIndex(status = '') {
         if (window.nmFirebase && typeof window.nmFirebase.saveOrder === 'function') {
           try { await window.nmFirebase.saveOrder(newOrder); } catch (e) { console.error('Error saveOrder:', e); }
         }
+        if (typeof window.crearPedidosPorVendedor === 'function') {
+    try {
+      const cli = getClient();
+      const pedidosCreados = await window.crearPedidosPorVendedor(newOrder.items, {
+        uid: cli?.uid || "",
+        name: `${addr.firstName || ""} ${addr.lastName || ""}`.trim() || cli?.fullName || "Cliente online",
+        email: cli?.email || ""
+      });
+      console.log('Pedidos por vendedor creados:', pedidosCreados);
+    } catch (e) {
+      console.error('Error crearPedidosPorVendedor:', e);
+    }
+  }
         if (typeof window.nmSaveSellerOrders === 'function') {
           try { await window.nmSaveSellerOrders(newOrder, addr, addrText, estDel); } catch (e) { console.error('Error nmSaveSellerOrders:', e); }
         }
@@ -9068,6 +9081,73 @@ function getOrderStepIndex(status = '') {
       window.nmFirebase?.saveSellerOrders?.(ord, addr, addrText, estDel)?.catch?.((err) => {
         console.error('Error guardando pedido de vendedor:', err);
       });
+    async function crearPedidosPorVendedor(cartItems, datosCliente) {
+  // 1. Agrupar los artículos del carrito según el sellerId de cada producto
+  const porVendedor = {};
+
+  for (const item of cartItems) {
+    const sellerId = item.sellerId || item.ownerId || item.uid || "";
+    if (!sellerId) {
+      throw new Error(`El producto "${item.title || item.name}" no tiene sellerId asignado.`);
+    }
+
+    if (!porVendedor[sellerId]) {
+      porVendedor[sellerId] = {
+        sellerId,
+        storeName: item.storeName || "",
+        storeSlug: item.storeSlug || "",
+        items: [],
+        total: 0
+      };
+    }
+
+    const qty = Number(item.qty || 1);
+    const price = Number(item.price || 0);
+    porVendedor[sellerId].items.push({
+      prodId: item.prodId || item.id || "",
+      name: item.title || item.name || "Producto",
+      price,
+      qty,
+      color: item.color || "",
+      size: item.size || "",
+      img: item.img || ""
+    });
+    porVendedor[sellerId].total += price * qty;
+  }
+
+  // 2. Guardar un pedido en Firestore por cada vendedor
+  const ahoraIso = new Date().toISOString();
+  const pedidosCreados = [];
+
+  for (const grupo of Object.values(porVendedor)) {
+    const orderNumber = `NM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const orderRef = doc(db, "orders", `${orderNumber}_${grupo.sellerId}`);
+
+    const orderData = {
+      orderNumber,
+      code: orderNumber,
+      sellerId: grupo.sellerId,
+      storeName: grupo.storeName,
+      storeSlug: grupo.storeSlug,
+      customerUid: datosCliente.uid || "",
+      customerName: datosCliente.name || "Cliente online",
+      customerEmail: datosCliente.email || "",
+      items: grupo.items,
+      total: Number(grupo.total.toFixed(2)),
+      status: "Preparando",
+      orderStatus: "Preparando",
+      createdAt: serverTimestamp(),
+      createdAtIso: ahoraIso
+    };
+
+    await setDoc(orderRef, orderData);
+    pedidosCreados.push(orderData);
+  }
+
+  return pedidosCreados;
+}
+    window.crearPedidosPorVendedor = crearPedidosPorVendedor;
+
         window.nmWatchSellerOrders = (sellerId, onUpdate) => {
       if (!firebaseReady || !db) return () => {};
 
