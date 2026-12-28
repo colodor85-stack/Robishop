@@ -9029,7 +9029,7 @@ function getOrderStepIndex(status = '') {
         if (!firebaseReady || !db || !ord) return;
         const bySeller = new Map();
         (ord.items || []).forEach(it => {
-          const sid = it.sellerId || it.sellerUid || it.uid || it.ownerId || 'Colmor';
+         const sid = it.sellerId || it.sellerUid || it.uid || it.ownerId || it.storeSlug || it.storeName || 'Colmor';
           if (!bySeller.has(sid)) bySeller.set(sid, []);
           bySeller.get(sid).push(it);
         });
@@ -9040,10 +9040,10 @@ function getOrderStepIndex(status = '') {
             0
           );
           const docId = `${String(ord.code || Date.now())}_${sid}`;
-          await setDoc(doc(db, 'orders', docId), {
+                    await setDoc(doc(db, 'orders', docId), {
             orderNumber: ord.code,
             code: ord.code,
-                        sellerId: sid,
+            sellerId: sid,
             storeName: sellerItems[0]?.storeName || ord.storeName || 'Colmor',
             storeSlug: sellerItems[0]?.storeSlug || ord.storeSlug || 'colmor',
             status: ord.status || 'Preparando',
@@ -9053,12 +9053,13 @@ function getOrderStepIndex(status = '') {
             items: sellerItems.map((it) => ({
               ...it,
               sellerId: it.sellerId || it.sellerUid || it.uid || it.ownerId || sid,
-              storeName: it.storeName || 'Colmor'
+              storeName: it.storeName || ord.storeName || 'Colmor'
             })),
             total: Number(sellerTotal.toFixed(2)),
             createdAt: nowIso,
             createdAtIso: nowIso
-
+          }, { merge: true });
+          
         }
       }
       };
