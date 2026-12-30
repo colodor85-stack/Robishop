@@ -7013,13 +7013,15 @@ function getOrderStepIndex(status = '') {
         }
         if (typeof window.crearPedidosPorVendedor === 'function') {
     try {
-      const cli = getClient();
+            const cli = getClient();
       const pedidosCreados = await window.crearPedidosPorVendedor(newOrder.items, {
         uid: cli?.uid || "",
         name: `${addr.firstName || ""} ${addr.lastName || ""}`.trim() || cli?.fullName || "Cliente online",
-        email: cli?.email || ""
+        email: cli?.email || "",
+        orderCode: newOrder.code
       });
-      console.log('Pedidos por vendedor creados:', pedidosCreados);
+      console.log('Pedidos por vendedor creados:', pedidosCreados); 
+      
     } catch (e) {
       console.error('Error crearPedidosPorVendedor:', e);
     }
@@ -9086,9 +9088,10 @@ function getOrderStepIndex(status = '') {
   const porVendedor = {};
 
   for (const item of cartItems) {
-    const sellerId = item.sellerId || item.ownerId || item.uid || "";
-    if (!sellerId) {
-      throw new Error(`El producto "${item.title || item.name}" no tiene sellerId asignado.`);
+        for (const item of cartItems) {
+      const sellerId = item.sellerId || item.ownerId || item.uid || 'noormery';
+
+      if (!porVendedor[sellerId]) {
     }
 
     if (!porVendedor[sellerId]) {
@@ -9116,35 +9119,41 @@ function getOrderStepIndex(status = '') {
   }
 
   // 2. Guardar un pedido en Firestore por cada vendedor
-  const ahoraIso = new Date().toISOString();
-  const pedidosCreados = [];
+  if (!firebaseReady || !db) {
+  console.warn('Firestore no listo en crearPedidosPorVendedor');
+  return [];
+}
 
-  for (const grupo of Object.values(porVendedor)) {
-    const orderNumber = `NM-${Math.floor(100000 + Math.random() * 900000)}`;
-    const orderRef = doc(db, "orders", `${orderNumber}_${grupo.sellerId}`);
+const ahoraIso = new Date().toISOString();
+const pedidosCreados = [];
 
-    const orderData = {
-      orderNumber,
-      code: orderNumber,
-      sellerId: grupo.sellerId,
-      storeName: grupo.storeName,
-      storeSlug: grupo.storeSlug,
-      customerUid: datosCliente.uid || "",
-      customerName: datosCliente.name || "Cliente online",
-      customerEmail: datosCliente.email || "",
-      items: grupo.items,
-      total: Number(grupo.total.toFixed(2)),
-      status: "Preparando",
-      orderStatus: "Preparando",
-      createdAt: serverTimestamp(),
-      createdAtIso: ahoraIso
-    };
+for (const grupo of Object.values(porVendedor)) {
+  const orderNumber = datosCliente?.orderCode || `NM-${Math.floor(100000 + Math.random() * 900000)}`;
+  const orderRef = doc(db, 'orders', `${orderNumber}_${grupo.sellerId}`);
 
-    await setDoc(orderRef, orderData);
-    pedidosCreados.push(orderData);
-  }
+  const orderData = {
+    orderNumber,
+    code: orderNumber,
+    sellerId: grupo.sellerId,
+    storeName: grupo.storeName || 'NoorMery',
+    storeSlug: grupo.storeSlug || '',
+    customerUid: datosCliente.uid || '',
+    customerName: datosCliente.name || 'Cliente online',
+    customerEmail: datosCliente.email || '',
+    items: grupo.items,
+    total: Number(grupo.total.toFixed(2)),
+    status: 'Preparando',
+    orderStatus: 'Preparando',
+    createdAt: serverTimestamp(),
+    createdAtIso: ahoraIso
+  };
 
-  return pedidosCreados;
+  await setDoc(orderRef, orderData);
+  pedidosCreados.push(orderData);
+}
+
+return pedidosCreados;
+
 }
     window.crearPedidosPorVendedor = crearPedidosPorVendedor;
 
