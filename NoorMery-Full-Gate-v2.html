@@ -6955,38 +6955,45 @@ function getOrderStepIndex(status = '') {
         const estDel = getDeliveryFullDate();
         const addrText = `${addr.firstName} ${addr.lastName}, ${addr.street}${addr.apt ? ', ' + addr.apt : ''}, ${addr.postalCode} ${addr.city} (${addr.province || addr.country}) · ${addr.dialCode || '+34'} ${addr.phone}`;
 
-        const newOrder = normalizeOrderRecord({
-          code,
-          trackingNumber: `TRK-${code.replace(/^NM-/, '')}`,
-          carrier: 'NoorMery Express',
-          transactionId: txId,
-          paymentMethod: checkoutState.paymentMethod,
-          shippingMethod: selectedShip.title,
-          shippingCost: shipCost,
-          subtotal: itemsSubtotal,
-          total: grandTotal,
-          status: 'Preparando',
-          createdAt: nowIso,
-          createdAtLabel: formatDateTimeEs(nowIso),
-          deliveryDate: estDel,
-          addressText: addrText,
-          items: checkoutState.items.map(it => {
-            const matchedProd = getProds().find(p => String(p.id) === String(it.prodId));
-            return {
-              prodId: it.prodId || '',
-              sellerId: it.sellerId || matchedProd?.sellerId || matchedProd?.uid || matchedProd?.ownerId || 'Colmor',
-              storeName: it.storeName || matchedProd?.storeName || matchedProd?.sellerName || 'NoorMery',
-              name: it.name || 'Producto',
-              color: it.color || '',
-              size: it.size || '',
-              qty: Number(it.qty) || 1,
-              price: Number(it.price) || 0,
-              img: resolveOrderItemImage(it)
-            };
-          }),
-          timeline: buildInitialOrderTimeline(nowIso)
-        });
+        const cli = getClient();
+const firstSellerId = checkoutState.items[0]?.sellerId || 'Colmor';
 
+const newOrder = normalizeOrderRecord({
+  code,
+  orderNumber: code,
+  sellerId: firstSellerId,
+  customerUid: cli?.uid || '',
+  customerEmail: cli?.email || '',
+  trackingNumber: `TRK-${code.replace(/^NM-/, '')}`,
+  carrier: 'NoorMery Express',
+  transactionId: txId,
+  paymentMethod: checkoutState.paymentMethod,
+  shippingMethod: selectedShip.title,
+  shippingCost: shipCost,
+  subtotal: itemsSubtotal,
+  total: grandTotal,
+  status: 'Preparando',
+  createdAt: nowIso,
+  createdAtLabel: formatDateTimeEs(nowIso),
+  deliveryDate: estDel,
+  addressText: addrText,
+  items: checkoutState.items.map(it => {
+    const matchedProd = getProds().find(p => String(p.id) === String(it.prodId));
+    return {
+      prodId: it.prodId || '',
+      sellerId: it.sellerId || matchedProd?.sellerId || matchedProd?.uid || matchedProd?.ownerId || 'Colmor',
+      storeName: it.storeName || matchedProd?.storeName || matchedProd?.sellerName || 'NoorMery',
+      name: it.name || 'Producto',
+      color: it.color || '',
+      size: it.size || '',
+      qty: Number(it.qty) || 1,
+      price: Number(it.price) || 0,
+      img: resolveOrderItemImage(it)
+    };
+  }),
+  timeline: buildInitialOrderTimeline(nowIso)
+});
+        
         const orders = getOrders();
         orders.unshift(newOrder);
         saveOrders(orders);
@@ -8881,10 +8888,18 @@ function getOrderStepIndex(status = '') {
         unsubscribeStoreOrders = null;
       }
 
-      try {
-        unsubscribeStoreOrders = onSnapshot(
-          collection(db, "orders"),
-          (snap) => {
+        if (!currentUser) return;
+
+  try {
+    const ordersQuery = query(
+      collection(db, "orders"),
+      where("customerUid", "==", currentUser.uid)
+    );
+
+    unsubscribeStoreOrders = onSnapshot(
+      ordersQuery,
+      (snap) => {
+
             const remoteOrders = [];
             snap.forEach((d) => {
               const data = d.data() || {};
