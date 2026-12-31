@@ -6510,13 +6510,18 @@
       const code = 'NM-' + Date.now().toString().slice(-8);
       const inGirona = isCustomerInGirona();
       const deliveryOffset = getCustomerDeliveryDaysOffset();
-      const mainSellerId = String(items[0]?.sellerId || 'Colmor').trim() || 'Colmor';
+      const cli = getClient();
+      const mainSellerId = String(
+      items[0]?.sellerUid || items[0]?.sellerId || 'Colmor'
+      ).trim() || 'Colmor';
 
       const orderObj = normalizeOrderRecord({
         id: code,
         code,
         orderNumber: code,
         sellerId: mainSellerId,
+        customerUid: cli?.uid || '',
+        customerEmail: cli?.email || '',
         trackingNumber: 'TRK-' + code.replace(/^NM-/, ''),
         carrier: 'NoorMery Express',
         status: 'Preparando',
@@ -8151,26 +8156,26 @@
     async function saveOrder(order) {
       if (!firebaseReady || !db) throw new Error('Firebase no está listo');
       const code = String(order?.code || order?.id || ('NM-' + Date.now()));
-      const uid = currentUser?.uid || auth.currentUser?.uid || '';
-      const items = Array.isArray(order?.items) ? order.items : [];
-      const mainSellerId = String(order?.sellerId || items[0]?.sellerId || 'Colmor').trim() || 'Colmor';
+            const items = Array.isArray(order?.items) ? order.items : [];
+      const authUser = currentUser || auth.currentUser;
+      const uid = authUser?.uid || '';
+      const email = order?.customerEmail || authUser?.email || '';
 
       const payload = {
         ...order,
         id: code,
         code,
         orderNumber: code,
-        sellerId: mainSellerId,
+        sellerId: String(order?.sellerId || items[0]?.sellerUid || items[0]?.sellerId || '').trim(),
+        customerUid: uid,
+        customerEmail: email,
         items,
         createdAt: order?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
 
-      if (uid) {
-        payload.customerUid = uid;
-      } else {
-        delete payload.customerUid;
-      }
+      if (!payload.customerUid) delete payload.customerUid;
+
 
       await setDoc(doc(db, 'orders', code), payload);
       return payload;
