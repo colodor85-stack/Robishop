@@ -7449,7 +7449,7 @@
           btn.addEventListener('click', () => { orderFilterTab = tab.id; renderTuSubscreen(); });
           tabsBar.appendChild(btn);
         });
-        screen.insertBefore(tabsBar, cont);
+        screen.appendChild(tabsBar);
 
         const allOrders = getOrders();
         const filtered = orderFilterTab === 'Todos'
