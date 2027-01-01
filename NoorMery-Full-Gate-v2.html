@@ -6942,7 +6942,11 @@
       screen.classList.add('open');
       screen.setAttribute('aria-hidden', 'false');
 
-      const imgs = ensureTwelvePhotos(prod);
+      const uploadedImgs = Array.isArray(prod.images)
+        ? prod.images.filter(Boolean)
+        : (prod.image ? [prod.image] : []);
+      const imgs = uploadedImgs.length ? uploadedImgs : ensureTwelvePhotos(prod);
+
       const idx = Math.max(0, Math.min(imgs.length - 1, fullDetailState.photoIndex || 0));
       const loc = getLocalizedProductFields(prod);
 
