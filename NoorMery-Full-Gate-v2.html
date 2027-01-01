@@ -4977,19 +4977,27 @@
     }
 
     function ensureTwelvePhotos(prod) {
-      const fallbackSet = prod && prod.category === 'Calzado de mujer'
-        ? buildTwelveSneakerPhotos()
-        : prod && (prod.category === 'Hogar y cocina' || prod.category === 'Muebles')
-          ? buildTwelveHomePhotos()
-          : prod && prod.category === 'Deporte y aire libre'
-            ? buildTwelveSportPhotos()
-            : buildTwelveJacketPhotos();
-      const existing = Array.isArray(prod && prod.imgs) ? prod.imgs.filter(Boolean) : [];
-      if (existing.length >= 12) return existing.slice(0, 12);
-      const merged = existing.slice();
-      for (let i = merged.length; i < 12; i++) merged.push(fallbackSet[i % fallbackSet.length]);
-      return merged;
-    }
+  const realImgs = Array.isArray(prod && prod.images) && prod.images.filter(Boolean).length
+    ? prod.images.filter(Boolean)
+    : Array.isArray(prod && prod.imgs) && prod.imgs.filter(Boolean).length
+      ? prod.imgs.filter(Boolean)
+      : (prod && prod.image ? [prod.image] : []);
+
+  if (realImgs.length > 0) {
+    return realImgs;
+  }
+
+  const fallbackSet = prod && prod.category === 'Calzado de mujer'
+    ? buildTwelveSneakerPhotos()
+    : prod && (prod.category === 'Hogar y cocina' || prod.category === 'Muebles')
+      ? buildTwelveHomePhotos()
+      : prod && prod.category === 'Deporte y aire libre'
+        ? buildTwelveSportPhotos()
+        : buildTwelveJacketPhotos();
+
+  return fallbackSet.slice(0, 12);
+}
+
 
     const DEF_PRODS = [];
 
