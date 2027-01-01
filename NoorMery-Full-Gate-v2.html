@@ -7700,6 +7700,20 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
 
       screen.appendChild(cont);
     }
+    function syncTuBadgeFromStorage() {
+  let orders = [];
+  let unread = 0;
+  try {
+    const rawOrders = JSON.parse(localStorage.getItem(DB.orders) || '[]');
+    orders = Array.isArray(rawOrders) ? rawOrders : [];
+  } catch {}
+  try {
+    unread = Number(localStorage.getItem(DB.unreadMsgs) || '0') || 0;
+  } catch {}
+  if (typeof updateClientTuBadge === 'function') {
+    updateClientTuBadge(orders, unread);
+  }
+}
 
     function renderApp() {
       applyLanguageDirectionAndChrome();
@@ -7711,9 +7725,11 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       else if (activeView === 'categories') document.getElementById('nav-search')?.classList.add('active');
       else if (activeView === 'local') document.getElementById('nav-settings')?.classList.add('active');
       else if (activeView === 'tu') document.getElementById('nav-tu')?.classList.add('active');
-
+      
       if (activeView === 'tu') {
         renderTuSection();
+        syncTuBadgeFromStorage();
+
         return;
       }
 
@@ -7887,6 +7903,8 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       cont.appendChild(catalogAnchor);
       app.appendChild(cont);
       renderCatalogOnly();
+      syncTuBadgeFromStorage();
+
     }
 
     function renderCatalogOnly() {
