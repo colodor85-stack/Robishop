@@ -3537,7 +3537,7 @@
   overflow: visible;
 }
 
-    .nav-badge {
+        .nav-badge {
       position: absolute;
       top: 2px;
       right: 10%;
@@ -3553,8 +3553,54 @@
       justify-content: center;
       padding: 0 3px;
     }
+
+    /* --- PEGAR AQUÍ --- */
+    .card-body .prod-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #09090B;
+    }
+
+    .card-body .prod-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 4px;
+      color: #09090B;
+    }
+
+    .price-entero {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .price-decimales {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .price-ventas {
+      font-size: 11px;
+      font-weight: 600;
+      color: #71717A;
+      margin-left: 2px;
+    }
+
+    .prod-delivery.is-near {
+      color: #15803D;
+      font-weight: 700;
+    }
+
+    .prod-delivery.is-far {
+      color: #52525B;
+      font-weight: 600;
+    }
   </style>
 </head>
+
 <body>
   <div id="entry-splash-screen" class="entry-splash-screen" aria-hidden="true">
     <div class="entry-logo-mark">
@@ -4647,6 +4693,28 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       }
       return shortNav ? t('nav_local_2w') : t('delivery_2w');
     }
+    function getBuyerSellerDeliveryInfo(prod) {
+  const addr = typeof getActiveAddress === 'function' ? getActiveAddress() : null;
+  const buyerCity = String(addr?.city || addr?.province || '').trim().toLowerCase();
+  const buyerCp = String(addr?.postalCode || '').trim();
+
+  const sellerCity = String(
+    prod?.warehouseZone || prod?.sellerCity || prod?.city || prod?.provincia || 'Girona'
+  ).trim().toLowerCase();
+
+  const hasBuyerLocation = Boolean(buyerCity || buyerCp);
+  const sameCity = hasBuyerLocation && sellerCity && (
+    buyerCity.includes(sellerCity) || sellerCity.includes(buyerCity)
+  );
+  const sameGironaCp = sellerCity.includes('girona') && /^17\d{3}$/.test(buyerCp);
+
+  const isNear = Boolean(sameCity || sameGironaCp);
+
+  return {
+    isNear,
+    text: isNear ? 'Entrega en 3 días' : 'Entrega en 2 semanas'
+  };
+}
 
     function getCustomerDeliveryDaysOffset() {
       return isCustomerInGirona() ? 3 : 14;
@@ -7019,23 +7087,25 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       });
       screen.appendChild(heroWrap);
 
-            const body = el('div', 'fd-body');
+                  const body = el('div', 'fd-body');
 
       const brand = (prod.brand || prod.marca || "").trim();
       const description = (prod.description || prod.descripcion || prod.desc || "").trim();
-      const deliveryText = (prod.deliveryText || prod.entrega || "Girona: entrega en 3 días").trim();
 
       body.appendChild(el('div', 'fd-price-now', formatPrice(prod.price)));
       body.appendChild(el('div', 'fd-fast-title-line', loc.name));
 
-      const inGirona = isCustomerInGirona();
-      const pill = el('div', `fd-delivery-pill ${inGirona ? '' : 'outside-girona'}`, deliveryText);
+      const deliveryInfo = getBuyerSellerDeliveryInfo(prod);
+      const pill = el(
+        'div',
+        `fd-delivery-pill ${deliveryInfo.isNear ? '' : 'outside-girona'}`,
+        deliveryInfo.text
+      );
       body.appendChild(pill);
       if (brand) {
         body.appendChild(el('div', 'fd-sec-label', `Marca: ${brand}`));
       }
       body.appendChild(el('div', 'fd-full-desc', description || loc.desc));
-
 
       const colorBox = el('div', 'fd-section-box');
       colorBox.appendChild(el('span', 'fd-sec-label', `${t('select_color')}: ${fullDetailState.selectedColor}`));
@@ -7212,7 +7282,7 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       modal.appendChild(bottom);
     }
 
-    function renderProductCard(prod, opts = {}) {
+        function renderProductCard(prod, opts = {}) {
       const card = el('div', 'card');
       const imgs = ensureTwelvePhotos(prod);
       const loc = getLocalizedProductFields(prod);
@@ -7229,17 +7299,25 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       });
       card.appendChild(imgWrap);
 
-            const brand = (prod.brand || prod.marca || "").trim();
-      const deliveryText = (prod.deliveryText || prod.entrega || getCustomerDeliveryLabel(false)).trim();
+      const deliveryInfo = getBuyerSellerDeliveryInfo(prod);
+      const rawPrice = formatPrice(prod.price); // ej. "9,99€"
+      const matchPrice = String(rawPrice).match(/^(\d+)([.,]\d+)?(.*)$/);
+      const entero = matchPrice ? matchPrice[1] : rawPrice;
+      const decimales = matchPrice ? `${matchPrice[2] || ''}${matchPrice[3] || ''}` : '';
 
       const body = el('div', 'card-body');
       body.innerHTML = `
         <div class="prod-title">${escapeHtml(loc.name || prod.name)}</div>
-        ${brand ? `<div class="prod-brand">${escapeHtml(brand)}</div>` : ""}
-        <div class="prod-price">${formatPrice(prod.price)} <span>${Number(prod.salesCount || 0)} ${t('sales_word')}</span></div>
-        <div class="prod-delivery">✓ ${escapeHtml(deliveryText)}</div>
-      `;body.appendChild(el('div', 'p-stars-only', getProductStarDisplay(prod)));
-
+        <div class="prod-price">
+          <span class="price-entero">${escapeHtml(entero)}</span>
+          <span class="price-decimales">${escapeHtml(decimales)}</span>
+          <span class="price-ventas">${Number(prod.salesCount || 0)} ${t('sales_word')}</span>
+        </div>
+        <div class="prod-delivery ${deliveryInfo.isNear ? 'is-near' : 'is-far'}">
+          ${deliveryInfo.isNear ? '✓ ' : ''}${escapeHtml(deliveryInfo.text)}
+        </div>
+      `;
+      body.appendChild(el('div', 'p-stars-only', getProductStarDisplay(prod)));
       body.addEventListener('click', () => {
         if (isPageScrolling) return;
         openFullDetail(prod.id);
@@ -7247,6 +7325,7 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       card.appendChild(body);
       return card;
     }
+
 
     function resetStore() {
       activeView = 'home';
