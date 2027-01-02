@@ -3554,39 +3554,34 @@
       padding: 0 3px;
     }
 
-    /* --- PEGAR AQUÍ --- */
-    .card-body .prod-title {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.2;
-      color: #09090B;
+        /* --- PEGAR AQUÍ --- */
+    .prod-title {
+      font-size: 13px;      /* más pequeño (bájalo a 12px si lo quieres aún más pequeño) */
+      font-weight: 500;     /* menos grueso */
+      line-height: 1.25;
+      margin-bottom: 4px;
     }
 
-    .card-body .prod-price {
+    .prod-price {
       display: flex;
       align-items: baseline;
-      gap: 6px;
-      margin-top: 4px;
-      color: #09090B;
+      gap: 0;               /* elimina el espacio entre 9 y ,99€ */
     }
 
     .price-entero {
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 800;
-      line-height: 1;
     }
 
     .price-decimales {
-      font-size: 12px;
+      font-size: 12px;      /* decimales y € más pequeños */
       font-weight: 700;
-      line-height: 1;
+      margin-left: 0;
     }
 
     .price-ventas {
       font-size: 11px;
-      font-weight: 600;
-      color: #71717A;
-      margin-left: 2px;
+      margin-left: 6px;     /* espacio solo antes de "0 ventas" */
     }
 
     .prod-delivery.is-near {
@@ -3598,6 +3593,7 @@
       color: #52525B;
       font-weight: 600;
     }
+    
   </style>
 </head>
 
@@ -7309,14 +7305,13 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       body.innerHTML = `
         <div class="prod-title">${escapeHtml(loc.name || prod.name)}</div>
         <div class="prod-price">
-          <span class="price-entero">${escapeHtml(entero)}</span>
-          <span class="price-decimales">${escapeHtml(decimales)}</span>
+          <span class="price-entero">${escapeHtml(entero)}</span><span class="price-decimales">${escapeHtml(decimales)}</span>
           <span class="price-ventas">${Number(prod.salesCount || 0)} ${t('sales_word')}</span>
         </div>
         <div class="prod-delivery ${deliveryInfo.isNear ? 'is-near' : 'is-far'}">
           ${deliveryInfo.isNear ? '✓ ' : ''}${escapeHtml(deliveryInfo.text)}
         </div>
-      `;
+      ';
       body.appendChild(el('div', 'p-stars-only', getProductStarDisplay(prod)));
       body.addEventListener('click', () => {
         if (isPageScrolling) return;
