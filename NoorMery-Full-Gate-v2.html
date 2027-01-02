@@ -7019,14 +7019,23 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       });
       screen.appendChild(heroWrap);
 
-      const body = el('div', 'fd-body');
+            const body = el('div', 'fd-body');
+
+      const brand = (prod.brand || prod.marca || "").trim();
+      const description = (prod.description || prod.descripcion || prod.desc || "").trim();
+      const deliveryText = (prod.deliveryText || prod.entrega || "Girona: entrega en 3 días").trim();
+
       body.appendChild(el('div', 'fd-price-now', formatPrice(prod.price)));
       body.appendChild(el('div', 'fd-fast-title-line', loc.name));
 
       const inGirona = isCustomerInGirona();
-      const pill = el('div', `fd-delivery-pill ${inGirona ? '' : 'outside-girona'}`, inGirona ? '✓ Girona: entrega en 3 días' : '• Fuera de Girona: entrega en 2 semanas');
+      const pill = el('div', `fd-delivery-pill ${inGirona ? '' : 'outside-girona'}`, deliveryText);
       body.appendChild(pill);
-      body.appendChild(el('div', 'fd-full-desc', loc.desc));
+      if (brand) {
+        body.appendChild(el('div', 'fd-sec-label', `Marca: ${brand}`));
+      }
+      body.appendChild(el('div', 'fd-full-desc', description || loc.desc));
+
 
       const colorBox = el('div', 'fd-section-box');
       colorBox.appendChild(el('span', 'fd-sec-label', `${t('select_color')}: ${fullDetailState.selectedColor}`));
@@ -7220,18 +7229,21 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       });
       card.appendChild(imgWrap);
 
-      const body = el('div', 'card-body');
-      const descEl = el('div', 'p-short-desc', loc.shortDesc || loc.name);
-      descEl.addEventListener('click', () => openFullDetail(prod.id));
-      body.appendChild(descEl);
+            const brand = (prod.brand || prod.marca || "").trim();
+      const deliveryText = (prod.deliveryText || prod.entrega || getCustomerDeliveryLabel(false)).trim();
 
-      const priceRow = el('div', 'price-sales-inline');
-      priceRow.append(
-        el('span', 'price-large-main', formatPrice(prod.price)),
-        el('span', 'p-sales-side', `${Number(prod.salesCount || 0)} ${t('sales_word')}`)
-      );
-      body.appendChild(priceRow);
-      body.appendChild(el('div', 'p-stars-only', getProductStarDisplay(prod)));
+      const body = el('div', 'card-body');
+      body.innerHTML = `
+        <div class="prod-title">${escapeHtml(loc.name || prod.name)}</div>
+        ${brand ? `<div class="prod-brand">${escapeHtml(brand)}</div>` : ""}
+        <div class="prod-price">${formatPrice(prod.price)} <span>${Number(prod.salesCount || 0)} ${t('sales_word')}</span></div>
+        <div class="prod-delivery">✓ ${escapeHtml(deliveryText)}</div>
+      `;body.appendChild(el('div', 'p-stars-only', getProductStarDisplay(prod)));
+
+      body.addEventListener('click', () => {
+        if (isPageScrolling) return;
+        openFullDetail(prod.id);
+      });
       card.appendChild(body);
       return card;
     }
