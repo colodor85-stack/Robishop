@@ -4649,6 +4649,41 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
       { id: 'pickup', title: 'Punto de recogida: GRATIS', isFree: true, fee: 0, subGirona: 'Recogida en 3 días en punto autorizado de Girona', subOutside: 'Recogida estimada en 2 semanas (fuera de Girona)' },
       { id: 'express', title: 'Express: 7,90€', isFree: false, fee: 7.90, subGirona: 'Entrega prioritaria en 3 días para clientes de Girona', subOutside: 'Envío prioritario estimado en 2 semanas fuera de Girona' }
     ];
+        function getDynamicShippingInfo(methodId, items = []) {
+      const addr = getActiveAddress();
+      const buyerCity = String(addr?.city || addr?.province || '').trim();
+
+      const firstItem = items[0] || {};
+      const prod = getProds().find(p => String(p.id) === String(firstItem.prodId));
+      const productCity = String(
+        prod?.warehouseZone || prod?.sellerCity || prod?.city || prod?.provincia || ''
+      ).trim();
+
+      const normalizar = (str) =>
+        (str || '')
+          .toString()
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+
+      const prodNorm = normalizar(productCity);
+      const compNorm = normalizar(buyerCity);
+      const destinoMostrar = buyerCity || 'tu zona';
+      const mismaCiudad = prodNorm !== '' && compNorm !== '' && (prodNorm.includes(compNorm) || compNorm.includes(prodNorm));
+
+      if (mismaCiudad) {
+        if (methodId === 'standard') return { sub: `Entrega en 3-5 días · En tu ciudad (${destinoMostrar})`, footer: 'Entrega en 3-5 días' };
+        if (methodId === 'pickup') return { sub: `Recogida en 3-5 días en punto autorizado de ${destinoMostrar}`, footer: 'Recogida en 3-5 días' };
+        if (methodId === 'express') return { sub: `Entrega prioritaria en 3-5 días en ${destinoMostrar}`, footer: 'Entrega en 3-5 días' };
+      }
+
+      if (methodId === 'standard') return { sub: `Entrega en 5-10 días · Envío a ${destinoMostrar}`, footer: 'Entrega en 5-10 días' };
+      if (methodId === 'pickup') return { sub: `Recogida en 7-13 días en punto autorizado de ${destinoMostrar}`, footer: 'Recogida en 7-13 días' };
+      if (methodId === 'express') return { sub: `Entrega prioritaria en 5-7 días · Envío rápido a ${destinoMostrar}`, footer: 'Entrega en 5-7 días' };
+      return { sub: '', footer: 'Entrega en 5-10 días' };
+    }
+
 
     const CALLING_CODES = [
       { code: 'ES', dial: '+34', name: 'España' },
@@ -6738,7 +6773,8 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
         const txt = el('div');
         txt.append(
           el('div', `nm-ship-title ${m.isFree ? 'free' : 'paid'}`, m.title),
-          el('div', 'nm-ship-sub', inGirona ? m.subGirona : m.subOutside)
+          el('div', 'nm-ship-sub', getDynamicShippingInfo(m.id, items).sub)
+
         );
         opt.appendChild(txt);
         opt.addEventListener('click', () => {
@@ -6816,7 +6852,7 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
 
       const footer = el('div', 'nm-chk-footer');
       const totalWrap = el('div', 'nm-footer-total-wrap');
-      totalWrap.append(el('div', 'nm-footer-total', formatPrice(total)), el('div', 'nm-footer-sub', inGirona ? 'Entrega en 3 días' : 'Entrega en 2 semanas'));
+      totalWrap.append(el('div', 'nm-footer-total', formatPrice(total)), el('div', 'nm-footer-sub', getDynamicShippingInfo(checkoutState.shippingId, items).footer));
       footer.appendChild(totalWrap);
 
       const confirmBtn = el('button', 'nm-orange-full-btn', checkoutState.placingOrder ? 'Procesando...' : 'Confirmar pedido');
