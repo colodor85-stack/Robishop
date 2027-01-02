@@ -7311,7 +7311,7 @@ function updateClientTuBadge(orders = [], unreadMessages = 0) {
         <div class="prod-delivery ${deliveryInfo.isNear ? 'is-near' : 'is-far'}">
           ${deliveryInfo.isNear ? '✓ ' : ''}${escapeHtml(deliveryInfo.text)}
         </div>
-      ';
+      `;
       body.appendChild(el('div', 'p-stars-only', getProductStarDisplay(prod)));
       body.addEventListener('click', () => {
         if (isPageScrolling) return;
